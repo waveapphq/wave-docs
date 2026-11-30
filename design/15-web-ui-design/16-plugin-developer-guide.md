@@ -191,7 +191,7 @@ Every new plugin needs tests in these files:
 
 | Test File | What to Verify |
 |-----------|---------------|
-| `tests/e2e/visual/canvas/v-plugin-*.spec.ts` | Drag to canvas, config modal interaction, parameter editing, output bindings |
+| `tests/e2e/visual/<area>/v-plugin-*.spec.ts` | Drag to canvas, config modal interaction, parameter editing, output bindings |
 
 #### Secret Handling
 
@@ -254,12 +254,12 @@ The HTTP plugin (id: `http-client`) touches these files across the codebase:
 - `backend/tests/plugins/http/test_http_plugin.py`
 
 **E2E / Playwright Tests:**
-- `tests/e2e/visual/canvas/v-plugin-http-01.spec.ts`
-- `tests/e2e/visual/canvas/v-plugin-http-01-profiles.spec.ts`
-- `tests/e2e/visual/canvas/v-plugin-http-02.spec.ts`
-- `tests/e2e/visual/canvas/v-plugin-http-03.spec.ts`
-- `tests/e2e/visual/canvas/v-plugin-http-03-editors.spec.ts`
-- `tests/e2e/visual/canvas/v-plugin-http-03-validation.spec.ts`
+- `tests/e2e/visual/http/v-plugin-http-01.spec.ts`
+- `tests/e2e/visual/http/v-plugin-http-01-profiles.spec.ts`
+- `tests/e2e/functional/http/http-profile-binding/v-plugin-http-02.spec.ts`
+- `tests/e2e/visual/http/v-plugin-http-03.spec.ts`
+- `tests/e2e/visual/http/v-plugin-http-03-editors.spec.ts`
+- `tests/e2e/visual/http/v-plugin-http-03-validation.spec.ts`
 
 **Design Documents:**
 - Plugin Development Interface - Plugin configuration architecture

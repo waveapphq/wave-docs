@@ -2,12 +2,12 @@
 
 ### 10.3 Real-Service E2E Architecture
 
-Functional end-to-end tests that exercise an external protocol run against real backing
+Integration end-to-end tests exercise an external protocol and run against real backing
 services, never against in-process protocol fakes. A fake proves plumbing at best; only a
 real server proves protocol compatibility, real execution semantics, and failure behavior.
 
 **Service stack**: real services run as a compose-orchestrated container stack shared by
-the whole E2E run. Each service is defined once (image, provisioning, configuration
+every integration test of a run. Each service is defined once (image, provisioning, configuration
 variants) in a service catalog under the E2E tree. Services come in two visibility
 classes:
 
@@ -35,10 +35,10 @@ different faults at the same time. The Kubernetes endpoint is the worked example
 answers API discovery successfully and fails only the resource read, a split no real
 cluster can be talked into, which is the only way to reach the read-error paths at all.
 
-**Lifecycle**: the host side owns the stack lifecycle. The CI entry point brings the full
-stack up before test shards launch and guarantees teardown on every exit path. Local scripted
-runs also bring up the full service stack; bring-up is idempotent, so an
-already-running stack is detected and reused. Test shards themselves never manage
+**Lifecycle**: the host side owns the stack lifecycle. When a run holds integration tests,
+the CI entry point brings the full stack up before test shards launch and guarantees teardown
+on every exit path, and a local scripted run brings it up too; functional and visual tests start
+no service. Bring-up is idempotent, so an already-running stack is detected and reused. Test shards themselves never manage
 services - they detect readiness through health gates and consume endpoints.
 
 **Isolation model**: test shards are fully isolated containers; the service stack is the
@@ -57,7 +57,7 @@ containers. Fixtures carry the host-mode default; the import path injects the
 mode-correct endpoint.
 
 **Coverage discipline**: when a feature that talks to an external system lands, its
-functional tests target the corresponding stack service; if the service does not exist
+integration tests target the corresponding stack service; if the service does not exist
 yet, adding it to the catalog is part of that feature's test scope. Simulated servers are
 not added for protocols the stack can serve for real; a fault-injection endpoint is not
 one of them, because it exists for the failures the real service cannot be made to produce
