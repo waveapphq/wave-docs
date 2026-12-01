@@ -37,8 +37,8 @@ cluster can be talked into, which is the only way to reach the read-error paths 
 
 **Lifecycle**: the host side owns the stack lifecycle. When a run holds integration tests,
 the CI entry point brings the full stack up before test shards launch and guarantees teardown
-on every exit path, and a local scripted run brings it up too; functional and visual tests start
-no service. Bring-up is idempotent, so an already-running stack is detected and reused. Test shards themselves never manage
+on every exit path, and a local targeted run brings up only the services its specs need;
+functional and visual tests start no service. Bring-up is idempotent, so an already-running stack is detected and reused. Test shards themselves never manage
 services - they detect readiness through health gates and consume endpoints.
 
 **Isolation model**: test shards are fully isolated containers; the service stack is the
