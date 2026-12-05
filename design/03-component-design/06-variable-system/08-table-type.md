@@ -22,6 +22,8 @@ Type validation occurs on every cell assignment, preventing type mismatches from
 
 **Empty Tables and Schema Preservation**: Tables support zero-row states while preserving their complete column schema. An empty table with defined columns maintains column names and types, enabling proper initialization of table variables and type-safe empty state handling. This distinguishes "query returned zero rows" (empty table with schema) from "no table" (null value).
 
+**Empty cells in column math**: A cell may be empty (null) in any column. The expression helpers `max`, `min`, `sum` and `avg` over a column skip its empty cells, so a column with gaps still gives the largest, smallest, total or average of the values it holds; a column with no value at all gives an empty value for `max`, `min` and `avg` and 0 for `sum`. Comparing or adding an empty cell itself fails with the plain empty-value message of REQ-3.1.3.23 (Integration with Expression Evaluation below).
+
 #### REQ-3.5.5.2 Row and Column Operations
 
 The table type provides mutable operations for adding, inserting, and removing both rows and columns, enabling dynamic table construction and modification during workflow execution.
@@ -59,7 +61,7 @@ Tables support multiple access patterns for reading and writing cell values, acc
 - **row(row_idx)**: Alias for `table[row_idx]`, returns TableRowView
 
 **Column Extraction**:
-- **col(col)**: Returns the entire column as a list of values. Accepts column name (string) or column index (integer). Enables column-wise operations using Python built-ins: `sum(table.col('amount'))`, `max(table.col('score'))`.
+- **col(col)**: Returns the entire column as a list of values. Accepts column name (string) or column index (integer). Enables column-wise operations with the expression helpers: `sum(table.col('amount'))`, `max(table.col('score'))`, `avg(table.col('score'))`; `max`, `min`, `sum` and `avg` skip empty cells (REQ-3.1.3.13).
 
 **Iteration**: Tables support iteration over rows, yielding TableRowView for each row in order. This enables for-loop patterns: `for row in table: process(row['name'])`.
 
@@ -140,11 +142,12 @@ Tables integrate with the computed variable and expression evaluation system, en
 
 **Table in Safe Builtins**: The Table class, TableRowView class, and ColumnType enum are included in the safe builtins whitelist for expression evaluation. This enables expressions to construct tables, access table data, and perform table operations within the sandboxed evaluation context.
 
-**Column Operations in Expressions**: Table columns extracted via `col()` return standard Python lists, enabling full use of Python built-in functions:
-- `sum(table.col('quantity'))` - sum column values
-- `max(table.col('score'))` - find maximum
-- `min(table.col('timestamp'))` - find minimum
-- `len(table.col('items'))` - count non-null values
+**Column Operations in Expressions**: Table columns extracted via `col()` return standard Python lists, every cell included, enabling use of the expression helpers. `max`, `min`, `sum` and `avg` skip empty cells; when no cell holds a value, `max`, `min` and `avg` give an empty value (null) and `sum` gives 0:
+- `sum(table.col('quantity'))` - sum of the non-empty values
+- `max(table.col('score'))` - largest non-empty value
+- `min(table.col('timestamp'))` - smallest non-empty value
+- `avg(table.col('score'))` - average of the non-empty values
+- `len(table.col('items'))` - count every cell, empty ones included
 - `sorted(table.col('name'))` - sort column values
 - `[row['name'] for row in table if row['active']]` - filtered extraction
 
