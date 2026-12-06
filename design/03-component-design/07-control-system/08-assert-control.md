@@ -32,7 +32,7 @@ Expression rows accept any Python boolean expression referencing in-scope variab
 - **Single-output mode**: One outgoing handle. Pass = green/INFO log, execution continues. Fail = amber/WARN log with failed assertion details, then continues (default); with `fail_current_scope` enabled the failure is a block failure instead - red/ERROR log with failed assertion details, and the flow stops at the Assert.
 - **Split-output mode**: Two handles (pass/fail). Pass = follow pass edges. Fail = follow fail edges. With `fail_current_scope` enabled the failure also marks the current scope failed; the flow still follows the fail edges, which is where cleanup belongs.
 
-In both modes, a Python evaluation error (exception during assertion evaluation) halts execution like any plugin crash. Evaluation errors are distinct from assertion failures: a failure is a deliberate `false` result; an evaluation error is a programming mistake.
+In both modes, a Python evaluation error (exception during assertion evaluation) halts execution like any plugin crash, after the Assert logs the expression and the values it read (Failure Summary, under REQ-3.5.1.13). Evaluation errors are distinct from assertion failures: a failure is a deliberate `false` result; an evaluation error is a programming mistake.
 
 **`fail_current_scope` Toggle**: Controls whether an assertion failure is informational or counts, and how it counts depends on the mode.
 
@@ -65,6 +65,10 @@ WARN (not ERROR) is the default because assertion failure is a controlled outcom
 
 **Failure Summary**: The failure log opens with a count of how many of the assertions failed out of how many the author declared, followed by one detail line per failed assertion. AND-connected assertions short-circuit at the first failure, so fewer assertions may be evaluated than declared; the summary always counts what the author wrote, so the reader can locate the block's conditions from the message alone. When a single-mode failure fails the block, the same summary is the failure's message, so a catch path reads it from the caught error.
 
+**Values an expression read**: A failed expression row prints its `  - Expression: <text>` line and, under it, one line per variable the expression reads, in the order the expression first uses them: `    <name>: <value>`. The value is in the run log's print form, a string quoted, cut at 1000 characters as an `actual:` value is, and masked as every run log line is. A name that is not a variable, such as the helper `max`, is not printed. The reader sees why the expression was false without a rerun.
+
+**An expression that stops with an error**: When an expression row stops with an error, such as the empty-value message of REQ-3.1.3.23, the Assert logs, at ERROR with source Assert, the `  - Expression: <text>` line and under it the same value lines, then the run's line `Block '<name>' failed: <message>`. No `Assertion failed` summary prints, because no result was reached.
+
 ##### REQ-3.3.3.5 Response body validation (JSON/XML)
 ##### REQ-3.3.3.7 Validate JSON event fields and structure
 
@@ -80,7 +84,7 @@ WARN (not ERROR) is the default because assertion failure is a controlled outcom
 
 **Output Variable**: Single `passed` boolean reflecting the aggregate assertion result.
 
-**Canvas Visuals**: Single mode has one bottom handle. Split mode has two bottom handles: left = pass (green checkmark), right = fail (red X). Before execution, pass edges are green and fail edges are red (structural coloring). After execution, only the taken branch retains its color; the untaken branch is dimmed.
+**Canvas Visuals**: Single mode has one bottom handle. Split mode has two bottom handles: left = pass (green checkmark), right = fail (red X). Before execution, pass edges are green and fail edges are red (structural coloring). A mode switch keeps the pass edge, the Assert's main link: Single to Split moves the single handle's edge to pass, and Split to Single moves the pass edge to the single handle and removes the fail edge after the `Remove links?` question on Save (WAIT-13). After execution, only the taken branch retains its color; the untaken branch is dimmed.
 
 Block border color on completion:
 - Pass: green (success)

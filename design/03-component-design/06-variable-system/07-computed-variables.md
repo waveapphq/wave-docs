@@ -151,13 +151,15 @@ Word boundary matching prevents false positives. The pattern `import` blocks `im
 |----------|---------------|
 | Types | `str`, `int`, `float`, `bool`, `type`, `list`, `dict`, `set` |
 | Collection operations | `len`, `sorted`, `reversed`, `range`, `slice` |
-| Math functions | `abs`, `round`, `min`, `max`, `sum` |
+| Math functions | `abs`, `round`, `min`, `max`, `sum`, `avg` |
 | Iteration helpers | `map`, `filter`, `any`, `all` |
 | Formatting | `format` |
 | Constants | `True`, `False`, `None` |
 | Table types | `Table`, `TableRowView`, `ColumnType` |
 
 Any name not in this whitelist raises `NameError` during evaluation, even if it's a valid Python builtin (`tuple`, `enumerate`, `zip`, `pow`, `divmod`, `chr` and `ord` among them). The canvas checks, the suggestion list and the Unused scan read the same list, so a name the canvas accepts is a name the run accepts.
+
+**Empty items in min, max, sum and avg**: `max`, `min`, `sum` and `avg` skip empty (null) items, so `max(t.col('x'))` over a column with empty cells reads the cells that hold a value. `avg` is WAVE's own helper, not a Python builtin: it gives the mean of the items that hold a value as a WAVE float, an exact decimal (REQ-3.1.3.14). When no item is left, because every item is empty or the list is empty, `max`, `min` and `avg` give an empty value (null) and `sum` gives 0. `len` and `t.col()` count and return every cell, empty ones included. `avg` is offered by the expression suggestion list, not by the Python script editor's, because a Python script has no `avg` builtin.
 
 **Table Types in Safe Context**: The Table class and related types are included in safe builtins to enable table operations within expressions:
 
@@ -174,7 +176,7 @@ sum(my_table.col('amount'))      # Column aggregation
 |----------|-----------|-------------------|
 | Blocked function | `NameError: name 'eval' is not defined` | "Function 'eval' is not supported in expressions (security restriction)" |
 | Unknown variable | `NameError: name 'my_vra' is not defined` | "Undefined variable 'my_vra'. Did you mean: my_var?" |
-| Unknown function | `NameError: name 'custom_func' is not defined` | "Unknown function 'custom_func'. Available functions: len, sum, min, max, ..." |
+| Unknown function | `NameError: name 'custom_func' is not defined` | "Function 'custom_func' is not recognized" |
 
 **Defense in Depth Rationale**: The dual-layer approach provides defense in depth:
 

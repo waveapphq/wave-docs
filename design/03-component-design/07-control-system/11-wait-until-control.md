@@ -35,7 +35,8 @@ sub-flow at that moment are reported as stopped by the wait, the same way a loop
 the blocks its own time limit cut short.
 
 **Outcome when the limit is reached**: A per-control setting decides what running out of
-time weighs, the same in Retry and Watch mode. When it is disabled the timeout is
+time weighs, the same in Retry and Watch mode. It is enabled for every new Wait Until,
+however the Block is made, and a saved Test keeps the value it stored. When it is disabled the timeout is
 informational: the block paints amber, the run log warns, and execution continues through
 the egress. When it is enabled the timeout is a block failure, exactly like any failed
 block: the block paints failed and the flow stops at the wait. A surrounding Try/Catch
@@ -43,8 +44,10 @@ catches it through its catch path, which is the way to react to a wait that neve
 otherwise it ends the enclosing Function, whose Function Block reports failed, or the root
 Test, which ends failed. In Retry mode the blocks still running in the retry sub-flow at the
 deadline are reported stopped first, then the wait fails. A block that fails inside the retry
-sub-flow fails the wait at once, like a failed block inside any container; a Try/Catch inside the
-sub-flow is how a wait keeps polling past a round that failed. An optional message names what
+sub-flow fails the wait at once, like a failed block inside any container. Two settings keep a
+wait polling past a round that failed: that block's On error set to Record and continue, or a
+Try/Catch around it inside the sub-flow. The Retry option's description in the configuration
+window says so (WAIT-10). An optional message names what
 the wait was for and is what the run log prints when it gives up.
 
 **Values produced**: The control reports whether the condition came true and how long the
@@ -68,8 +71,11 @@ sub-flow completes rather than between the start of one round and the next. The 
 while the interval elapses and consumes no processing while idle, and it stops waiting the
 moment the run is stopped.
 
-**Observability**: Every round is reported to the run log, and the block carries the ordinary
-running badge for the whole wait, so a long wait reads as alive rather than hung.
+**Observability**: Every round that finds the condition not yet met is reported to the run log
+at INFO, as `[WAIT] Round <n> - condition not met`, so it shows at the default log level; the
+block carries the ordinary running badge for the whole wait, so a long wait reads as alive
+rather than hung. The time limit and the check interval are given in milliseconds, and the
+run log lines that report them keep their `ms`.
 
 **Authoring parity**: The recipe format expresses a Wait Until as a container step carrying
 the condition, the time limit, the optional interval and message, and - in Retry mode - the

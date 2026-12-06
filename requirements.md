@@ -424,7 +424,7 @@ The system provides dual-interface (CLI/GUI) test orchestration with visual work
 - REQ-4.6.6: React 19 for frontend
 - REQ-4.6.7: Git 2.0+ for attribution
 - REQ-4.6.8: A test's outcome never depends on hidden state of the WAVE host: its account files, environment variables or system configuration. Anything WAVE still takes from the WAVE host is turned on by an admin in Settings, shown there, and named in the run log when it is used.
-- REQ-4.6.9: WAVE reads and writes all text as UTF-8, storage included, whatever the WAVE host's locale; the build fails when code opens a text file without an explicit encoding. WAVE does not start on a host whose file-name encoding is not UTF-8, and its message names the setting that turns it on. Text WAVE sends over an SSH session is never altered: a script or command that cannot be written as UTF-8 fails its block before anything is sent.
+- REQ-4.6.9: WAVE reads and writes all text as UTF-8, storage included, whatever the WAVE host's locale; the build fails when code opens a text file without an explicit encoding. WAVE does not start on a host whose file-name encoding is not UTF-8, and its message names the setting that turns it on. Text WAVE sends over an SSH session is never altered: a script, command or SFTP path that cannot be written as UTF-8 fails its block before anything is sent. A file name byte that is not UTF-8 shows as `\xNN` in SFTP, File I/O, K8s Copy and the session files panel; their path rows and the panel read `\xNN` back as that byte, and the panel downloads such a file under its `\xNN` name.
 
 ### 4.7 Configuration
 - REQ-4.7.1: Template library for editors (XML, JSON, YAML)
