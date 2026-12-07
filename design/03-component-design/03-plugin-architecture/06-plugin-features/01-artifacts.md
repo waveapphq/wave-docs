@@ -36,7 +36,7 @@ Every relative path a block takes starts at the home folder of the account the b
 
 | Path | A relative value starts at |
 |------|----------------------------|
-| File I/O, CSV and Excel files, HTTP file bodies and multipart file parts, Netcat payload files, K8s Copy's WAVE-side path, SFTP's WAVE side, SQL script files, Load table sources and SQLite databases, a Helm local chart | the home folder |
+| File I/O, CSV and Excel files, HTTP file bodies and multipart file parts, Netcat payload files, K8s Copy's path outside the pod, SFTP's WAVE side, SQL script files, Load table sources and SQLite databases, a Helm local chart | the home folder |
 | The CA, client certificate and client key rows of the HTTP, SQL and OpenSearch blocks | the home folder |
 | Working Directory on Shell Script, Shell Exec and Python | the home folder |
 | Script File, Shell and Interpreter on those blocks | the Working Directory (SHRUN-3, SHRUN-10, PYRUN-3) |
@@ -44,3 +44,11 @@ Every relative path a block takes starts at the home folder of the account the b
 | Helm Path on every Helm block | the home folder of the account the block runs as; a bare name is looked up on the PATH (HELM-1) |
 
 Each path row's help says where a relative value starts. Rows that take certificate text rather than a path, K8s Connect's CA and Helm's repository CA, have no base. helm itself runs inside its per-call folder, so even a chart name helm would treat as a path never resolves against the folder WAVE was started from (REQ-3.5.3.6).
+
+**The Home Folder as `~`**: A path that is exactly `~` or starts with `~/` names the home folder a relative path starts at, in every row of the table above: on the WAVE host the home folder of the account WAVE runs under, on a remote host inside a Remote Execution body the SSH user's home folder. `~/out.txt` and `out.txt` therefore name the same file. On Script File, Shell and Interpreter, where a relative value starts at the Working Directory, a `~` path still means the home folder and never the Working Directory. Only a leading `~` alone or followed by a slash counts: `~name/x` and a `~` later in the path, such as `a/~/b`, are taken as written. The rule is stated in the recipe guide served over MCP and on the File I/O in-app page; a path row's own help does not repeat it.
+
+**When There Is No Home Folder**: On the WAVE host, a path that needs the home folder fails when the account WAVE runs as has none: no home folder is named for the account, or the named folder does not exist. A path needs it when it is relative or starts with `~`; a relative Script File, Shell or Interpreter starts at the Working Directory, or at the temp folder when the Working Directory is empty (REQ-3.4.3.11), so it does not need it, while a `~` one does. The check comes before the block reads or writes anything, and it covers every block path on the WAVE host, the TLS rows, Helm Path and SSH Session Open's Private Key included, so no path falls back to the folder WAVE was started from. The block fails, and the message shows in the run console, in the block's result and in the MCP failure report:
+
+`A relative path needs a home folder, and the user WAVE runs as has none: {path}. Use an absolute path, artifact:// or testdata://.`
+
+`{path}` is the value as typed. The rule covers block paths only: paths that WAVE's own settings and tools take, such as the periodic backup's save directory, are not block paths.
