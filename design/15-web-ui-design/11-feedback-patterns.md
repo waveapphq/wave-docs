@@ -385,7 +385,7 @@ Undo and redo functionality enables users to reverse and restore editing actions
 | Block enable/disable | Toggle disabled, enable all (persisted state) | Yes |
 | Function lifecycle entry | Enter edit mode, Make Local | Yes (one entry each) |
 | Version pin change | Re-pin a published Function instance to another version | Yes (with binding reconciliation) |
-| Layout changes | Move block position | Yes |
+| Layout changes | Move block position, resize a block or a Note (one step per drag) | Yes |
 | Publish / Drop changes | First publish, edit-mode publish, drop edit-mode changes | No (session collapse, see Function Lifecycle and History) |
 | Runtime skip marks | Skip block, unskip all (transient run-time state, never persisted) | No (not content changes) |
 | Test/Suite metadata | Update name, description, tags | No (standard form editing, outside canvas history) |

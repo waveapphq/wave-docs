@@ -777,10 +777,13 @@ The workflow builder is the centerpiece of WAVE. These specifications ensure a p
 
 | Property | Value |
 |----------|-------|
-| Min Width | 200px |
-| Max Width | 320px |
+| Width on Creation | 240px for a block placed by hand |
+| Min Width | 160px (192px for a Function block) |
+| Max Width | 360px |
+| Height | Follows the title and description; never set by hand |
 | Border Radius | 8px (`rounded-lg`) |
-| Border Width | 1px (default), 2px (selected/executing) |
+| Border Width | 1px in every state |
+| Run-State Ring | Outside the card, taking no room inside it: 2px in the status color, 3px amber when paused, 1px violet on the Block the watched holder is working on, none when idle |
 | Padding | 12px |
 | Shadow | `shadow-sm` |
 
@@ -818,7 +821,7 @@ The workflow builder is the centerpiece of WAVE. These specifications ensure a p
 
 ##### 15.9.10.4 Execution State Colors
 
-| State | Node Border | BG Tint (Light) | BG Tint (Dark) | Badge Color |
+| State | Ring Color | BG Tint (Light) | BG Tint (Dark) | Badge Color |
 |-------|-------------|-----------------|----------------|-------------|
 | Pending | `#A1A1AA` / `#3F3F46` | none | none | `#71717A` |
 | Running | `#3B82F6` | `#DBEAFE` at 50% | `#1E3A5F` at 20% | `#3B82F6` (pulsing) |
@@ -832,7 +835,7 @@ The workflow builder is the centerpiece of WAVE. These specifications ensure a p
 
 | Animation | Duration | Style |
 |-----------|----------|-------|
-| Running pulse | 2000ms | Border opacity 0.5 → 1.0 |
+| Running pulse | 2000ms | A blue glow around the ring grows from 0 to 4 px and back; the card does not change |
 | Edge flow | 1000ms | Dash offset animation |
 | State change | 300ms | Background color fade |
 | Node highlight | 150ms | Border color transition |
