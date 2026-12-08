@@ -302,7 +302,7 @@ The canvas loading experience ensures that users see a polished, professional tr
 
 | Scenario | Trigger | Data Source | Centering Strategy |
 |----------|---------|-------------|-------------------|
-| Existing test | Navigate to `/workbench?editTest={testId}` | API fetch | Fit view on all workflow blocks |
+| Existing test | Navigate to `/workbench?editTest={testId}` | API fetch | Fit view on all workflow blocks on the first open after the test was closed; otherwise the view the person left |
 | Draft restoration | Navigate to `/workbench` with saved draft | localStorage | Restore saved viewport position |
 | Blank canvas | Navigate to `/workbench` with no draft | None | Center on Start node and onboarding area |
 
@@ -348,14 +348,14 @@ When the canvas opens with no existing test data, the viewport centers on the St
 
 **Draft Canvas Viewport**: For draft restoration, the saved viewport position (pan offset and zoom level) is restored exactly as the user left it. No automatic centering or fit-view adjustment occurs, preserving the user's spatial context.
 
-**Existing Test Centering**: For loaded tests, a fit-view operation adjusts the viewport to show all workflow blocks with appropriate padding. This ensures the user sees the complete workflow structure upon opening, regardless of how many blocks exist or their spread.
+**Existing Test Centering**: When a test opens for the first time after it was closed, a fit-view operation adjusts the viewport to show all workflow blocks with the one Fit View padding (REQ-3.1.1.1 Canvas Navigation). This ensures the user sees the complete workflow structure upon opening, regardless of how many blocks exist or their spread. Coming back to the same test while the page stays loaded, from another WAVE page or from a Function's body, shows the view the person left, with no fit; a reload of the page fits again (When the View Changes by Itself).
 
 **Centering Priorities**: The centering strategy follows a clear priority order:
 
 | Priority | Condition | Action |
 |----------|-----------|--------|
 | 1 | Draft exists with saved viewport | Restore exact viewport |
-| 2 | Test loaded from API | Fit view on all blocks |
+| 2 | Test loaded from API | Fit view on all blocks on the first open after the test was closed; otherwise restore the view the person left |
 | 3 | Blank canvas (no draft, no test) | Center on Start node area |
 
 ##### REQ-3.1.1.12.3 Smooth transition from loading to ready state
@@ -508,9 +508,16 @@ The drag-and-drop interface enables visual workflow construction through direct 
 |-------------|----------|
 | Mouse wheel | Zoom in/out centered on cursor |
 | Click-drag on background | Pan canvas |
-| Fit-to-screen button | Adjusts zoom to show all elements |
+| Fit View (zoom controls button or canvas menu) | Adjusts zoom to show all elements, with the one Fit View padding |
+| Zoom Out button | Zooms out one step, down to 25 percent; disabled at 25 percent |
 
 Pan and zoom operate smoothly during all canvas interactions including drag operations.
+
+**One Fit View Framing**: Every fit frames the test the same way, with one padding of 0.2 around the elements: the Fit View button in the zoom controls, Fit View in the canvas menu, and every fit the canvas makes by itself. Pressing either Fit View gives the same view as opening the test, with the same margin under the lowest Block as above the highest.
+
+**When the View Changes by Itself**: The canvas fits the view on its own only when a test opens for the first time after it was closed, and when a Function's body opens for the first time in this test; the person can fit it at any time with either Fit View. Nothing else moves the view: pausing, stepping, Continue, a Run after a Stop while paused, saving, the Fix action of a validation issue, returning from a Function's body, coming back to the Workbench from another page and taking over the session all keep the view as it is. The view the person sets, by panning, zooming or Fit View, is remembered for each test and for each Function body in it while the page stays loaded, across opening a Function and returning from it and across visiting another WAVE page and coming back to the Workbench. Closing the test forgets its views, so its next open fits again, and so does a reload of the page. Watched builds and runs keep following new Blocks, as Watched Build and Run Framing and Follow Changes describe.
+
+**Zoom Range**: The canvas zooms out to 25 percent at the smallest. Zoom Out disables at 25 percent, and watched builds and runs use the same smallest zoom.
 
 **Focus a Block**: The canvas exposes a single focus-a-block capability that pans and zooms to center one block in the viewport. This capability is available whether the canvas is being edited or only watched, since panning and zooming remain live even when editing is locked.
 
@@ -520,7 +527,7 @@ Pan and zoom operate smoothly during all canvas interactions including drag oper
 
 **Follow Changes**: While mirroring another holder's session, a viewer can turn on Follow Changes from the watch banner. The viewport then re-centers automatically on whatever block just changed - the block the assistant places during a live build or adds or changes during a watched change, or any block the holder moves or edits - re-firing on each change, including a repeated change to the same block, and drilling into a function's interior when the changed block is nested there. While it is on, it takes the place of the build framing. The block that changed carries a one-shot highlight ring on each change. Panning does not turn following off; only toggling it off does. Following only moves the viewport and never takes control, so a watcher can track a live build without interrupting it.
 
-**Drag Visual Feedback**: The dragged element follows the cursor with slight offset. Opacity reduction (50%) and subtle scale increase (1.02×) distinguish the preview from placed elements. The cursor changes to grabbing during drags and indicates not-allowed over invalid targets.
+**Drag Visual Feedback**: While a Block is dragged from the palette, the canvas draws the Block card as it will land and the browser's own drag image is hidden. The preview is 240 pixels wide at the canvas zoom, its top left corner at the pointer, and follows the pointer; opacity reduction (50%) and subtle scale increase (1.02×) distinguish it from placed elements. Every drag source inside the palette shows this preview: list and grid items, the collapsed rail flyouts and "+ New Function". Drags from the Function Library and Quick Insert keep their own look. The preview is decorative and hidden from screen readers; it appears at 1.02× at once, with no scale animation, and it is gone after the drop or a canceled drag. The cursor changes to grabbing during drags and indicates not-allowed over invalid targets.
 
 **Drop Target Indication**: Drop target feedback includes a highlight zone at the drop position and insertion indicators when dragging near existing elements, showing where new elements will connect.
 
@@ -554,6 +561,7 @@ The drop handler validates that the drop occurred within the canvas bounds and t
 | Grid | Dot size | 1px |
 | Drag preview | Opacity | 50% |
 | Drag preview | Scale | 1.02 |
+| Drag preview | Width | 240px at the canvas zoom (the Block card as it will land) |
 | Drop target highlight | Border style | dashed |
 | Drop target highlight | Border color | `--color-primary` |
 | Drop target highlight | Background | `--color-primary-muted` at 30% opacity |
@@ -561,10 +569,13 @@ The drop handler validates that the drop occurred within the canvas bounds and t
 | Insertion indicator | Width | 2px |
 | Invalid drop cursor | Style | not-allowed |
 | Workflow block | Background | `--color-bg-card` |
-| Workflow block | Border | 1px solid `--color-border-default` |
+| Workflow block | Border | 1px solid `--color-border-default` in every state |
+| Workflow block | Run state | Ring outside the card, taking no room inside it: 2px in the status color, 3px amber when paused, 1px violet on the Block the watched holder is working on, none when idle (§ 15.4.8) |
 | Workflow block | Border radius | `rounded-lg` (8px) |
 | Workflow block | Padding | 12px |
+| Workflow block | Width on creation (placed by hand) | 240px |
 | Workflow block | Min width | 160px (192px for a Function block) |
+| Workflow block | Max width | 360px |
 | Workflow block | Icon size | 20px |
 | Workflow block | Label size | `text-sm` (14px) |
 
@@ -596,6 +607,7 @@ Plugins are leaf elements - the actual executors that perform actions. Functions
 - Temporary edge renders as a dashed line following the cursor
 - Valid target handles display a highlight glow effect
 - Invalid targets (self-connection, duplicate edge) show not-allowed cursor
+- When the drop onto an occupied handle would replace an existing edge, that edge shows dashed (6/4), 2 px, at 40% opacity, with a red x, whether or not Start reaches its Blocks; Blocks that Start does not reach keep their dimmed look
 - The start point pulses subtly when no connections exist (prompting user action)
 
 **Auto-Connection Proximity Feedback**: When dragging a new element from the palette or repositioning an existing element that has no incoming connection, the system provides real-time visual feedback indicating that releasing will auto-connect to a nearby element:
@@ -764,7 +776,7 @@ This enables context-sensitive configuration forms where parameters appear only 
 
 **Sheet Positioning and Resize**: The sheet opens viewport-centered (cascading when other sheets are already open) and is draggable by its header anywhere on screen; dragging clamps to the viewport so the header and close button always stay reachable. A thin right-edge resize handle adjusts the sheet width between 520 and 1200 pixels - useful when editing wide parameter tables. The windows whose rows carry a value beside several other boxes - If/Else, Switch, Assert, While, Wait Until, the Variable Setter and Parallel - open 880 pixels wide, so a row's value fits on one line (FIELD-16). Position and width are per-sheet.
 
-**Sheets Opened from a Sheet**: Every floating sheet is its own window. A sheet opened from inside a configuration sheet - the "Edit value" sheet, the multipart Parts editor, the TLS cipher picker, the file picker, the Profiles binding sheet - opens, drags, resizes, maximizes and clamps against the viewport, never against the sheet it came from. Dragging the configuration sheet leaves those sheets where they are, and each one can be dragged anywhere on screen, including clear of the sheet that opened it. They join the same front-most ordering as every other sheet: clicking one brings it to the front, and Escape closes the front-most sheet only. Pressing the control that opened one while it is still open - a field's edit control, Browse, Profiles - brings that sheet back to the front and pulses it once, as reopening a block's configuration sheet does; it never opens a second copy. Such a sheet takes keyboard focus when it opens and hands it back to the control that opened it when it closes; when that control is gone, as for a sheet opened through Delete & Edit on a protected value, closing the sheet hands keyboard focus to the field's value box. Keys and clicks inside such a sheet act on that sheet alone; they never save, close or drag the configuration sheet behind it. A sheet belongs to the page it was opened on, so when that page is blocked by a failed load the sheet is blocked with it; a sheet opened from inside a modal dialog stays within that dialog.
+**Sheets Opened from a Sheet**: Every floating sheet is its own window. A sheet opened from inside a configuration sheet - the "Edit value" sheet, the multipart Parts editor, the TLS cipher picker, the file picker, the Profiles binding sheet - opens, drags, resizes, maximizes and clamps against the viewport, never against the sheet it came from. Dragging the configuration sheet leaves those sheets where they are, and each one can be dragged anywhere on screen, including clear of the sheet that opened it. They join the same front-most ordering as every other sheet: clicking one brings it to the front, and Escape closes the front-most sheet only. Pressing the control that opened one while it is still open - a field's edit control, Browse, Profiles - brings that sheet back to the front and pulses it once, as reopening a block's configuration sheet does; it never opens a second copy. Such a sheet takes keyboard focus when it opens and hands it back to the control that opened it when it closes; when that control is gone, as for a sheet opened through Delete & Edit on a protected value, closing the sheet hands keyboard focus to the field's value box. The control that gets focus back shows no hint, whether Escape or the mouse closed the sheet (SHELL-7b), so after Escape closes "Edit value" the next Escape closes the configuration sheet. Keys and clicks inside such a sheet act on that sheet alone; they never save, close or drag the configuration sheet behind it. A sheet belongs to the page it was opened on, so when that page is blocked by a failed load the sheet is blocked with it; a sheet opened from inside a modal dialog stays within that dialog.
 
 **Accessibility**: The sheet is a non-modal panel: there is no focus trap, and clicking outside does not dismiss it (preventing accidental loss of in-progress edits). Escape closes the front-most sheet, routing through the unsaved-changes guard. To assistive technology every floating sheet is a non-modal dialog, named by the visible title in its header, so a screen reader announces that a window opened, what it is called and that the page behind it is still there. A sheet can name the field that takes the cursor when it opens, and it moves focus there itself, so that field is announced as part of the opened window: the variable window names its Name field. Tab moves through form fields in logical order and leaves the sheet after its last control, and screen readers announce parameter names, types, and current values. Every field is announced with its own name, an expression box and a masked secret included, and a field in error is marked invalid and tied to the message under it. Keyboard users reach the close button in the header tab order.
 
@@ -782,7 +794,7 @@ Element selection provides visual feedback to identify which workflow element is
 
 | Visual Property | Value | Purpose |
 |-----------------|-------|---------|
-| Outline style | Dashed | Distinguishes from execution state borders |
+| Outline style | Dashed | Distinguishes from the run-state ring |
 | Outline width | 2px | Visible without overwhelming |
 | Outline offset | 4px | Creates halo effect around element |
 | Outline color | White (dark theme), border-strong (light) | Maintains visibility on both themes |
@@ -1384,7 +1396,7 @@ Selection in either mode adds the dashed halo from § 15.4.1.5; it does not chan
 
 **Stored fields**: A Note's text and color are its two declared fields, stored and save-checked like any Block field: the text is free text, empty by default, and the color is one of the five presets, Slate by default. They are edited only on the canvas, as above; a Note has no configuration window.
 
-**Resizing**: The Note is resizable in all directions (vertical, horizontal, diagonal). Resize affordance is cursor-only - no visible grab handles. Minimum size is 120 x 60 pixels. The status bar height contributes to the visual bottom of the card, so dragging the bottom edge resizes from the bar's bottom.
+**Resizing**: The Note is resizable in all directions (vertical, horizontal, diagonal). Resize affordance is cursor-only - no visible grab handles. Minimum size is 120 x 60 pixels. The status bar height contributes to the visual bottom of the card, so dragging the bottom edge resizes from the bar's bottom. A Note keeps its hand-set width and height. A resize marks the test changed and is one undo step, `Resize note`, as § 15.4.8 Sizing describes for Blocks.
 
 #### 15.4.8 Element Node Visual Structure
 
@@ -1398,8 +1410,9 @@ Element blocks have a width on creation that depends on how they were created, a
 
 | Aspect | Value |
 |--------|-------|
-| Width on creation, block placed by hand | 240 pixels, the canvas default |
+| Width on creation, block placed by hand | 240 pixels, the canvas default, stored with the block; Function blocks too |
 | Width on creation, block created from a recipe | Sized to fit its name, within the resize bounds |
+| Width of a block with no stored width | Its minimum width |
 | Minimum width | 160 pixels (192 pixels for a Function block) |
 | Maximum width | 360 pixels |
 | Body height, title only | 44 pixels |
@@ -1408,9 +1421,13 @@ Element blocks have a width on creation that depends on how they were created, a
 | Card height, title only | 73 pixels, body and status bar |
 | Card height, with description | 91.5 pixels with one line, 108 pixels with two; an expanded description adds 16.5 pixels for each further line |
 
-A block placed by hand from the palette starts at the canvas default width, which fits its auto-generated name. A block created from a recipe carries the author's descriptive name from the start, so it is sized on creation to fit that name within the resize bounds. A control whose handle row needs more room than its name is stored at the width its handles draw, which is the width the canvas shows for it either way. The fitted width is stored with the block like a manual resize, and the auto-layout spaces columns by the stored widths so wide blocks never overlap side by side.
+A block placed by hand (a palette drop, Quick Insert, a new Local Function or a Function Library drop) starts at the canvas default width, which fits its auto-generated name in full, such as "Helm Upgrade" or "Helm Uninstall". That width is stored with the block like a hand resize, so it stays the same after a save and reload. When the block's handle row needs more than 240 pixels, it starts at the width its handles need, stored the same way. A block with no stored width draws at its minimum width, 160 pixels (192 pixels for a Function block), until the user widens it. A block created from a recipe carries the author's descriptive name from the start, so it is sized on creation to fit that name within the resize bounds. A control whose handle row needs more room than its name is stored at the width its handles draw, which is the width the canvas shows for it either way. The fitted width is stored with the block like a manual resize, and the auto-layout spaces columns by the stored widths so wide blocks never overlap side by side.
 
-A selected card is resizable in width only, from its left and right edges, within the width bounds above; the grab areas carry no visible chrome, so the card's outline stays clean. A card's height is never set by hand: it follows the title and the description, which shows at most two lines until the user expands it. A user-applied width and the description's expanded state persist across reloads as part of the block's storage payload and survive a recipe amend that recognizes the block, the same way a dragged position does, as do the block's secret reveal choices, inside a local Function body too. The expanded state and the reveal choices survive only while the block stays the same kind, and a Note keeps its hand-set height through an amend the same way (REQ-5.2.7.4).
+A selected card is resizable in width only, from its left and right edges, within the width bounds above; there is no corner, top or bottom grab area, and the grab areas carry no visible chrome, so the card's outline stays clean. A card's height is never set by hand: it follows the title and the description, which shows at most two lines until the user expands it. The canvas never stores a block height: a resize stores none, and a block height found in a saved test is dropped when the test opens, without marking the test changed, so the card follows its text at once, Save stays disabled and the next save writes no height.
+
+A resize the user makes marks the test changed, so Save enables, and is one undo step per drag, from pointer down to release, like a move: a block's width, and a Note's width and height in every direction. Undo restores the old size in one step and Redo reapplies it; the undo toast and the screen reader name the step `Undone: Resize block` and `Redone: Resize block` for a block, `Undone: Resize note` and `Redone: Resize note` for a Note. A release that leaves the size unchanged adds no step, and the canvas measuring a card's size never marks the test changed.
+
+A user-applied width and the description's expanded state persist across reloads as part of the block's storage payload and survive a recipe amend that recognizes the block, the same way a dragged position does, as do the block's secret reveal choices, inside a local Function body too. The expanded state and the reveal choices survive only while the block stays the same kind, and a Note keeps its hand-set height through an amend the same way (REQ-5.2.7.4).
 
 ##### Title and description
 
@@ -1423,7 +1440,7 @@ The body holds a title row (icon + title) and, when set, a description row benea
 
 Titles are rendered as human-readable display strings supplied by the registry, not as identifiers. Snake_case (`http_client`), camelCase (`httpClient`), or kebab-case (`http-client`) forms are reserved for the entity's internal id; they never appear in the title row on the canvas. The registry is responsible for supplying a display string for every entity kind.
 
-The description is a per-instance freeform string the test author uses to annotate what THIS instance does in THIS test. It is displayed below the title in muted text and clamps to two lines; long descriptions end with an ellipsis. Clearing the description hides the row and reverts the body to title-only height.
+The description is a per-instance freeform string the test author uses to annotate what THIS instance does in THIS test. It is displayed below the title in muted text and clamps to two lines; long descriptions end with an ellipsis. Whether the description fits is measured against the full width of its row, and room for the expand chevron is set aside only when the text overflows that width. So the whole description shows, with no chevron, as soon as the card is wide enough for it: widening a card past that point shows the whole text at once, the same as after a reload. Clearing the description hides the row and reverts the body to title-only height.
 
 The title is bold, the description is muted; the two never compete visually. There is no user-editable per-instance title for plugins or controls - the title is locked to the registry-supplied display string so the user can always tell at a glance what kind of block it is.
 
@@ -1435,7 +1452,7 @@ The status bar sits at the bottom edge of the card and is always visible. Select
 
 1. **Validation alert** - shown when the block has live validation issues (required parameter missing, invalid output-binding type, etc.). Tooltip lists the offending parameter names. Color: destructive (red).
 2. **Local / Shared (Function only)** - single-letter `L` (Local, slate) or `S` (Shared, indigo) indicating the Function's lifecycle state. Hover tooltip names the state. Hidden for plugins, controls, and Notes.
-3. **Run state** - mutually exclusive: PASS (green), FAIL (red), SKIP (amber), WARN (amber, the block hit a failure it was configured to record and continue past, so the run went on), RUNNING (cyan), PAUSED (amber, debug breakpoint hit), STOPPED (orange, the run ended before this block finished - stopped by the user, or cut off when the section around it ended), DISABLED (neutral). Only one run-state badge is visible at a time. While RUNNING is active, the card border animates with a slow cyan pulse; while DISABLED is active, the entire card renders in grayscale at opacity 0.55. Idle state shows no run-state badge.
+3. **Run state** - mutually exclusive: PASS (green), FAIL (red), SKIP (amber), WARN (amber, the block hit a failure it was configured to record and continue past, so the run went on), RUNNING (cyan), PAUSED (amber, debug breakpoint hit), STOPPED (orange, the run ended before this block finished - stopped by the user, or cut off when the section around it ended), DISABLED (neutral). Only one run-state badge is visible at a time. While RUNNING is active, the run-state ring outside the card pulses slowly; while DISABLED is active, the entire card renders in grayscale at opacity 0.55. Idle state shows no run-state badge.
 
 **Right cluster (action cluster).** Render order, left to right:
 
@@ -1452,7 +1469,7 @@ The breakpoint marker is a 12-pixel filled-red circle positioned at the top-righ
 
 ##### Selection feedback
 
-Selecting a block adds a dashed halo around the card (2 pixels, white in dark theme, border-strong in light, 4-pixel offset). The halo is the only chrome change; the status bar, badges, action cluster, breakpoint marker, and description visibility are unaffected by selection. Multi-select uses the same halo on each selected card. Click-drag of the canvas background clears the selection.
+Selecting a block adds a dashed halo around the card (2 pixels, white in dark theme, border-strong in light, 4-pixel offset), which sits outside the run-state ring. A paused block shows no halo (CANVAS-81). The halo is the only chrome change; the status bar, badges, action cluster, breakpoint marker, and description visibility are unaffected by selection. Multi-select uses the same halo on each selected card. Click-drag of the canvas background clears the selection.
 
 ##### Hover and version surfacing
 

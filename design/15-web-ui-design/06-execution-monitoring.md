@@ -223,21 +223,24 @@ The canvas updates in real-time as execution progresses through workflow blocks.
 
 Workflow blocks display visual indicators for their execution state, providing immediate recognition of progress and outcomes.
 
+**Run-State Ring**: A block's run state shows as a ring outside its card that takes no room inside it: 2 pixels in the status color for a run status, 3 pixels amber when the run is paused at the block (CANVAS-81), 1 pixel violet on the block the watched holder is working on, and none when idle. The card keeps its idle layout in every state: its 1-pixel gray border, the 1-pixel gray border of its body and status bar, the text position, the line breaks of the name and description, the card height and the handle positions never change between idle, running, paused and finished, so the text never moves or rewraps when a run starts, pauses or ends. The running pulse animates the ring, not the card, and follows the reduced-motion rule. The ring is decorative and hidden from screen readers; the run-state badge in the status bar names the state. A selected block's halo sits outside the ring; a paused block shows no halo.
+
 **Visual State Mapping**:
 
 | Execution State | Visual Treatment | Purpose |
 |-----------------|------------------|---------|
-| Pending | Default styling, muted border | Block not yet reached |
-| Running | Blue border with pulse animation | Currently executing |
-| Passed | Green border with checkmark icon | Completed successfully |
-| Warning | Amber border with alert-triangle icon | Assertion failed (informational) |
-| Failed | Red border with X icon | Execution error occurred |
-| Skipped | Gray styling, muted appearance | Conditionally bypassed |
-| Stopped | Amber border | Execution stopped (user Stop or backend restart) |
+| Pending | Muted gray ring | Block not yet reached |
+| Running | Blue ring with pulse animation | Currently executing |
+| Passed | Green ring with checkmark icon | Completed successfully |
+| Warning | Amber ring with alert-triangle icon | Assertion failed (informational) |
+| Failed | Red ring with X icon | Execution error occurred |
+| Skipped | Gray ring, muted appearance | Conditionally bypassed |
+| Stopped | Amber ring | Execution stopped (user Stop or backend restart) |
+| Paused | 3-pixel amber ring | Debug run paused at this block |
 
 **Skipped Paints Live**: Every block a run marks skipped paints Skipped on the live canvas at the moment the engine marks it: the rest of a sub-flow that a failure, a Break or a Continue cut off; the exit of a container that failed or that a Break or Continue aimed at an outer loop left; the catch and finally paths a Try/Catch did not run; the cases and default a Switch/Case did not run; the blocks a Halt left behind; and the blocks inside a disabled or skipped container. A canvas restored from the stored block states after a page reload therefore shows the same result the live canvas showed. Blocks shown muted because they are disabled, marked Skip or unreachable keep their muted look and show no execution status.
 
-**Animation Characteristics**: The running state uses a pulsing border animation to draw attention to the actively executing block. State transitions employ smooth color fades to avoid jarring visual changes. Animation durations follow the design system specifications for consistent feel.
+**Animation Characteristics**: The running state uses a pulsing ring animation to draw attention to the actively executing block. State transitions employ smooth color fades to avoid jarring visual changes. Animation durations follow the design system specifications for consistent feel.
 
 **Breadcrumb Status Integration**: The breadcrumb bar displays the overall execution status alongside the workflow path. Status indicators match the canonical definition in Section 15.4.0.2:
 
@@ -1316,7 +1319,7 @@ There is no separate "debug mode" flag on the wire. Run and Debug share the same
 
 **Setting a Breakpoint (during a Debug run)**: The same toggle affordance is available while a Debug run is live (Running or Paused). When toggled during a live run, the Workbench sends a PATCH to the workbench session's breakpoint endpoint. The backend updates the in-engine breakpoint set and the next not-yet-executed block that hits a breakpoint will pause the engine. Blocks that have already executed earlier in the same run are not re-evaluated.
 
-**Breakpoint Visual**: A small filled red disc at the top-right of the block, overlapping the block border. Visible in all canvas states (idle, running, paused, terminal). Paused blocks that also carry a breakpoint render both the amber paused border (CANVAS-81) and the red breakpoint dot.
+**Breakpoint Visual**: A small filled red disc at the top-right of the block, overlapping the block border. Visible in all canvas states (idle, running, paused, terminal). Paused blocks that also carry a breakpoint render both the amber paused ring (CANVAS-81) and the red breakpoint dot.
 
 ##### REQ-3.2.2.2 Skip blocks during runtime
 
@@ -1345,7 +1348,7 @@ Debug Mode introduces three independent triggers that move the engine from Runni
 | Element | State while Paused |
 |---------|-------------------|
 | Breadcrumb status | `● Paused` in amber |
-| Paused block | Amber border (3-4px), no selection halo; breakpoint dot continues to render if present |
+| Paused block | 3px amber ring outside the block, no selection halo; the text keeps its idle position; breakpoint dot continues to render if present |
 | Other blocks | Idle/completed/skipped visuals per their run status |
 | Palette | Visible and expanded but disabled (gray) |
 | Variable Manager | Auto-expanded |
@@ -1376,7 +1379,7 @@ The Paused Toolbar exposes Step Over and Step Into using standard debugger seman
 
 ##### REQ-3.2.1.4 Block re-execution during pause
 
-The Paused Toolbar's Repeat Step control re-runs the currently paused block in place: the engine executes the block's plugin code against the session's live variable state, commits output bindings, and re-pauses on the same block. The block's canvas badge updates to the re-run's terminal status (passed or failed) while the amber paused border (CANVAS-81) remains, so both the outcome and the paused state are visible. The user may repeat any number of times, or advance via Continue / Step Over / Step Into / Skip Block. A repeat may substitute one parameter value of the paused block for that single execution, which is how the Python editor's Run tries an unsaved script while a debug run is paused at that block (PYRUN-21); the stored test is untouched. With no debug run paused at the block, the editor's Run is a Run Current of that block alone, and it runs exactly what the block's Save would save: the configuration sheet's whole unsaved draft, every editor open from it, and this editor's script, for that one run only and never saved. While something other than this script would block that sheet's Save, Run is disabled and says so with the same note.
+The Paused Toolbar's Repeat Step control re-runs the currently paused block in place: the engine executes the block's plugin code against the session's live variable state, commits output bindings, and re-pauses on the same block. The block's canvas badge updates to the re-run's terminal status (passed or failed) while the amber paused ring (CANVAS-81) remains, so both the outcome and the paused state are visible. The user may repeat any number of times, or advance via Continue / Step Over / Step Into / Skip Block. A repeat may substitute one parameter value of the paused block for that single execution, which is how the Python editor's Run tries an unsaved script while a debug run is paused at that block (PYRUN-21); the stored test is untouched. With no debug run paused at the block, the editor's Run is a Run Current of that block alone, and it runs exactly what the block's Save would save: the configuration sheet's whole unsaved draft, every editor open from it, and this editor's script, for that one run only and never saved. While something other than this script would block that sheet's Save, Run is disabled and says so with the same note.
 
 **One pause**: A repeat runs the block through without pausing inside it: breakpoints and pause on errors within a repeated container do not fire. A repeat that fails, during any kind of pause, stays in the same single pause: the block shows failed and the user may repeat again or advance.
 
