@@ -207,7 +207,7 @@ The system provides dual-interface (CLI/GUI) test orchestration with visual work
 - REQ-3.4.1.16: JSON parser plugin (read, parse, query with JSONPath)
 - REQ-3.4.1.17: Log plugin (write messages to execution log with configurable level)
 - REQ-3.4.1.18: Shell command execution
-- REQ-3.4.1.19: The SQL block's drivers never read configuration from the WAVE host. An Oracle TNS alias, a directory (LDAP) address and a configuration provider address are refused (Host, Port and Service name, or a full connect descriptor, are used instead); an Oracle address or protocol given in Driver options must agree with the TLS row, and one that disagrees is refused before anything connects; Oracle sessions use the database's own time zone; every database that accepts a program name receives "WAVE"; SQLite runs on WAVE's own bundled SQLite, the same version on every WAVE host and remote host.
+- REQ-3.4.1.19: The SQL block's drivers never read configuration from the WAVE host. An Oracle TNS alias, a directory (LDAP) address and a configuration provider address are refused (Host, Port and Service name, or a full connect descriptor, are used instead); a Driver option that turns TLS off or on against the TLS row, or changes the certificate or name check the TLS rows set, is refused before anything connects on every database, and an Oracle address or protocol given in Driver options must agree with the TLS row; Oracle sessions use the database's own time zone; every database that accepts a program name receives "WAVE"; SQLite runs on WAVE's own bundled SQLite, the same version on every WAVE host and remote host.
 
 #### 3.4.2 Plugin Development
 - REQ-3.4.2.1: Plugin creation interface
