@@ -123,7 +123,7 @@ WAVE reads and writes all text as UTF-8, whatever the WAVE host's locale: its ow
 
 ##### REQ-4.5.16 Certificate trust
 
-Every place WAVE verifies a server certificate follows one rule: the HTTP block, the SQL block (PostgreSQL, MySQL / MariaDB, Oracle, SQL Server), the OpenSearch block, every Kubernetes block, and Helm for both its cluster and its chart repositories. The editor helpers that connect from the WAVE host, SQL Get Tables and OpenSearch Get fields, follow it too.
+Every place WAVE verifies a server certificate follows one rule: the HTTP block, the SQL block (PostgreSQL, MySQL / MariaDB, Oracle, SQL Server), the OpenSearch block, every Kubernetes block, and Helm for both its cluster and its chart repositories. The editor helpers SQL Get Tables and OpenSearch Get fields follow it too.
 
 **The rule**: With Verify Server Certificate on, a CA Certificate set on the block, or on its session for the Kubernetes and Helm blocks, is the only certificate the block trusts, as curl's own CA option behaves. With it blank, the block trusts the Additional Certificates in Settings plus the public certificate authorities chosen there. Any trusted certificate completes a chain, whether it is a root or an intermediate: a certificate an admin adds is a complete trust point on its own and the check stops there, as curl does, so there is no separate chain setting and the certificate added decides how far the check goes. Environment variables of the WAVE host that name certificate files or folders, log TLS secrets or change the TLS library's configuration never change trust.
 
