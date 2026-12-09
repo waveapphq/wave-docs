@@ -645,6 +645,19 @@ What a call site may choose:
 | Wide wrapping variant | For content of unbounded length - entity names, paths, breadcrumb segments - which would otherwise render as a screen-wide ribbon |
 | No content means no tooltip | Passing empty content renders the trigger untouched, so "show only when there is something to say" needs no conditional at the call site |
 
+##### REQ-5.2.1.7 Interaction States Draw Everywhere
+
+Every hover, focus and selected state this section defines draws on every surface that uses it, in both themes. A color the design system names is a theme token, and its hover and focus variants work wherever the plain color works, so no card, menu item or row shows a hover style in one place and nothing in another. The selected state of a block on the canvas is its dashed outline (15.9.10.6), never a border change.
+
+##### REQ-5.2.1.9 Hover and Resting Tints
+
+| Surface | State | Style |
+|---------|-------|-------|
+| Interactive card (Dashboard cards included) | Hover | Background `--color-bg-subtle`, shadow `shadow-md` (15.9.8.3) |
+| Dropdown menu item | Hover | Background `--color-bg-subtle` |
+| Table row | Hover | Background `--color-bg-subtle` (15.9.8.4) |
+| Variable Manager group header | Rest | Background `--color-bg-subtle` at 40 percent, border `--color-border-default` at 40 percent |
+
 ---
 
 #### 15.9.9 Iconography
@@ -845,7 +858,7 @@ The workflow builder is the centerpiece of WAVE. These specifications ensure a p
 | State | Style |
 |-------|-------|
 | Hover | Border color lightens, subtle glow |
-| Selected | Border: `--color-primary` 2px, shadow: primary glow |
+| Selected | Dashed 2px outline 4px outside the card, white in the dark theme and `--color-border-strong` in the light theme; the card's run-state border is unchanged |
 | Multi-select | Selection box: dashed primary border |
 | Drag preview | 50% opacity, slight scale (1.02) |
 | Drop target | Dashed border, background highlight |

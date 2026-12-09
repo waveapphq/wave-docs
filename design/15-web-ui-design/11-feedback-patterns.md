@@ -10,6 +10,8 @@ Toast notifications provide transient, non-blocking feedback messages that infor
 
 **Positioning and Stacking**: Toasts appear in the bottom-right corner of the viewport, positioned 16 pixels from both edges to maintain visual breathing room. When multiple toasts appear simultaneously, they stack vertically with newer toasts appearing below existing ones. An 8-pixel gap separates stacked toasts, preventing visual crowding while maintaining clear association. The stack grows upward from the bottom, ensuring the newest toast remains closest to typical cursor position and primary content area.
 
+**Toasts and the Backend Offline Pill**: While the server cannot be reached, the "Backend offline. Reconnecting…" pill with its Retry button sits in the same bottom-right corner, 16 pixels from the right and bottom edges. While the pill shows, the toast stack rises to start 12 pixels above it, keeping the same 16-pixel right edge, so no toast ever covers the pill or takes a click meant for Retry. When the pill goes away, the stack returns to its normal place.
+
 **Visual Integration**: The toast component derives its visual properties from the design system to ensure consistency across the application. Each toast variant uses semantic colors appropriate to its message type. The following table maps component elements to design system tokens:
 
 | Element | Property | Token |
@@ -386,6 +388,7 @@ Undo and redo functionality enables users to reverse and restore editing actions
 | Function lifecycle entry | Enter edit mode, Make Local | Yes (one entry each) |
 | Version pin change | Re-pin a published Function instance to another version | Yes (with binding reconciliation) |
 | Layout changes | Move block position, resize a block or a Note (one step per drag) | Yes |
+| Description expand and collapse | The chevron of a block's long description, at any drill depth (persisted state, labeled "Expand description" and "Collapse description") | Yes (one entry each) |
 | Publish / Drop changes | First publish, edit-mode publish, drop edit-mode changes | No (session collapse, see Function Lifecycle and History) |
 | Runtime skip marks | Skip block, unskip all (transient run-time state, never persisted) | No (not content changes) |
 | Test/Suite metadata | Update name, description, tags | No (standard form editing, outside canvas history) |
@@ -402,7 +405,7 @@ Undo and redo functionality enables users to reverse and restore editing actions
 | Any tracked operation that changes canonical state | Dirty |
 | Runtime-transient operations (skip marks, selection, drill) | Unchanged |
 | Save completed | Clean (canvas becomes the new baseline) |
-| Discard changes | Clean |
+| Discard changes (canvas and variables back to the saved test) | Clean |
 | Undo/redo to a state canonically equal to the baseline | Clean |
 
 **Scope and Navigation Reconciliation**: The history timeline is canvas-global: one timeline spans the root workflow and every drilled-into Function body, and entries snapshot the whole tree regardless of where the change was made. Undo and redo never move the user while their current drill location remains valid in the restored state. When a restored state invalidates the location - the drilled Function no longer exists there, or its body is no longer materialized - the drill location automatically pops to the nearest still-valid ancestor scope, and the breadcrumb, canvas chrome, palette scope, and variable panels all follow the reconciled location atomically. Resolution of the active subtree never fails: an invalid location degrades to the nearest valid one rather than producing an error state. Drill navigation itself is never an undoable step, and restoring a snapshot never re-enters a scope on the user's behalf.
@@ -559,6 +562,8 @@ Delete attempts against a test, suite, or regression currently referenced by a r
 | Dismissal | Behavior | Standard toast auto-dismiss plus manual close |
 
 **No Pre-Check**: The UI does not pre-flight a "can I delete?" request before opening its confirmation dialog. The user confirms the delete in the usual destructive-action dialog, the delete request fires, and if the server returns `409` the destructive toast replaces the success feedback. Avoiding the pre-check keeps the interaction symmetric with every other destructive action in the product and sidesteps the race where an execution starts between the pre-check and the delete.
+
+**Bulk Delete With a Refused Test**: A bulk delete of tests deletes every selected test that is free and refuses the one that is running or paused; only one test can be running or paused at a time, and a paused test counts as running. The server names the refused test in its refusal (`Cannot delete test "<name>": it is running`). The list never stays silent about it: one error toast reports the outcome by name, the refused test stays in the list, and selection mode ends as after any bulk delete. The toast and its text are given with the Tests list in 15.15.6.
 
 #### 15.11.3 Page Blocked by a Failed Load Step
 

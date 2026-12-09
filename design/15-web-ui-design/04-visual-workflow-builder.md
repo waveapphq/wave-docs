@@ -232,6 +232,18 @@ The collapse-then-truncate cascade is preferred over per-segment shrinking becau
 
 **Right Cluster**: The right side of the bar reads, left to right, Test Data chip, Artifacts chip (with a count badge whenever the session holds artifacts), Reset, then the status indicator. Both chips share Reset's gating - present on the live Workbench canvas, absent on historical and read-only canvases (TDATA-3, ARTIF-14); the chips and the sheets they open are described in 15.6.4.4 and 15.6.4.5.
 
+##### REQ-5.2.1.25 While a Test Opens
+
+While a test loads into the Workbench, the bar shows only that test, never the name or the status of the test or draft that was open before it. The test segment keeps its Test icon and shows a skeleton bar where the name goes; the name replaces the bar once the test has loaded.
+
+| Element | While the test loads |
+|---------|----------------------|
+| Test segment | Test icon, then a skeleton bar 16 pixels high and 128 pixels wide, rounded, `--color-bg-muted` with the shared skeleton shimmer (static under reduced motion), hidden from screen readers |
+| Status indicator | The loading test's own status: "Idle" for a plain open, or the status of its run when session recovery finds a live run of that test |
+| Right cluster | Test Data, Artifacts and Reset as for the loaded test |
+
+Because the chip already reads the status the test will show once loaded, nothing in the bar flashes when the loading cover lifts.
+
 #### 15.4.0.3 Canvas Empty State
 
 When a canvas contains no user-added elements, it displays an onboarding experience that guides new users while remaining unobtrusive for experienced users.
@@ -303,10 +315,11 @@ The canvas loading experience ensures that users see a polished, professional tr
 | Scenario | Trigger | Data Source | Centering Strategy |
 |----------|---------|-------------|-------------------|
 | Existing test | Navigate to `/workbench?editTest={testId}` | API fetch | Fit view on all workflow blocks on the first open after the test was closed; otherwise the view the person left |
-| Draft restoration | Navigate to `/workbench` with saved draft | localStorage | Restore saved viewport position |
+| Draft restoration | Navigate to `/workbench` with saved draft, or open a saved test that has a draft | localStorage | Restore saved viewport position |
+| Running test | View Running, Re-run, the sidebar link to a live run, or a reload during a live run | Session recovery, then API fetch of the running test | As for an existing test |
 | Blank canvas | Navigate to `/workbench` with no draft | None | Center on Start node and onboarding area |
 
-**Suites of the Open Test**: When a person returns to the Workbench with a saved test open, and when a frame switches a watching tab to another test, the Workbench reads that test's suites and its suite and regression variables again, as opening the test does. A failed read shows the shared retry card over that data, "Could not load suite variables", never a toast (15.11.3), and Try Again applies the suites once they load. A read that finds the test gone leads to the deleted-test handling: the Test not found dialog, or, in a watching tab, dropping that test's suites and variables while it goes on mirroring (REQ-5.2.7.15).
+**Suites of the Open Test**: When a person returns to the Workbench with a saved test open, and when a frame switches a watching tab to another test, the Workbench reads that test's suites and its suite and regression variables again, as opening the test does. A failed read shows the shared retry card over that data, "Could not load suite variables", never a toast (15.11.3), and Try Again applies the suites once they load. A read that finds the test gone leads to the deleted-test handling, as every read or write of the open test does (Test Not Found in 15.4.3): the Test not found dialog, or, in a watching tab, dropping that test's suites and variables while it goes on mirroring (REQ-5.2.7.15).
 
 ##### REQ-3.1.1.12.1 Loading overlay during test fetch and canvas preparation
 
@@ -346,7 +359,7 @@ When the canvas opens with no existing test data, the viewport centers on the St
 
 **Start Node Geometry**: The Start node is 100 pixels wide, with its label centered, and its center is x 0, the line the flow descends on (CANVAS-248). The onboarding placeholder is centered under it on the same line, so the ghost connector runs straight down. Every Test shares this geometry: a Test built from a recipe lays its main line on x 0, so the link from Start to its first block is straight, and Quick Insert's Enter under Start centers the new block on x 0 (CANVAS-249).
 
-**Draft Canvas Viewport**: For draft restoration, the saved viewport position (pan offset and zoom level) is restored exactly as the user left it. No automatic centering or fit-view adjustment occurs, preserving the user's spatial context.
+**Draft Canvas Viewport**: For draft restoration, the saved viewport position (pan offset and zoom level) is restored exactly as the user left it. No automatic centering or fit-view adjustment occurs, preserving the user's spatial context. This holds for the draft of an unsaved test and for the draft of a saved test alike; only a draft that stored no view is fitted.
 
 **Existing Test Centering**: When a test opens for the first time after it was closed, a fit-view operation adjusts the viewport to show all workflow blocks with the one Fit View padding (REQ-3.1.1.1 Canvas Navigation). This ensures the user sees the complete workflow structure upon opening, regardless of how many blocks exist or their spread. Coming back to the same test while the page stays loaded, from another WAVE page or from a Function's body, shows the view the person left, with no fit; a reload of the page fits again (When the View Changes by Itself).
 
@@ -389,6 +402,8 @@ The canvas content remains completely hidden during the preparation phase to pre
 **Layout Stability**: The canvas area maintains consistent dimensions throughout the loading-to-ready transition. The overlay occupies the exact same space as the canvas content, preventing any layout shift (CLS) during the reveal. Panel boundaries (palette on left, variable manager on right, console below) remain stable and interactive during canvas loading.
 
 **Preparation Completeness**: The readiness determination accounts for the asynchronous nature of React Flow's internal layout. After nodes are added to the store, the rendering engine requires time to measure and position DOM elements. The readiness signal fires only after the rendering engine has completed its layout pass, ensuring that fit-view calculations operate on accurate node dimensions and positions.
+
+**Opening a Running Test**: View Running, Re-run, the sidebar link to a live run and a reload during a live run all reveal the canvas the same way. The loading cover stays up until session recovery has found the run and the running test has loaded and been positioned, so the blank "Draft Workflow" canvas, or the test that was open before, never shows under or after the cover. Every reveal path, a blank-canvas fit and a draft restore included, waits for session recovery and for the load of the test it recovers. Only the latest load can reveal the canvas: a fit asked for before a newer load started never ends the loading state.
 
 #### 15.4.0.5 Block Palette
 
@@ -1173,16 +1188,8 @@ The Save button uses the small spinner variant (16px) that replaces the button t
 |--------------|------------------|---------|
 | Name empty | Below name field | "Test name is required" |
 | Name invalid | Below name field | "Name contains invalid characters" |
-| Name duplicate | Below name field | "A test with this name already exists" |
+| Name duplicate | Below name field | "Test with name '&lt;name&gt;' already exists" |
 | API error | Dialog footer | "Failed to save test. Please try again." |
-
-**Draft Persistence**: The Workbench automatically persists the canvas of a test that has not been saved yet to localStorage:
-
-- Canvas state (nodes, edges, positions) saves to localStorage on every change
-- Returning to Workbench restores the exact state as left
-- Draft persists across browser refresh, tab close, and navigation away
-- Draft includes: workflow structure, element configurations, variable bindings, watched variables list
-- localStorage key pattern: `wave-workbench-draft` (single active draft)
 
 **Close Button Behavior**: The toolbar Close button (×) behavior depends on canvas state:
 
@@ -1202,11 +1209,90 @@ The Save button uses the small spinner variant (16px) that replaces the button t
 
 **Closing Result**: After closing (by either method), the Workbench returns to a clean/draft state ready for new work. The previous draft is cleared from localStorage.
 
-**Navigation Protection**: Additional protection triggers for:
+##### REQ-5.2.1.22 Saving the Open Test
+
+Every save of the open test writes its canvas and its variables together. Toolbar Save, Save and Close, the Save of the Workbench's switch question and the Save of the Tests page's switch question all go through the one save of the open test, so no way of saving leaves an added or edited variable behind, and reopening the test shows the variables as they were saved.
+
+Discard and Stay restores the saved variables together with the saved canvas, so the test is never marked saved while its variables still hold edits. It reloads the saved test the same way opening it does: a block height found in the saved test is dropped as on open (15.4.8 Sizing), and Save stays disabled afterwards.
+
+##### REQ-5.2.1.22 Drafts Across a Refresh
+
+**Draft Persistence**: The Workbench keeps the unsaved work of the open canvas in the browser's localStorage, written on every change, so it survives a browser refresh, a tab close and navigation away:
+
+| Draft | When it exists | What it holds |
+|-------|----------------|---------------|
+| Unsaved-test draft | A test that has never been saved is on the canvas | Workflow structure, element configurations, variables and their bindings, watched variables list, canvas view (pan and zoom); localStorage key `wave-workbench-draft`, one at a time |
+| Saved-test draft | A saved test has unsaved edits | The same content, plus the test's id and the saved version the edits started from (the version the server reported when the test was loaded); one draft per saved test, kept beside the unsaved-test draft |
+
+Secret values in a saved-test draft are stored the same way the unsaved-test draft stores them, so a restored secret never comes back empty. A saved-test draft is cleared when that test is saved, on Discard, on Keep saved version, and when the test is deleted.
+
+**Restoring a Saved Test's Draft**: The draft is checked every time its test opens: a page refresh, the test's URL, the Tests list, or a switch from another test.
+
+| Saved version on the server | Result |
+|-----------------------------|--------|
+| The version the edits started from | The edits come back silently, at the view the person left (Draft Canvas Viewport), with Save enabled |
+| Newer (the test was saved again after the last edit) | The saved version shows on the canvas and the Workbench asks once with the Saved version is newer dialog |
+
+**Saved Version Is Newer Dialog**:
+
+| Element | Value |
+|---------|-------|
+| Icon | AlertTriangle, `--color-warning-text`, on a warning-tinted round backdrop |
+| Title | "Saved version is newer" |
+| Body | "&lt;name&gt;" was saved again after your last edits. Restore your edits on the canvas, or keep the saved version and drop your edits. |
+| Buttons, left to right | "Keep saved version" (secondary), "Restore my edits" (primary) |
+| Focus order | Keep saved version, Restore my edits; initial focus on Restore my edits |
+| Escape | Same as Keep saved version |
+
+Keep saved version deletes the draft and leaves the saved version on the canvas with nothing unsaved. Restore my edits puts the edits on the canvas, at their stored view, with Save enabled; the next save writes them over the newer version.
+
+**Navigation Protection**: Leaving a test with unsaved changes asks first:
 
 - Browser back/forward navigation
 - Clicking navigation links while dirty
-- Browser tab/window close (beforeunload event)
+- Browser tab/window close or refresh (beforeunload event)
+
+The browser's own leave warning fires only while unsaved changes exist, on every page. With nothing unsaved, closing the tab or refreshing shows no warning; with unsaved changes on a saved test, the draft brings them back after a refresh as described above.
+
+##### REQ-5.2.1.22 Test Not Found
+
+The open test can be deleted elsewhere while it is on the canvas: from the Tests list in another tab or through MCP. Every read or write of the open test that the server answers with "not found" raises the Test not found dialog, never a retry card that can only fail again: opening or reloading the test, Save, Run and Debug, Discard and Stay, revealing a credential in a block's configuration, revealing values in the Variable Manager, and listing the Test Data sheet. All of these share one not-found handling.
+
+A run start answered with "not found" can also mean a missing environment, so the Workbench reads the test again first: the dialog shows only when that read also finds the test gone; otherwise the run's own error toast shows. A tab that watches another holder's session never shows the dialog (REQ-5.2.7.15).
+
+**Dialog with unsaved changes**:
+
+| Element | Value |
+|---------|-------|
+| Icon | AlertTriangle, `--color-error-text` |
+| Title | "Test not found" |
+| Body | The test "&lt;name&gt;" is no longer on the server, so your changes cannot be saved to it. Save them as a new test, keep them on the canvas as a draft, or discard them. |
+| Buttons, left to right | "Discard changes" (destructive), "Keep on canvas" (secondary), "Save as new test" (primary) |
+| Focus order | Discard changes, Keep on canvas, Save as new test; initial focus on Save as new test |
+| Escape and backdrop click | Same as Keep on canvas |
+
+| Button | Result |
+|--------|--------|
+| Discard changes | Clears the canvas and starts a new draft |
+| Keep on canvas | The work stays on the canvas as an unsaved draft ("Draft Workflow"), no longer tied to the deleted test |
+| Save as new test | Opens the New Test dialog with Test Name prefilled with the deleted test's name. Create Test creates the test from the canvas and opens it. Cancel leaves the work on the canvas as the same unsaved draft Keep on canvas gives. A name that is taken shows the server's duplicate-name error below the name field |
+
+Secret values of the deleted test are not carried into the new test: they cannot be read back from a test that is gone, so they are typed again before the new test is created.
+
+**Dialog with no unsaved changes**:
+
+| Element | Value |
+|---------|-------|
+| Title | "Test not found" |
+| Body | The test "&lt;name&gt;" is no longer on the server. Close clears the canvas and starts a new draft. |
+| Button | "Close" (primary) |
+| Escape and backdrop click | The dialog stays open |
+
+There is no Save as new test here: with nothing unsaved, the saved content is gone with the test.
+
+##### REQ-5.2.1.35 Deleting Tests While One Is Open
+
+A bulk delete on the Tests list resets the Workbench's open test only when that test is among the tests actually deleted. A test that is running or paused is refused and stays (15.11.2); when the open test is the refused one, or was not selected, it stays open in the Workbench with every unsaved edit. The Tests list reports the refusal in an error toast (Tests List Bulk Delete in 15.15.6).
 
 #### 15.4.4 Variable Setter Control Editor
 
@@ -1441,6 +1527,8 @@ The body holds a title row (icon + title) and, when set, a description row benea
 Titles are rendered as human-readable display strings supplied by the registry, not as identifiers. Snake_case (`http_client`), camelCase (`httpClient`), or kebab-case (`http-client`) forms are reserved for the entity's internal id; they never appear in the title row on the canvas. The registry is responsible for supplying a display string for every entity kind.
 
 The description is a per-instance freeform string the test author uses to annotate what THIS instance does in THIS test. It is displayed below the title in muted text and clamps to two lines; long descriptions end with an ellipsis. Whether the description fits is measured against the full width of its row, and room for the expand chevron is set aside only when the text overflows that width. So the whole description shows, with no chevron, as soon as the card is wide enough for it: widening a card past that point shows the whole text at once, the same as after a reload. Clearing the description hides the row and reverts the body to title-only height.
+
+Expanding or collapsing a description with its chevron is an edit like a resize: it marks the test changed, so Save enables, and is one undo step, also inside a drilled Local Function. The undo toast and the screen reader name the step `Undone: Expand description` or `Undone: Collapse description`, and `Redone: Expand description` or `Redone: Collapse description` (REQ-5.2.1.24).
 
 The title is bold, the description is muted; the two never compete visually. There is no user-editable per-instance title for plugins or controls - the title is locked to the registry-supplied display string so the user can always tell at a glance what kind of block it is.
 

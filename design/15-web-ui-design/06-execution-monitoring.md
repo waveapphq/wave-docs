@@ -28,7 +28,7 @@ Workbench execution enables users to run workflows directly from the canvas duri
 
 | Section | Content | Purpose |
 |---------|---------|---------|
-| Recent | Last 5 used environments | Quick access to frequently used contexts |
+| Recent | Last 5 used environments, one list shared with every Run dialog (Recent Environments in 15.6.0.2) | Quick access to frequently used contexts |
 | All Environments | Complete environment list | Full selection when recent doesn't suffice |
 
 The popup includes search filtering across all environments. A "Remember selection" checkbox allows users to persist their choice for future sessions.
@@ -91,7 +91,7 @@ This flow ensures first-time users are guided to select an environment while exp
 | Scenario | Frontend Behavior |
 |----------|-------------------|
 | No active session | Show idle state, ready for new run |
-| Session running/paused | Hydrate UI state, subscribe to WebSocket for updates |
+| Session running/paused | Hydrate UI state, subscribe to WebSocket for updates; a Debug run also brings back its breakpoints and, while paused, the paused block (REQ-3.2.2.3) |
 | Session passed/failed/stopped/skipped | Show terminal state with results, Reset available |
 
 This design enables state recovery across:
@@ -121,7 +121,7 @@ Running tests, suites, or regressions creates tracked Execution entities for his
 | 3 | Click Run in dialog | Tracked Execution created via POST /executions |
 | 4 | - | Navigate to Execution detail view (/executions/{id}) |
 
-**RunDialog Variants**: A shared modal component used by all entity types. The dialog always presents environment selection using the same searchable interface as the Workbench environment selector (recent environments, all environments, search filtering). For suites and regressions, the dialog additionally presents a test-subset panel:
+**RunDialog Variants**: A shared modal component used by all entity types. The dialog always presents environment selection using the same searchable interface as the Workbench environment selector (recent environments, all environments, search filtering), and reads the same Recent list. For suites and regressions, the dialog additionally presents a test-subset panel:
 
 | Entity | Subset Panel |
 |--------|--------------|
@@ -178,6 +178,26 @@ Filters compose with AND between groups: selecting Status=Running + User=dev + D
 **Single Entity Runs**: Row-action runs and detail-page Run buttons execute a single entity (test, suite, or regression). Multi-entity bulk runs from list pages are not part of this design.
 
 **Post-Run Navigation**: After starting the execution, the user is navigated to the Execution detail view (/executions/{id}) where they can observe progress, logs, and results in real-time.
+
+##### REQ-5.2.1.37 Run Dialog Test Selection Search
+
+The test-subset panel of the suite and regression Run dialogs has a search box above the list: "Search suites or tests…" in the regression dialog, "Search tests…" in the suite dialog. The search narrows what the list shows and never changes what is picked.
+
+| Rule | Behavior |
+|------|----------|
+| What matches | In the regression dialog, suite names and test names; in the suite dialog, test names |
+| A suite whose name matches | Shows with all of its tests |
+| Any other suite | Shows only its tests whose names match; a suite with no match is not shown |
+| Picks | Stay through a search: a picked test that the search hides is still picked and still runs |
+| Hidden picks line | A muted line under the search box counts the picked tests the search hides: "1 selected test is hidden by the search" or "&lt;n&gt; selected tests are hidden by the search"; it shows only while a search hides at least one picked test and is a polite live region |
+| Select All row | Reads "Select All" with no search and acts on every test; during a search it reads "Select all shown" and picks or clears only the tests shown |
+| Header and counter | Unchanged by a search: the counter ("&lt;picked&gt;/&lt;total&gt; tests in &lt;n&gt; suites" for a regression) always counts every test of the entity |
+
+Focus order in the panel is the search box, the hidden picks line, the Select All row, then the list. A search that matches nothing shows no tests, as every other search does.
+
+##### REQ-5.2.1.37 Recent Environments
+
+The Workbench environment selector and every Run dialog (the Tests, Suites and Regressions lists, their detail pages and the Re-run dialog of the Executions pages) share one list of recent environments, kept in the browser. It holds the last 5 environments used, most recent first (LISTRUN-6). An environment used in the Workbench and one picked in any Run dialog both count as use, so the environment picked in one place heads the Recent section in every other. Each Run dialog shows the Recent section above All Environments, with the picked environment highlighted, exactly as the Workbench selector does.
 
 #### 15.6.0.3 Tracked Execution Viewer in Workbench
 
@@ -1283,6 +1303,10 @@ A file on its way into a test is state of the test, not of one browser tab, and 
 
 **Stopping an upload** (TDATA-15, TDATA-18): a cancellation is announced the moment it is asked for, not when the transfer finally stops, and the sending session stops pushing as soon as it hears. Taking the test over never kills a transfer that is already running, and only the holder and the session that started an upload can cancel it. Half-written bytes stop holding their name after five minutes.
 
+##### REQ-3.4.3.2 Uploads Named in the Close and Switch Warnings
+
+Every warning about leaving a test reads the same live count of the open test's uploads that the Workbench shows (TDATA-14): the Workbench's close and switch questions, and the Tests page notice that a test is running when New Test or another test is opened from the list. The count is never a copy taken earlier, so a file that lands or is canceled while the warning is open is no longer counted.
+
 #### 15.6.5 Debug Mode (Ephemeral Workbench)
 
 Debug Mode is the Workbench-only interactive execution mode that lets a test engineer observe a running test at block granularity: pausing on breakpoints, pausing on errors, pausing at the first block, and continuing or skipping from a paused state. Debug Mode is strictly a Workbench capability - it is never offered on tracked executions (Entity List / Entity Detail runs), so the Executions list, Execution Detail view, Historical Test Canvas, and Workbench Tracked Execution Viewer never render Debug affordances.
@@ -1313,7 +1337,7 @@ There is no separate "debug mode" flag on the wire. Run and Debug share the same
 
 ##### REQ-3.2.2.1 Set breakpoints before/during execution
 
-**Breakpoint Ownership**: Breakpoints are owned by the frontend. They are a per-open-test in-memory set on the Workbench workflow store (the existing `breakpoints: Set<string>` already in the store). The set persists for as long as the test is open in the Workbench - across panning, zooming, editing, running, and pausing. It clears when the user closes the test (navigates away to a different test, a different surface, or explicitly discards the draft). Breakpoints are not persisted to the test definition, to localStorage, or to the backend - they are an ephemeral debugging artifact that belongs to the person debugging, not to the test asset.
+**Breakpoint Ownership**: Breakpoints are owned by the frontend. They are a per-open-test in-memory set on the Workbench workflow store (the existing `breakpoints: Set<string>` already in the store). The set persists for as long as the test is open in the Workbench - across panning, zooming, editing, running, and pausing. It clears when the user closes the test (navigates away to a different test, a different surface, or explicitly discards the draft). Breakpoints are not persisted to the test definition or to localStorage - they are an ephemeral debugging artifact that belongs to the person debugging, not to the test asset. While a Debug run is live, its backend session holds the breakpoint set it runs with, and the session read returns it, so a page reload during a live Debug run brings the red dots back from the session (REQ-3.2.2.3 Reload While Paused). A reload with no live run starts with no breakpoints.
 
 **Setting a Breakpoint (pre-run)**: The user opens the block's context menu or action row (CANVAS-143) and picks "Toggle Breakpoint". A red dot renders at the top-right corner of the block (CANVAS-82). Toggling again removes the breakpoint.
 
@@ -1360,6 +1384,10 @@ Debug Mode introduces three independent triggers that move the engine from Runni
 **Continue**: Releases the resumption signal; engine resumes execution from the paused block onward. Execution runs until the next trigger (breakpoint, pause on errors, or terminal status). A Debug run with no remaining triggers runs to the same terminal outcomes as a regular run: `passed`, `failed`, `stopped`, `skipped`.
 
 **Selection during Pause** (CANVAS-83, 84): Paused and Selected are different states. The user can select a different block while paused; selection gives access to a limited set of actions appropriate to the debugging context (inspect config, toggle breakpoint, toggle skip). Structural edits (drag, connect, add, delete) are not available while an execution is live, matching the existing Workbench contract.
+
+**Skip Toggled While Paused**: A skip mark toggled on a block while the run is paused is accepted by the session, exactly as while it runs, and takes effect when the run continues: the engine bypasses that block when it reaches it. No error toast shows for it.
+
+**Reload While Paused**: A page reload during a live Debug run restores the run from its backend session, which carries the breakpoint set and the paused block. The canvas shows the same state as before the reload: the red breakpoint dots, the paused block with its 3px amber ring and PAUSED run-state badge, `● Paused` in the breadcrumb status and the Paused toolbar, with no error toast. Continue then runs on and stops at the next breakpoint, and a skip mark toggled while paused applies as above.
 
 ##### REQ-3.2.2.4 Cancel execution with cleanup
 
