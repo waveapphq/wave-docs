@@ -84,15 +84,15 @@ This flow ensures first-time users are guided to select an environment while exp
 | Expiration | Terminal states (passed/failed/stopped/skipped) expire after 1 hour |
 | History | Not recorded in Executions list |
 | Logs | Displayed in Console panel during run, not persisted |
-| Variables | Shown in Variable Manager during run, not persisted |
+| Variables | Held in the session, shown in the Variable Manager, and back after a page reload while the session is kept; not persisted |
 
 **Session Recovery**: When the frontend mounts the Workbench page (after navigation, refresh, or browser reopen), it queries the backend for the current user's active session:
 
 | Scenario | Frontend Behavior |
 |----------|-------------------|
 | No active session | Show idle state, ready for new run |
-| Session running/paused | Hydrate UI state, subscribe to WebSocket for updates |
-| Session passed/failed/stopped/skipped | Show terminal state with results, Reset available |
+| Session running/paused | Hydrate UI state, restore the Variable Manager's live values and Current edits, subscribe to WebSocket for updates |
+| Session passed/failed/stopped/skipped | Show terminal state with results, restore the Variable Manager's live values and Current edits, Reset available |
 
 This design enables state recovery across:
 - Page refresh
@@ -729,12 +729,13 @@ t=250ms  counter=5  → Push immediately (new window)
 | `block_completed` | Block ID, output variable summaries | Update affected variables |
 | `execution_completed` | Final state flag | Refresh all variables via API |
 
-**Visual Feedback for Updates**: When a variable value changes, the row provides subtle visual feedback:
+**Visual Feedback for Updates**: When a variable value changes, the row's value updates in place:
 
 | Feedback | Duration | Purpose |
 |----------|----------|---------|
-| Background highlight | 300ms fade | Draws attention to change |
 | Value animation | Crossfade transition | Smooth value transition |
+
+Outside watch mode a changed row is not highlighted: a real Test runs fast and changes its variables many times a second, so a per-change highlight would only flash. In watch mode the violet mirror pulse is the one changed-row cue (WATCH-4).
 
 **No Polling**: WebSocket push eliminates polling overhead:
 
@@ -746,7 +747,7 @@ t=250ms  counter=5  → Push immediately (new window)
 
 **Full-Value Refresh for Open Inspectors**: A complex-type change summary on the stream doubles as the invalidation signal for that variable's open inspect modal: the modal re-fetches the full value from the workbench session variables resource when a summary for its name arrives (see REQ-3.2.2.18). Rows never fetch full complex values - they render the summary itself.
 
-**Secret Handling**: Secret variables maintain masking during updates. Changed secret values trigger the highlight animation without revealing the actual value.
+**Secret Handling**: A changed secret value updates in place and stays masked.
 
 **Error States**: Variable fetch failures display gracefully:
 
@@ -1403,6 +1404,16 @@ While a Workbench debug session is paused or stopped - any state other than acti
 **Pre-run staging**: Before any run exists, the same Current edit in the window stages a transient value that the next run - including a single-block or partial run - starts from, without modifying the saved definition, so an engineer can seed a value for an isolated block run. The variable's row in the Variable Manager shows the staged value - for an expression or a template, the staged source - because that is what the next run uses. For a staged value, the row's definition view still shows the saved definition. A value staged for a Function's own input, output or local is kept in that Function's scope.
 
 **Values the live run does not hold yet**: A Current value of a variable added after the run started, or of another type or kind than the live run declared, is staged for the next run, as before a run, because the live run keeps its own declarations (VMGR-19); a variable that took the name of one renamed since the run started is such a new variable. An undo or redo of a definition carries its staged Current value along: a rename moves it, and a removal, a retype or another kind drops it. A Current value of a Function the live run has not started yet is held for that Function and taken when it starts in this run, also when an earlier run left a scope for it; an ad-hoc run started from the session carries it while the Function still has not started. An input keeps the value its Function Block gives (REQ-3.1.2.10), so a held input value counts for a run of that Function on its own. Both are checked against the variable's declaration, name and type, as a live edit is.
+
+**After a page reload**: The live values and the Current edits belong to the session, so a reload of the Workbench page brings them back for every session the backend still holds: running, paused, passed, failed, stopped and skipped, within the hour a terminal session is kept. Session recovery reads each variable scope the session holds, the Test's and every Function instance's, with values masked as on any read, and the Variable Manager and the variable window show what they showed before the reload:
+
+| Place | After a reload |
+|-------|----------------|
+| Row, eye on Current | A variable the session gave a value, by a run, a Block or a Current edit, shows the session's value, and its eye stays enabled after the run ended. A Current literal edit shows its value. A Current expression edit not yet evaluated shows `<not evaluated yet>`, and a Current template edit not yet evaluated shows its template source, as each does before a reload. An expression variable the session gave no value shows `<not evaluated yet>`, and any other variable the session gave no value shows its definition |
+| Row, eye on Definition | The definition |
+| Variable window, Current tab | The session's edit: Kind Literal with its value, or Kind Expression or Kind Template with its source |
+
+A reload after the session expired, or with no session, shows the definitions. Nothing is kept in the browser and no event is replayed: the session's own values are the only source, so the view after a reload matches what the next run uses, and no copy of a secret value is stored in the browser.
 
 **In-flight resumption**: If a run is resumed or started while a variable's window holds unsaved changes, the engineer is prompted before the run proceeds, with the choice to cancel, drop the pending edit, or apply it first.
 
