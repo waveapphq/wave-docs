@@ -1,5 +1,7 @@
 ### 3.6.10 Declared Element Types
 
+#### REQ-3.1.3.19 Declared element types for array and map values
+
 ##### REQ-3.1.3.19 Declared element types for array and map values
 
 Every item of an array and every value of a map carries a declared type, the same way a scalar variable carries its declared type and a table carries the types of its columns. The declared type is chosen by the author, stored with the value, and decides what the element is at run time. It is never taken from how the element's text looks: a zip code `02134`, a version `1.10` or an application name `2024` is text for as long as its element is declared text.
@@ -21,6 +23,8 @@ Every item of an array and every value of a map carries a declared type, the sam
 **Secrets**: a secret array or map hides its elements' declared types together with its value on every read and every masked export, so a masked secret names no key and counts no element. A save that sends the masked value back keeps the stored value and its element types together; a Variable Setter row marked secret keeps its element types sealed together with its value at rest, so no read of the Test names its keys or counts its elements, and a masked export leaves them out the same way.
 
 **Editing**: every row of an array or map editor shows its declared type and offers the six types. A row's type changes only when the author picks one: typing digits into a row never turns it into a number. Typing `true` / `false` or an opening bracket into a row whose type is not yet declared selects boolean, array or map. A row whose type was declared - stored with the value or picked in the editor - keeps it while its text is edited, and text that does not fit the declared type is flagged. The raw JSON view types elements by JSON syntax: a quoted value is text and an unquoted number is a number.
+
+**Code view layout**: the watcher's read-only Code view and the variable window's Code view write a value in the same pretty layout: every nested map and list is indented at its depth, two spaces per level, so a deep value reads level by level instead of on one long line. A value shown in a one-line field of the window keeps its one-line layout.
 
 **Typed block settings**: a block setting that feeds a system taking typed values declares that its entries are typed; the SQL block's Driver options is one (REQ-3.4.1.6). Its rows show the type picker beside the per-row expression toggle; an expression row shows no type, because its expression's result is the value. Settings whose values are always text for the system they feed - HTTP headers and query parameters, the HTTP retryable status codes, environment entries, SQL bind values - stay text-only and show their fixed type as a read-only pill: a map setting's values and a list setting's items are saved as text.
 
