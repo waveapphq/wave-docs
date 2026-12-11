@@ -1264,7 +1264,7 @@ A run start answered with "not found" can also mean a missing environment, so th
 
 | Element | Value |
 |---------|-------|
-| Icon | AlertTriangle, `--color-error-text` |
+| Icon | AlertTriangle, `--color-destructive` |
 | Title | "Test not found" |
 | Body | The test "&lt;name&gt;" is no longer on the server, so your changes cannot be saved to it. Save them as a new test, keep them on the canvas as a draft, or discard them. |
 | Buttons, left to right | "Discard changes" (destructive), "Keep on canvas" (secondary), "Save as new test" (primary) |
