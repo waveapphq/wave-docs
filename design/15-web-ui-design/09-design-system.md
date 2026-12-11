@@ -475,7 +475,9 @@ transition: all 150ms cubic-bezier(0.4, 0, 0.2, 1);
 | Hover | Border: `--color-border-strong` |
 | Focus | Border: `--color-primary`, Ring: 2px `--color-primary` at 20% opacity |
 | Error | Border: `--color-error-border`, Ring: 2px error at 20% opacity |
-| Disabled | Background: `--color-bg-muted`, opacity: 0.5 |
+| Disabled | Background: `--color-bg-muted`, opacity: 0.5, cursor: not-allowed; hover does not change the border |
+
+The Disabled state holds for every disabled text input and search input. Inside a row that is already faded as a whole (opacity 0.5, such as a Settings row whose feature is switched off), a disabled input takes none of the Disabled styles and looks as the row does, so it is never faded twice.
 
 ##### 15.9.8.2.1 Field Primitives
 
