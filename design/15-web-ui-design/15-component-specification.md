@@ -248,6 +248,22 @@ The Tests, Suites, Regressions and Executions lists stay current while they are 
 
 **Running Rows** (LIST-29): A Test's row on the Tests list reads `Running` with the pulsing blue dot of LIST-7 while a run of that Test is in progress: a tracked run, a run from the Workbench's own Run, and a debug run, also while it is paused. While running, Last Run shows the time the run started; after the end, the row shows the result and Last Run the time the run ended. The pulsing dot follows the reduced-motion rule. Suites and Regressions follow the same Last Run rule (REQ-5.2.1.36 Last Run of a Suite, REQ-5.2.1.37 Last Run of a Regression).
 
+##### REQ-5.2.1.35 Tests List Sorting, Mass Action and Bulk Delete
+
+**Sort by Tags**: The Tags header sorts the Tests list by its tags: each test's tags are sorted A to Z, joined and lowercased, and the lists compare on that text. A test with no tags sorts first in ascending order, the same rule the other lists follow for an empty column.
+
+**Mass Action**: The Mass Action menus of the Tests, Suites and Regressions lists hold no Run (BULK-3); a run starts from a row's Run action or a detail page's Run button (15.6.0.2). The Tests list offers Export, Duplicate, Add to Suite and Remove from Suite, then Delete; the Suites list Export and Duplicate, then Delete; the Regressions list Export and Duplicate, then Delete.
+
+**Tests List Bulk Delete**: When a bulk delete is refused for a test that is running or paused (15.11.2), the other tests are deleted, the refused test stays in the list, selection mode ends, and one error toast reports it by name:
+
+| Element | Value |
+|---------|-------|
+| Variant | Error |
+| Title | "Delete Failed" |
+| Description | "&lt;x&gt; of &lt;y&gt; tests were deleted. Test "&lt;name&gt;" was not deleted as it is running." |
+
+A paused test counts as running. The test open in the Workbench stays open, with its unsaved edits, unless it is one of the tests deleted (REQ-5.2.1.35 in 15.4.3).
+
 ##### Lightweight Dropdown Endpoints (FILTER-1)
 
 Entity list filters that populate dropdowns from **other entities** (e.g., filtering tests by suite) use dedicated lightweight `GET /{entity}/names` endpoints rather than the full paginated list endpoint. These return only the fields needed for selection UI (`id`, `name`), sorted by name, with no pagination overhead.
@@ -531,7 +547,7 @@ Last Run on the Suites list says when the Suite's latest run ended, so the time 
 
 > REQ-5.2.1.37 | REG-1 through REG-22, FORM-31 through FORM-38, LISTRUN-1 through LISTRUN-15
 
-**List**: DataTable with columns: Name, Version, Suites, Tests (total), Status, Last Run, Tags, Created At, Updated At, Actions. No Mass Action. Server-side sorting with manualSorting. Column visibility toggle. Default visible: Name, Version, Suites, Tests, Status, Last Run.
+**List**: DataTable with columns: Name, Version, Suites, Tests (total), Status, Last Run, Tags, Created At, Updated At, Actions. Mass Action: Export, Duplicate, separator, Delete (red). Server-side sorting (REQ-5.2.1.37 Regressions List Sorting below). Column visibility toggle. Default visible: Name, Version, Suites, Tests, Status, Last Run.
 
 **Detail** (2-panel): Collapsible metadata sidebar (left) + Suites DataTable (main). Same layout pattern as Suite Detail.
 
@@ -556,9 +572,13 @@ Last Run on the Regressions list says when the Regression's latest run ended, an
 
 **Breadcrumb Context**: Detail page passes regressionId as query param when navigating to suite detail or workbench. Workbench breadcrumb builds hierarchical path: Regression Name > Suite Name > Test Name. Back button returns to originating detail page.
 
+##### REQ-5.2.1.37 Regressions List Sorting
+
+The Regressions list opens sorted by Name, ascending, and every header it shows sorts on the server: Name, Version, Status, Last Run, Suites, Tests, Tags, Created At and Updated At. A header click asks the server for that field and direction, so the order holds across pages. Tags sort by the same rule as the Tests list: each regression's tags sorted A to Z, joined and lowercased, with no tags first in ascending order.
+
 ##### Shared Run Dialog
 
-> `src/components/shared/run-dialog.tsx` | LISTRUN-1 through LISTRUN-15
+> LISTRUN-1 through LISTRUN-15
 
 | Entity | Dialog Size | Test Selection |
 |--------|-------------|----------------|
@@ -570,8 +590,8 @@ Last Run on the Regressions list says when the Regression's latest run ended, an
 |---------|-----------|---------------|
 | Container | `dialog` | Resizable, max 90% viewport |
 | Header | dialog built-in | "Run {Entity}", entity name subtitle |
-| Test selection | `checkbox`, `collapsible`, `scroll-area` | Select All + counter, suite groups |
-| Environment | `input`, `radio-group`, `scroll-area` | RECENT + ALL sections, `--color-primary` highlight |
+| Test selection | `input`, `checkbox`, `collapsible`, `scroll-area` | Search box, hidden picks line, Select All ("Select all shown" during a search) + counter, suite groups (REQ-5.2.1.37 Run Dialog Test Selection Search in 15.6.0.2) |
+| Environment | `input`, `radio-group`, `scroll-area` | RECENT (the last 5, shared with the Workbench and every Run dialog, REQ-5.2.1.28) + ALL sections, `--color-primary` highlight |
 | Manage Environments | `button` | Gear icon, last row of the environment pane (LISTRUN-13) |
 | Footer | dialog built-in | Cancel + Run (disabled if no tests) |
 
