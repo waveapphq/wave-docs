@@ -151,7 +151,7 @@ The shared string value editor provides a Template mode (selected via the value'
 
 **Visual Feedback**: Template expressions are highlighted with cyan styling that covers the full `{{ expr }}` region including delimiters. Unknown variables show amber wavy underlines; invalid functions show red wavy underlines. Hover tooltips display error messages on validation issues.
 
-**Autocomplete**: `Ctrl+Space` inside `{{ }}` triggers variable and function autocomplete using the same completion source as expression fields. Tab accepts the selected completion; Escape closes the dropdown before closing the modal.
+**Autocomplete**: Inside `{{ }}` the suggestion list uses the same completion source as expression fields and follows their opening rule (REQ-3.1.3.13): while typing it opens only when the cursor ends a name or follows a dot, never inside a string literal or after a space, a closing quote, a digit or an operator, and typing the opening quote of a table variable's column place, `t[<row>]["`, `t[<row>]['`, `t.col("` or `t.cell(<row>, "`, opens the table's columns under the `Fields` header. `Ctrl+Space` opens the list anywhere inside the markers. Tab accepts the selected completion; Escape closes the dropdown before closing the modal.
 
 **Format Interaction**: Template mode disables the Format button since `{{expression}}` markers would break JSON/YAML/XML parsers. Syntax highlighting for the underlying content format (auto-detected) remains active.
 

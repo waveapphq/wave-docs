@@ -36,6 +36,8 @@ Discoverability is supported through the Interactions Hint Popover, opened by a 
 
 Detailed shortcut registry and interaction behavior are documented in section 15.4.1.6.
 
+**Script editor keys**: The Python, SQL, DQL and Query DSL editors are the editors with Run, and in each of them Shift+Enter starts the run and never changes the text: no line is added and the cursor stays where it was. These four editors offer no multi-cursor editing. Ctrl+D, Ctrl+Alt+Up, Ctrl+Alt+Down, Alt+drag and every other way to add a second cursor or selection are off, so the editor always holds one cursor; Ctrl+D inside one of them does nothing, and the browser's bookmark dialog does not open (PYRUN-18). The other bodies of the Edit value sheet keep their multi-cursor keys.
+
 #### 15.8.2 Settings and Preferences
 
 ##### REQ-5.2.1.42 Settings and preferences screen
