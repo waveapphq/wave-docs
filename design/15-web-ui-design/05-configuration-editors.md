@@ -48,7 +48,7 @@ The frontend provides comprehensive expression validation for expression-mode pa
 
 | Category | Code | Severity | Description |
 |----------|------|----------|-------------|
-| Unknown variable | `unknown_variable` | Error | Variable not in available variables list |
+| Unknown variable | `unknown_variable` | Warning | Variable not in available variables list |
 | Invalid function | `invalid_function` | Error | Function not in allowed builtins |
 | Blocked function | `blocked_function` | Error | Security-blocked pattern detected |
 
@@ -68,9 +68,9 @@ The frontend provides comprehensive expression validation for expression-mode pa
 | Setting | Value | Purpose |
 |---------|-------|---------|
 | Maximum distance | 2 | Catches typos, not unrelated names |
-| Suggestion limit | 3 | Prevents overwhelming suggestions |
+| Suggestion limit | 1 | Only the closest name is offered |
 
-For example, `my_vra` with available `my_var` produces: "Unknown variable 'my_vra'. Did you mean: my_var?"
+For example, `my_vra` with available `my_var` produces: "Variable 'my_vra' not defined. Did you mean 'my_var'?"
 
 **Local Scope Detection**: The validator correctly identifies local variables that should not trigger undefined variable errors:
 
@@ -111,10 +111,10 @@ sorted(items, key=name, reverse=True)
 
 | Rejected Construct | Example | Error |
 |--------------------|---------|-------|
-| Assignment statement | `x = 5` | "Assignment not allowed" |
-| Walrus operator | `x := 5` | "Assignment expression not allowed" |
-| Unbalanced brackets | `func(arg}` | "Syntax error: unbalanced brackets" |
-| Invalid method call | `1.upper()` | "Cannot call method on numeric literal" |
+| Assignment statement | `x = 5` | "Assignment statements are not allowed in expressions - use Var Setter control instead" |
+| Walrus operator | `x := 5` | "Assignment expressions (:=) are not allowed - use Var Setter control instead" |
+| Unbalanced brackets | `func(arg}` | "Unbalanced braces: unexpected }" (likewise for parentheses and brackets, with "missing" when a closing one is absent) |
+| Invalid method call | `1.upper()` | "Numbers cannot have methods - use a variable instead" |
 
 **String Literal Handling**: Variable references inside string literals are not validated as variables:
 
@@ -127,12 +127,12 @@ f"Hello {name}"  # 'name' inside f-string IS a reference
 
 | Field | Type | Purpose |
 |-------|------|---------|
-| type | `"error"` or `"warning"` | Severity level |
-| code | string | Issue classification |
+| type | `"unknown_variable"`, `"invalid_function"`, `"blocked_function"` or `"not_validated"` | Issue classification; `not_validated` means the parser never loaded, so nothing was checked |
+| from | number | Start position in expression |
+| to | number | End position for range highlight |
 | message | string | Human-readable description |
-| startIndex | number | Position in expression |
-| endIndex | number | End position for range highlight |
-| suggestions | string[] | Alternative names (for unknown_variable) |
+| identifier | string | The name the issue is about |
+| suggestion | string (optional) | The closest variable name (for unknown_variable) |
 
 **Integration with Expression Input**: The `ExpressionInput` component uses validation to provide:
 

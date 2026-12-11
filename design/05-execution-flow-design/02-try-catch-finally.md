@@ -18,6 +18,12 @@ Try-catch error handling provides structured exception management at the block l
 
 **Integration with Hierarchy**: Try-catch integrates with other control mechanisms and hierarchical structure. Constructs nest for layered handling. Variable scoping follows hierarchical rules where handlers access parent scopes including try scope. Parallel branches have independent try-catch constructs.
 
+##### REQ-3.2.2.6 Session status during recovery
+
+A run that recovers from a failure is still running, and its status says so from start to end. While a Try/Catch catches a failure and runs its catch and finally paths, and while a Function recovers inside its own body, for example through a Halt with Function scope or a failure caught by a Try/Catch inside the body, the Workbench session status reads `running`. Anyone who polls it, the Workbench after a reload, a script or an assistant, never sees `failed`, `skipped` or `passed` in the middle of a run that goes on.
+
+**Who Sets the Status**: Only the run itself sets the session status, at its top level and when it ends. A failure inside a container, a Try/Catch path, a branch or a Function body gives its verdict to the block that holds it, which routes it like any block result: a surrounding Try/Catch catches it, or it fails the flow it sits in. The session status changes from `running` only when the run reaches its terminal status (`passed`, `failed`, `stopped`, `skipped`), or to `paused` while a debug run is paused.
+
 ##### REQ-3.2.2.9 Continue execution after caught errors
 
 Execution continuation after caught errors transforms failures into handled events that enable workflow recovery, allowing tests to implement resilient patterns where anticipated errors are managed gracefully while maintaining complete diagnostic context in execution history.

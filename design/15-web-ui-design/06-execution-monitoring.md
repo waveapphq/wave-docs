@@ -28,10 +28,10 @@ Workbench execution enables users to run workflows directly from the canvas duri
 
 | Section | Content | Purpose |
 |---------|---------|---------|
-| Recent | Last 5 used environments | Quick access to frequently used contexts |
-| All Environments | Complete environment list | Full selection when recent doesn't suffice |
+| Recent | Last 5 used environments, shared with every Run dialog (REQ-5.2.1.28 Recent Environments shared by every picker) | Quick access to frequently used contexts |
+| All Environments | Complete environment list, Local always among them | Full selection when recent doesn't suffice |
 
-The popup includes search filtering across all environments. A "Remember selection" checkbox allows users to persist their choice for future sessions.
+The popup includes search filtering across all environments, and its last row under the list is Manage Environments (REQ-5.2.1.42 Manage Environments in every picker), which opens Settings, Environments in the same tab with no prompt; an unsaved draft is kept and is back on the canvas on return. A "Remember selection" checkbox allows users to persist their choice for future sessions.
 
 **Run Without Pre-selected Environment**: When the user clicks Run without having selected an environment:
 
@@ -69,7 +69,7 @@ This flow ensures first-time users are guided to select an environment while exp
 |-------|------------------|-----------------|
 | Idle | Environment, Debug, Run | Normal editing mode |
 | Running | Stop, Focus Current | Blocks show execution progress |
-| Paused | Step Over, Step Into, Continue, Stop | Breakpoint reached |
+| Paused | Step Over, Step Into, Repeat Step, Continue, Skip Block, Stop, Focus Current | Breakpoint reached |
 | Passed/Failed/Stopped | Environment, Debug, Run, Reset | Results visible |
 
 **Reset Action**: The Reset link in the breadcrumb bar clears all execution state visuals, returning blocks to idle appearance. This does not affect workflow structure or the selected environment.
@@ -100,11 +100,37 @@ This design enables state recovery across:
 - Browser crash and reopen (within session expiration window)
 - Opening new tabs (all tabs see the same session state)
 
-**Single Session per User**: Only one workbench session can be active per user at a time. Starting a new run while one is active requires stopping the current run first. This simplifies state management and prevents confusion about which execution is being monitored.
+**Single Session per User**: Only one workbench session can be active per user at a time. Starting a new run while one is active requires stopping the current run first, and no tracked run of the same user starts while a Workbench run is running or paused (REQ-5.2.7.10 One run at a time). This simplifies state management and prevents confusion about which execution is being monitored.
 
 This ephemeral model supports the rapid iteration workflow where test engineers may run dozens of times while developing a single test. Creating tracked executions for each would clutter the system with development noise.
 
 To create a tracked Execution for reporting or CI/CD purposes, users run from the Entity Lists (Tests, Suites, Regressions pages).
+
+##### REQ-5.2.1.28 Recent Environments shared by every picker
+
+One Recent list, kept in this browser, serves every environment picker: the Workbench environment selector, the Run dialogs of the Tests, Suites and Regressions pages, and the Re-run of a Test's execution. An environment picked in the Workbench environment selector goes to the top of the list; in a Run dialog or a Re-run, the environment goes to the top only once its run starts, so a dialog closed with Cancel or a refused start leaves the list as it was. The next picker opened, on any page, offers the newest first.
+
+| Rule | Behavior |
+|------|----------|
+| Size | The last 5 environments, newest first (ENV-5, LISTRUN-6) |
+| Where it shows | A `RECENT` group above `ALL ENVIRONMENTS` in every picker; with no environment in the list yet in this browser, the picker shows `ALL ENVIRONMENTS` alone (ENV-18, LISTRUN-14) |
+| Lifetime | Kept across page changes and reloads in this browser; another browser has its own list |
+
+The list belongs to the browser, not to the WAVE: Recent says what this person used lately, and nothing about it is stored on the server.
+
+##### REQ-5.2.1.42 Manage Environments in every picker
+
+Every environment picker ends with a way to the Environments page of Settings, so a person who does not find the environment they need can create or edit it without hunting for Settings.
+
+| Rule | Behavior |
+|------|----------|
+| Place | The last row under the environment list, below a divider, in the Workbench environment selector, the environment selection dialog that Run and Debug open with no environment selected, and every Run dialog (ENV-17, LISTRUN-13) |
+| Look | A gear icon and `Manage Environments`, in the muted text color (`--muted-foreground`) |
+| Always shown | Also with an empty list and with a search that matches nothing |
+| Action | Closes the picker and opens Settings, Environments in the same tab, with no prompt. From the Workbench with an unsaved draft, the draft is kept and is back on the canvas, still unsaved, when the person returns to the Workbench |
+| Keyboard | A button; the arrow keys reach it as the last item, after the last environment, and Enter opens it |
+
+In the Workbench selector, the row sits above the "Remember selection" checkbox; in a Run dialog, it sits at the foot of the environment pane.
 
 #### 15.6.0.2 Entity List and Detail Execution
 
@@ -121,7 +147,7 @@ Running tests, suites, or regressions creates tracked Execution entities for his
 | 3 | Click Run in dialog | Tracked Execution created via POST /executions |
 | 4 | - | Navigate to Execution detail view (/executions/{id}) |
 
-**RunDialog Variants**: A shared modal component used by all entity types. The dialog always presents environment selection using the same searchable interface as the Workbench environment selector (recent environments, all environments, search filtering). For suites and regressions, the dialog additionally presents a test-subset panel:
+**RunDialog Variants**: A shared modal component used by all entity types. The dialog always presents environment selection using the same searchable interface as the Workbench environment selector (recent environments, all environments, search filtering), with the same Recent list (REQ-5.2.1.28) and the same Manage Environments row (REQ-5.2.1.42) for every entity type and for Re-run. For suites and regressions, the dialog additionally presents a test-subset panel:
 
 | Entity | Subset Panel |
 |--------|--------------|
@@ -191,11 +217,27 @@ A tracked execution uses the same workflow engine as Workbench. The execution id
 
 **Stop Confirmation Policy**: Stop is confirmation-gated whenever the target is a tracked execution - whether the Stop is invoked from this Workbench tracked viewer, from the Executions list, or from the Execution Detail view. Ephemeral workbench runs do not require confirmation; the rapid-iteration workflow would be degraded by a dialog for every run.
 
-**Multi-Tab Observation**: A tracked execution may be viewed by multiple browser tabs concurrently. Each tab subscribes independently to the execution's WebSocket topic and renders live progress; only one execution runs at a time on the server per user, regardless of viewer count. This supports the common workflow of running a test in one tab while continuing exploratory work in another.
+**Multi-Tab Observation**: A tracked execution may be viewed by multiple browser tabs concurrently. Each tab subscribes independently to the execution's WebSocket topic and renders live progress; only one execution runs at a time on the server per user, regardless of viewer count (REQ-5.2.7.10 One run at a time). This supports the common workflow of running a test in one tab while continuing exploratory work in another.
 
 **Terminal State**: When the engine reaches a terminal state (passed, failed, stopped), every Workbench tab currently viewing the tracked execution clears its canvas to an empty Draft Workflow state and redirects the user to the execution detail view at `/executions/{execution_id}`. The stale post-run canvas is not preserved because the detail view provides the authoritative record of progress, logs, timeline, and results. The Executions list reflects the terminal status simultaneously. This behavior is specific to tracked executions; ephemeral Workbench runs continue to leave the canvas in its terminal state with a Reset control for the user to invoke when ready.
 
 **Detail View vs Viewer**: The execution detail view provides static inspection of a completed run. The Workbench viewer provides the live, canvas-centric perspective during a running execution. The two are complementary; the Workbench is not a replacement for the detail view.
+
+##### REQ-5.2.7.10 One run at a time
+
+A person runs one thing at a time. While a run of theirs is in progress, every other start of a run by the same person is refused, so a second run never starts beside the first one.
+
+**What Counts as a Run in Progress**: A tracked execution of the person that is running, or a Workbench run of theirs that is running or paused in debug. A Workbench that merely holds the person's session, with no run going, is not a run in progress.
+
+**Start Paths**: The rule holds for every way to start a run: the Run dialogs of the Tests, Suites and Regressions pages, Re-run on an execution, and an assistant's `start_execution` over MCP. A refused start creates nothing: no execution record, no entry in the Executions list, and the first run goes on untouched.
+
+| Where | What the person sees |
+|-------|----------------------|
+| A Run dialog or Re-run | An error toast, title `Run not started`, description `Another run is in progress. Wait for it to end or stop it, then run again.` The dialog stays open with its choices, so Run can be pressed again once the first run ended (LISTRUN-15) |
+| MCP `start_execution` | A tool error with the same sentence, `Another run is in progress. Wait for it to end or stop it, then run again.` |
+| The run start endpoint | HTTP 409 with the same sentence |
+
+The message names the two ways forward, waiting and stopping, and reads the same in the UI and over MCP.
 
 #### 15.6.1 Real-time Execution Visualization
 
@@ -219,6 +261,8 @@ The canvas updates in real-time as execution progresses through workflow blocks.
 
 **Session Recovery**: When a user returns to an in-progress execution (page refresh, navigation), the canvas queries the backend for current execution state and hydrates the visual representation accordingly. Running executions resume visual updates via WebSocket reconnection.
 
+**Verdict Without Delay**: The Workbench shows a run's verdict, the final status in the breadcrumb bar, within 1 second of the run's end on the server, whatever the size of the Test. A large Test, such as one of 77 Blocks with loops that Break, ends on screen as quickly as a small one.
+
 ##### REQ-3.2.2.16 Highlight currently executing blocks
 
 Workflow blocks display visual indicators for their execution state, providing immediate recognition of progress and outcomes.
@@ -238,7 +282,7 @@ Workflow blocks display visual indicators for their execution state, providing i
 | Stopped | Amber ring | Execution stopped (user Stop or backend restart) |
 | Paused | 3-pixel amber ring | Debug run paused at this block |
 
-**Skipped Paints Live**: Every block a run marks skipped paints Skipped on the live canvas at the moment the engine marks it: the rest of a sub-flow that a failure, a Break or a Continue cut off; the exit of a container that failed or that a Break or Continue aimed at an outer loop left; the catch and finally paths a Try/Catch did not run; the cases and default a Switch/Case did not run; the blocks a Halt left behind; and the blocks inside a disabled or skipped container. A canvas restored from the stored block states after a page reload therefore shows the same result the live canvas showed. Blocks shown muted because they are disabled, marked Skip or unreachable keep their muted look and show no execution status.
+**Skipped Paints Live**: Every block a run marks skipped paints Skipped on the live canvas at the moment the engine marks it: the rest of a sub-flow that a failure, a Break or a Continue cut off; the exit of a container that failed or that a Break or Continue aimed at an outer loop left; the catch and finally paths a Try/Catch did not run; the cases and default a Switch/Case did not run; the blocks a Halt left behind; the blocks inside a disabled or skipped container; and the blocks skipped while a debug run is paused, by Skip Block at the pause or by a Skip toggle on a later block (REQ-3.2.2.2). A canvas restored from the stored block states after a page reload therefore shows the same result the live canvas showed. Blocks shown muted because they are disabled, marked Skip or unreachable keep their muted look and show no execution status.
 
 **Animation Characteristics**: The running state uses a pulsing ring animation to draw attention to the actively executing block. State transitions employ smooth color fades to avoid jarring visual changes. Animation durations follow the design system specifications for consistent feel.
 
@@ -1303,6 +1347,15 @@ Debug Mode is the Workbench-only interactive execution mode that lets a test eng
 
 Both options persist per user per browser in localStorage. The popover is right-aligned below the gear, and the gear itself renders with the debug-blue accent when either option is active (DEBUG-4).
 
+**Pause on errors and containers**: A container counts for Pause on errors like any block, with one failure causing one pause:
+
+| Case | Pause |
+|------|-------|
+| A container in a loop body, a branch or any other sub-flow fails because the control flow inside it failed (for example a While that reached its maximum iterations or a Wait Until that timed out), and nothing inside it paused before | Pauses at the container |
+| A failure inside a container paused the run and was then caught inside that container; later the container fails for its own reason | No pause at the container |
+| A container or Function instance fails because of the failure that paused the run | No second pause |
+| A container run by Repeat Step | No pause inside it or at it (REQ-3.2.1.4 One pause) |
+
 **Debug Request**: When a Debug run is initiated, the Workbench submits the same run request shape as a Run, with two additional fields:
 
 | Field | Source | Purpose |
@@ -1326,7 +1379,9 @@ There is no separate "debug mode" flag on the wire. Run and Debug share the same
 
 Runtime block skipping is an existing, pre-run capability: a user marks blocks as skipped from the canvas action row or context menu, and the engine treats them as bypassed when it encounters them. Debug Mode extends this with an in-pause Skip action:
 
-**Skip-at-Pause**: While the engine is paused at a block X (breakpoint, pause-on-first-block, or pause-on-errors), the Paused toolbar exposes a Skip Block control. Clicking it marks X with runtime status `skipped` (the amber-striped border per CANVAS-72), advances the engine past the block, and pauses BEFORE the next block. Skip does NOT unwind any variable or side effect produced by prior blocks.
+**Skip-at-Pause**: While the engine is paused at a block X (breakpoint, pause-on-first-block, or pause-on-errors), the Paused toolbar exposes a Skip Block control. Clicking it marks X with runtime status `skipped` (the amber-striped border per CANVAS-72), advances the engine past the block, and pauses BEFORE the next block. Skip does NOT unwind any variable or side effect produced by prior blocks. X paints Skipped on the live canvas the moment Skip Block is clicked, together with the blocks the skip cascades to, not only when the engine moves on, and a reload shows the same.
+
+**Skip toggle while paused**: While a debug run is paused, toggling Skip on any later block is accepted by the run, exactly as while it is running: the block paints Skipped at once, the engine passes it by when it gets there, and no error toast appears. A reload shows the same canvas.
 
 **Skipping a block that has a result**: Skip applies the same way to a paused block that already has a result from an error pause or from Repeat Step. The block is marked skipped and the flow continues on its normal path: no catch path runs for the earlier failure. Whatever the block or its repeats already changed (variable writes, requests sent, files changed) stays.
 
@@ -1356,7 +1411,7 @@ Debug Mode introduces three independent triggers that move the engine from Runni
 | Console | Emits `⏸ Paused at [Name] (breakpoint)` / `(pause on first)` / `(pause on error: <msg>)` in amber |
 | Console height | 140px when Vars expanded |
 
-**Paused Toolbar** (CANVAS-80): Step Over, Step Into, Repeat Step, Continue, Skip Block, Stop, Focus Current. The Stop button carries the tracked-execution stop-confirmation policy only when the Workbench is acting as a tracked-execution viewer; for ephemeral Debug runs Stop is unconfirmed (the rapid-iteration policy from 15.6.0.3 applies).
+**Paused Toolbar** (CANVAS-80): Step Over, Step Into, Repeat Step, Continue, Skip Block, Stop, Focus Current, on one row (CANVAS-250, REQ-3.2.1.3 Paused toolbar on one row). The Stop button carries the tracked-execution stop-confirmation policy only when the Workbench is acting as a tracked-execution viewer; for ephemeral Debug runs Stop is unconfirmed (the rapid-iteration policy from 15.6.0.3 applies).
 
 **Continue**: Releases the resumption signal; engine resumes execution from the paused block onward. Execution runs until the next trigger (breakpoint, pause on errors, or terminal status). A Debug run with no remaining triggers runs to the same terminal outcomes as a regular run: `passed`, `failed`, `stopped`, `skipped`.
 
@@ -1378,11 +1433,15 @@ The Paused Toolbar exposes Step Over and Step Into using standard debugger seman
 
 **Step Into**: On a parent with an inner body (loops, try-catch, parallel), pauses before the first body block. On a parent that only evaluates and routes (If-Else, Assert-Split, Switch), pauses on the first block of the selected egress. On a leaf, collapses to Step Over. On a control-flow parent whose body is empty at runtime (For-count=0, ForEach over empty, while-false-on-first), also collapses to Step Over. On a container or a Function instance, Step Into always enters and runs the body step by step, even when the block already has a result from Repeat Step or an error pause; the outcome of that stepped run replaces the earlier result. On a leaf that already has a result, Step Into behaves as Step Over and does not run the block again.
 
+**Paused toolbar on one row** (CANVAS-250): The canvas toolbar stays one row, 48 pixels high, at a 1280-pixel window and wider, in every run state, so the canvas height is the same idle, running and paused. When the seven paused buttons - Step Over, Step Into, Repeat Step, Continue, Skip Block, Stop and Focus Current - fit with their labels, each shows its icon and label. When the labels do not fit, all seven show icon-only, never some labeled and some not; each icon-only button keeps its label as its tooltip, shown below the button, and as its accessible name. Stop keeps its options caret, and the existing shortcuts, focus order and enabled states do not change.
+
+**View kept while stepping**: A pause, Step Over and Continue keep the zoom and pan the person set, also inside a Function body. The canvas moves to another level only when the run pauses in a different Function than the one in view, and then shows that Function's remembered view (REQ-3.1.1.1 When the View Changes by Itself).
+
 ##### REQ-3.2.1.4 Block re-execution during pause
 
-The Paused Toolbar's Repeat Step control re-runs the currently paused block in place: the engine executes the block's plugin code against the session's live variable state, commits output bindings, and re-pauses on the same block. The block's canvas badge updates to the re-run's terminal status (passed or failed) while the amber paused ring (CANVAS-81) remains, so both the outcome and the paused state are visible. The user may repeat any number of times, or advance via Continue / Step Over / Step Into / Skip Block. A repeat may substitute one parameter value of the paused block for that single execution, which is how the Python editor's Run tries an unsaved script while a debug run is paused at that block (PYRUN-21); the stored test is untouched. With no debug run paused at the block, the editor's Run is a Run Current of that block alone, and it runs exactly what the block's Save would save: the configuration sheet's whole unsaved draft, every editor open from it, and this editor's script, for that one run only and never saved. While something other than this script would block that sheet's Save, Run is disabled and says so with the same note.
+The Paused Toolbar's Repeat Step control re-runs the currently paused block in place: the engine executes the block's plugin code against the session's live variable state, commits output bindings, and re-pauses on the same block. The block's canvas badge updates to the re-run's terminal status (passed or failed) while the amber paused ring (CANVAS-81) remains, so both the outcome and the paused state are visible. The user may repeat any number of times, or advance via Continue / Step Over / Step Into / Skip Block. A repeat may substitute one parameter value of the paused block for that single execution, which is how the Python editor's Run tries an unsaved script while a debug run is paused at that block (PYRUN-21); the stored test is untouched. The editor's Run is busy while the repeat runs and is enabled again as soon as the repeat ends, passed or failed, so the next try needs no waiting and no reload. With no debug run paused at the block, the editor's Run is a Run Current of that block alone, and it runs exactly what the block's Save would save: the configuration sheet's whole unsaved draft, every editor open from it, and this editor's script, for that one run only and never saved. While something other than this script would block that sheet's Save, Run is disabled and says so with the same note.
 
-**One pause**: A repeat runs the block through without pausing inside it: breakpoints and pause on errors within a repeated container do not fire. A repeat that fails, during any kind of pause, stays in the same single pause: the block shows failed and the user may repeat again or advance.
+**One pause**: A repeat runs the block through without pausing inside it: breakpoints and pause on errors within a repeated container do not fire. This holds for every container - loops, Try/Catch, If/Else, Switch, Parallel, Wait Until, Function and Remote Execution - wherever the container sits. A repeat that fails, during any kind of pause, stays in the same single pause: the block shows failed and the user may repeat again or advance.
 
 **Commit semantics**: Each repeat replaces the block's result. On advance, Continue and Step Over do not run the block again: the engine uses the latest result and its signals to drive successor routing (try-catch selection, diverging-branch selection). Intermediate attempts are not aggregated. A latest result that passed goes on down the normal path; a latest result that failed follows failure routing - a surrounding try-catch runs its catch path, otherwise the flow ends as with any failed block - and does not pause again on that failure. A try block whose repeat passes does not trigger its catch on Continue; a try block whose repeat fails again does. A block paused on an error has a result from the start, so Continue and Step Over take the failure path unless a repeat during the pause passed. Step Into on a container or a Function instance is the one advance that runs the block again, step by step (REQ-3.2.1.3). Skip Block marks the block skipped whatever its result (REQ-3.2.2.2).
 
