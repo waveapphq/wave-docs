@@ -119,16 +119,16 @@ One window adds and edits a variable, a Function local, an input or an output (V
 
 #### 15.15.4 Canvas Toolbar
 
-> CANVAS-74 through CANVAS-88, RUN-1 through RUN-15
+> CANVAS-74 through CANVAS-88, CANVAS-250, RUN-1 through RUN-15
 
 | Element | Component | Customization |
 |---------|-----------|---------------|
 | Save/Undo/Redo | `button` | Primary/icon, disabled states |
-| Environment | `popover` + `command` | Searchable (ENV-1 through ENV-16) |
+| Environment | `popover` + `command` | Searchable (ENV-1 through ENV-18) |
 | Run/Debug | `button` + `dropdown-menu` | Split button pattern |
 | Stop | `button` | Destructive variant |
 | Status | `badge` | Idle/Running/Paused/Passed/Failed |
-| Debug controls | `button` | Step Over/Into, Continue icons |
+| Debug controls | `button` + `tooltip` | Step Over, Step Into, Repeat Step, Continue, Skip Block, Stop, Focus Current; all icon-only with tooltips when their labels do not fit one row (CANVAS-250) |
 
 ---
 
@@ -221,7 +221,7 @@ Unlike the Entity Picker Modal, this surface draws no floating loading pill, no 
 
 #### 15.15.6 Entity Lists
 
-> LIST-1 through LIST-26, BULK-1 through BULK-4
+> LIST-1 through LIST-30, BULK-1 through BULK-4
 
 | Element | Component | Customization |
 |---------|-----------|---------------|
@@ -237,6 +237,16 @@ Unlike the Entity Picker Modal, this surface draws no floating loading pill, no 
 | Filters | `input`, `select`, `popover` + `command`, `dropdown-menu` | Search, Status, Tags, Columns |
 
 Error and Blocked answer different failures. Error replaces the page when the records themselves could not be read; Blocked leaves the page rendered but unusable when any other read failed, which is the only honest state for a list whose rows arrived but whose filter menus or editing surfaces would open on data that never came. Only the records are primary: the types and tags a list filters by are supporting reads and block on failure like every other. The two states never appear together, because a failed records read wins outright and clears any block the same load would otherwise have raised; a card over the full-page error state would render that state's own Try Again inert underneath it and make recovery two steps instead of one. When several supporting reads fail in the same load, the Blocked card names all of them and its Try Again re-runs exactly that set. Both retries behave the same way: the Error state's Try Again and the card's each re-run every read of that page that failed, so leaving a failed load is one press and nothing on screen is a remembered reason (LIST-24).
+
+##### REQ-5.2.1.35 Lists refresh while open
+
+The Tests, Suites, Regressions and Executions lists stay current while they are open, so a run that starts or ends shows on its row without a reload (LIST-28).
+
+**Refresh**: Each of the four lists reads its rows again every 5 seconds while its page is visible, and stops while the browser tab is hidden. A run's start or end therefore shows within about 5 seconds.
+
+**No Flash**: A read that brings no change moves nothing on screen: no loading state, no skeleton and no row drawn again; scroll position, row selection, an open row menu or filter menu, sort, filters and page all stay as they are, and focus never moves. A read that brings a change shows it in the rows it changes. A failed read keeps the last good rows on screen, as LIST-26 says for every timed read.
+
+**Running Rows** (LIST-29): A Test's row on the Tests list reads `Running` with the pulsing blue dot of LIST-7 while a run of that Test is in progress: a tracked run, a run from the Workbench's own Run, and a debug run, also while it is paused. While running, Last Run shows the time the run started; after the end, the row shows the result and Last Run the time the run ended. The pulsing dot follows the reduced-motion rule. Suites and Regressions follow the same Last Run rule (REQ-5.2.1.36 Last Run of a Suite, REQ-5.2.1.37 Last Run of a Regression).
 
 ##### REQ-5.2.1.35 Tests List Sorting, Mass Action and Bulk Delete
 
@@ -415,14 +425,14 @@ Table values are presented to the typed editor as named columns and rows and sto
 
 #### 15.15.10 Settings
 
-> SETTINGS-1 through SETTINGS-22, NET-1 through NET-11, BACKUP-1 through BACKUP-9
+> SETTINGS-1 through SETTINGS-24, NET-1 through NET-11, BACKUP-1 through BACKUP-9
 
 | Element | Component | Customization |
 |---------|-----------|---------------|
 | Layout | Custom CSS | Nav + content columns |
 | Nav | `navigation-menu` | Vertical links (General, Environments, Variables, Network as a collapsible group of SSH Hosts / Certificates / Proxy, MCP Server, WAVE Server, Backup, About) |
 | Fields | `form`, `input`, `select`, `switch` | Various settings |
-| Environments | `table` + `button` + `dialog` | CRUD operations |
+| Environments | `table` + `button` + `dialog` | CRUD operations; the built-in Local cannot be deleted or renamed (SETTINGS-23, SETTINGS-24) |
 
 Each section reads its own data when the user opens it, and nothing a section needs is read while another section is showing. A failed read can therefore only block Settings over data the user is actually looking at (15.11.3).
 
@@ -484,7 +494,7 @@ One page with three sections: Create Backup, Restore from Backup and Periodic Ba
 
 > REQ-5.2.1.36 | SUITE-21 through SUITE-25, LIST-1 through LIST-9, FORM-1 through FORM-19
 
-**List**: Same as Entity Lists. Columns: Name, Tests count, Status, Last Run, Actions.
+**List**: Same as Entity Lists. Columns: Name, Tests count, Status, Last Run, Actions. The list refreshes while open (REQ-5.2.1.35).
 
 **Creation**: Modal dialog from list page (Name, Description, Tags). On save, navigate to suite detail view.
 
@@ -498,7 +508,7 @@ Suite variables are accessed via `suite.var_name` namespace in test expressions 
 
 Tests list contains:
 - Summary bar: pass/fail/never_run counts
-- Table columns: #, Test Name, Status, Last Run, Actions
+- Table columns: #, Test Name, Status, Last Run, Actions; Tags is offered in Columns and hidden by default
 - Drag-and-drop reordering via grip handles (edit mode only)
 - Run order: a suite runs its tests one at a time, in list order; tests have no per-test parallel flag
 
@@ -521,11 +531,21 @@ Tests list contains:
 
 **Import/Export**: Same pattern as tests - YAML/JSON format, ZIP for multiple, mask secrets option, conflict resolution on import (rename/overwrite/skip).
 
+##### REQ-5.2.1.36 Last Run of a Suite
+
+Last Run on the Suites list says when the Suite's latest run ended, so the time and the status beside it describe the same finished run (LIST-7, LIST-29). While a run of the Suite is in progress, Status reads Running and Last Run shows the time it started. The time keeps the list's relative format. The `last_run` an assistant reads from MCP `list_suites` follows the same rule.
+
+##### REQ-5.2.1.36 Tag filters match any picked tag
+
+**Suite Test Rows Carry Tags**: Each Test row of a Suite's tests table carries the Test's own tags, the same ones the Tests list shows. The Tags column is offered in Columns, hidden by default, and shows each Test's tags when turned on. The Tags filter of the table offers every tag of the Suite's Tests.
+
+**One Matching Rule** (LIST-30): Every tag filter in WAVE shows the rows that carry any of the picked tags: picking two tags shows rows with either tag, and rows with both. The rule is the same on every surface that filters by tag: the Tests, Suites, Regressions and Profiles lists, Settings Environments, the Functions list and the Functions library, a Suite's tests table and a Regression's suites table.
+
 ---
 
 #### 15.15.13 Regression Management
 
-> REQ-5.2.1.37 | REG-1 through REG-22, FORM-31 through FORM-38, LISTRUN-1 through LISTRUN-12
+> REQ-5.2.1.37 | REG-1 through REG-22, FORM-31 through FORM-38, LISTRUN-1 through LISTRUN-15
 
 **List**: DataTable with columns: Name, Version, Suites, Tests (total), Status, Last Run, Tags, Created At, Updated At, Actions. Mass Action: Export, Duplicate, separator, Delete (red). Server-side sorting (REQ-5.2.1.37 Regressions List Sorting below). Column visibility toggle. Default visible: Name, Version, Suites, Tests, Status, Last Run.
 
@@ -542,6 +562,10 @@ Tests list contains:
 
 **Import/Export**: Same pattern as Suite import/export. Single export from detail page + row actions. Batch export from list. Import from list page with dry-run validation and conflict resolution.
 
+##### REQ-5.2.1.37 Last Run of a Regression
+
+Last Run on the Regressions list says when the Regression's latest run ended, and while a run is in progress Status reads Running and Last Run shows the time it started, the same rule as for Suites (REQ-5.2.1.36 Last Run of a Suite). The list refreshes while open (REQ-5.2.1.35). The `last_run` an assistant reads from MCP `list_regressions` follows the same rule.
+
 **Suite Picker Modal**: Large searchable, filterable modal with multi-select checkboxes for adding suites to regression. Same pattern as test picker modal for suites.
 
 **Expression Autocomplete**: `regression.` namespace in workbench expression fields. Same architecture as `suite.` namespace - namespace entries registered via variable helpers, recognized by expression completion source.
@@ -554,7 +578,7 @@ The Regressions list opens sorted by Name, ascending, and every header it shows 
 
 ##### Shared Run Dialog
 
-> LISTRUN-1 through LISTRUN-12
+> LISTRUN-1 through LISTRUN-15
 
 | Entity | Dialog Size | Test Selection |
 |--------|-------------|----------------|
@@ -567,7 +591,8 @@ The Regressions list opens sorted by Name, ascending, and every header it shows 
 | Container | `dialog` | Resizable, max 90% viewport |
 | Header | dialog built-in | "Run {Entity}", entity name subtitle |
 | Test selection | `input`, `checkbox`, `collapsible`, `scroll-area` | Search box, hidden picks line, Select All ("Select all shown" during a search) + counter, suite groups (REQ-5.2.1.37 Run Dialog Test Selection Search in 15.6.0.2) |
-| Environment | `input`, `radio-group`, `scroll-area` | RECENT (the last 5, shared with the Workbench and every Run dialog) + ALL sections, $blue10 highlight |
+| Environment | `input`, `radio-group`, `scroll-area` | RECENT (the last 5, shared with the Workbench and every Run dialog, REQ-5.2.1.28) + ALL sections, `--color-primary` highlight |
+| Manage Environments | `button` | Gear icon, last row of the environment pane (LISTRUN-13) |
 | Footer | dialog built-in | Cancel + Run (disabled if no tests) |
 
 ---

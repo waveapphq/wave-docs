@@ -11,11 +11,11 @@ The canvas page provides a dedicated full-screen workspace for visual workflow e
 | `/workbench?editTest={testId}` | Test editing | Edit existing test workflow |
 | `/workbench` | Workflow creation | Create new test from scratch |
 
-**New Test Workflow**: The "New Test" action does not have its own route. Instead, clicking "New Test" navigates to `/workbench` and automatically opens the Save Test Dialog. This ensures test metadata (name, description, tags, suite) is captured before any workflow editing begins. The workflow is:
+**New Test Workflow**: The "New Test" action does not have its own route. Instead, clicking "New Test" navigates to `/workbench` and automatically opens the New Test dialog. This ensures test metadata (name, description, tags, suite) is captured before any workflow editing begins. The workflow is:
 
 1. User clicks "New Test" button (from Tests list or navigation)
 2. Application navigates to `/workbench`
-3. Save Test Dialog opens automatically
+3. New Test dialog opens automatically
 4. User enters test metadata and clicks Save
 5. Test is created, Workbench continues with the new test context
 6. If user clicks Cancel, they remain in Workbench with an unsaved draft
@@ -87,7 +87,7 @@ The canvas toolbar provides primary actions for workflow editing and execution. 
 
 | Property | Value | Rationale |
 |----------|-------|-----------|
-| Height | 44px | Matches collapsed panel heights for visual consistency |
+| Height | 48px, one row in every run state at a 1280px window and wider (CANVAS-250) | The canvas below keeps the same height idle, running and paused |
 | Horizontal padding | 12px | Provides breathing room from panel edges |
 | Button gap | 8px | Standard spacing between action buttons |
 | Group gap | 16px | Visual separation between action groups |
@@ -106,6 +106,8 @@ The canvas toolbar provides primary actions for workflow editing and execution. 
 | Continue | Hidden | Hidden | Visible, enabled |
 | Step Over | Hidden | Hidden | Visible, enabled |
 | Step Into | Hidden | Hidden | Visible, enabled |
+| Repeat Step | Hidden | Hidden | Visible, enabled |
+| Skip Block | Hidden | Hidden | Visible; disabled on a branching block |
 | Focus Current | Hidden | Visible, enabled | Visible, enabled |
 
 **Environment Selector**: The environment selector appears as a compact dropdown in the toolbar:
@@ -530,7 +532,7 @@ Pan and zoom operate smoothly during all canvas interactions including drag oper
 
 **One Fit View Framing**: Every fit frames the test the same way, with one padding of 0.2 around the elements: the Fit View button in the zoom controls, Fit View in the canvas menu, and every fit the canvas makes by itself. Pressing either Fit View gives the same view as opening the test, with the same margin under the lowest Block as above the highest.
 
-**When the View Changes by Itself**: The canvas fits the view on its own only when a test opens for the first time after it was closed, and when a Function's body opens for the first time in this test; the person can fit it at any time with either Fit View. Nothing else moves the view: pausing, stepping, Continue, a Run after a Stop while paused, saving, the Fix action of a validation issue, returning from a Function's body, coming back to the Workbench from another page and taking over the session all keep the view as it is. The view the person sets, by panning, zooming or Fit View, is remembered for each test and for each Function body in it while the page stays loaded, across opening a Function and returning from it and across visiting another WAVE page and coming back to the Workbench. Closing the test forgets its views, so its next open fits again, and so does a reload of the page. Watched builds and runs keep following new Blocks, as Watched Build and Run Framing and Follow Changes describe.
+**When the View Changes by Itself**: The canvas fits the view on its own only when a test opens for the first time after it was closed, and when a Function's body opens for the first time in this test; the person can fit it at any time with either Fit View. Nothing else moves the view: pausing, stepping, Continue, a Run after a Stop while paused, saving, the Fix action of a validation issue, returning from a Function's body, coming back to the Workbench from another page and taking over the session all keep the view as it is. The view the person sets, by panning, zooming or Fit View, is remembered for each test and for each Function body in it while the page stays loaded, across opening a Function and returning from it and across visiting another WAVE page and coming back to the Workbench. Closing the test forgets its views, so its next open fits again, and so does a reload of the page. A debug run inside a Function body keeps the view the same way: a pause, Step Over and Continue move the canvas to another level only when the run pauses in a different Function than the one in view, which then shows its remembered view; Continue leaves the Function in view only when the next pause is outside it; and the first pause inside a Function body not yet opened in this test fits that body, as opening it would. Watched builds and runs keep following new Blocks, as Watched Build and Run Framing and Follow Changes describe.
 
 **Zoom Range**: The canvas zooms out to 25 percent at the smallest. Zoom Out disables at 25 percent, and watched builds and runs use the same smallest zoom.
 
@@ -1094,17 +1096,17 @@ putting per-round traffic on the wire.
 
 #### 15.4.3 Test Persistence
 
-##### REQ-3.2.1.1 Save workflow as test
+##### REQ-5.2.1.35 Save workflow as test
 
 Test persistence enables users to save constructed workflows as named test entities. The save operation transforms the visual canvas representation into the backend Test model and persists it through the Tests API.
 
-**Save Dialog Trigger**: The save action initiates from the toolbar Save button. When the canvas has unsaved changes (dirty state), clicking Save opens the Save Test Dialog. For existing tests, Save performs an update operation without showing the dialog.
+**Save Dialog Trigger**: The save action initiates from the toolbar Save button. When the canvas has unsaved changes (dirty state), clicking Save opens the New Test dialog. For existing tests, Save performs an update operation without showing the dialog.
 
-**Save Test Dialog**: The dialog collects metadata required for test creation:
+**New Test Dialog**: The dialog, titled "New Test", collects metadata required for test creation:
 
 | Field | Type | Required | Validation |
 |-------|------|----------|------------|
-| Test name | Text input | Yes | 1-255 characters, alphanumeric with spaces/hyphens/underscores |
+| Test name | Text input | Yes | Required after trimming spaces, at most 255 characters; any characters allowed |
 | Description | Textarea | No | Free-form text, optional |
 | Tags | Free-form chip input | No | User types tags, displayed as removable chips |
 | Suite assignment | Searchable dropdown | No | Searchable popup with suite list, fetches via GET /api/v1/suites |
@@ -1205,7 +1207,7 @@ The Save button uses the small spinner variant (16px) that replaces the button t
 | Cancel | Keeps editing |
 | Discard and Stay | Reverts the canvas to the last-saved state and keeps the workflow open |
 | Discard and Close | Clears localStorage draft, navigates to Tests list |
-| Save and Close | Opens Save Test Dialog, then closes on success |
+| Save and Close | Opens the New Test dialog, then closes on success |
 
 **Closing Result**: After closing (by either method), the Workbench returns to a clean/draft state ready for new work. The previous draft is cleared from localStorage.
 
@@ -1610,7 +1612,7 @@ The structural validator is the same one used by the Function-canvas save flow (
 
 ##### REQ-5.2.1.38 Function library browser (extension of § 15.4.0.5 Block Palette)
 
-The palette's "Function Lib" affordance opens a non-blocking, draggable sheet that browses the published library, built on the same shared floating-panel primitive as the element configuration sheets: header-as-drag-handle with viewport clamping, right-edge width resize, ESC closing the front-most sheet, click-outside never dismissing, and pointer-down bringing the sheet to front. The library sheet can be open side by side with configuration sheets - the "From library" link inside a Function instance's configuration sheet opens or focuses the library pre-filtered to the source entry without closing anything. The sheet's chrome (search input, single tag-popover button, card grid, drag-source cards, filtered-empty + Clear Filters affordance) reuses the WAVE `EntityFilters` pattern verbatim so consistency with the entity list pages is automatic. Tag filtering uses multi-select AND semantics: a card matches only if every selected tag is present on its entry.
+The palette's "Function Lib" affordance opens a non-blocking, draggable sheet that browses the published library, built on the same shared floating-panel primitive as the element configuration sheets: header-as-drag-handle with viewport clamping, right-edge width resize, ESC closing the front-most sheet, click-outside never dismissing, and pointer-down bringing the sheet to front. The library sheet can be open side by side with configuration sheets - the "From library" link inside a Function instance's configuration sheet opens or focuses the library pre-filtered to the source entry without closing anything. The sheet's chrome (search input, single tag-popover button, card grid, drag-source cards, filtered-empty + Clear Filters affordance) reuses the WAVE `EntityFilters` pattern verbatim so consistency with the entity list pages is automatic. Tag filtering uses multi-select any-tag semantics, the same as every tag filter in WAVE (LIST-30): a card matches if any selected tag is present on its entry.
 
 The grid reads the library from the server 25 Functions at a time, the way Quick Insert reads its Functions half: the next page is read when the grid is scrolled within 100 px of its bottom and its cards are appended, and an answer that arrives after the query changed is dropped (LIB-PAGE-1). Search text and selected tags go to the server with every page read, so they apply to the whole library, a tag filter finds a Function not loaded yet, and the Tags popover lists every tag in the library; a change to either restarts at page 1 (LIB-PAGE-3). A refresh, a change to the library or a publish while the sheet is open restarts at page 1 and keeps the search and the tags (LIB-PAGE-4). A footer strip below the grid, with a top border, holds the "Loading…" pill while a page loads and the line "{total} Functions - refine your search to narrow down" while more Functions remain; it shows only while one of them shows (LIB-PAGE-2). While the first read runs the grid shows 12 skeleton cards and no empty copy; the empty copy "No published Functions yet. Build one in the canvas, then Publish it." shows only after a first read that found no Functions (CANVAS-206).
 

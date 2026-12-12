@@ -12,6 +12,24 @@ Environments represent named configuration contexts that categorize deployment t
 
 **Usage Tracking**: The system maintains a count of associated profiles for each environment.
 
+##### REQ-4.7.10 Built-in Local Environment
+
+Every WAVE has an environment named `Local`, so a run always has an environment to use, from the first start of a fresh install on. A person who has never opened Settings can pick Local in any environment picker and run a test.
+
+**Fixed Identity**: Local has the same identifier on every WAVE, `00000000-0000-0000-0000-000000000001`. A backup made on another WAVE therefore lists Local once in the restore preview, matched by its fixed identifier: it counts as a conflict with the reason `Already in this WAVE`, never as a second Local or a name clash.
+
+**In a Restore**: The backup's Local, matched by its fixed identifier or by the name `Local`, meets this WAVE's Local the same way whatever conflict choice the person picked (Skip, Overwrite or Rename). When its description and tags equal this WAVE's Local, it is skipped and the result lists it as skipped with `Already in this WAVE`. When its description or tags differ, this WAVE's Local takes the backup's description and tags, keeps its identifier, name and creation time, and the result counts it as imported, as an overwritten item. A restore never makes a copy of Local such as `Local (2)`, and never changes Local's identifier or name.
+
+**Always Present**: Every read of the environment store makes sure Local exists before it answers. Local is there on a fresh install, after an admin reset of environments and after a restore, with no window in which a run finds no environment. When it is created it has no description and no tags.
+
+**What Can Change**: Local's name is locked; its description and tags stay editable like those of any environment.
+
+**What Is Refused**: Local cannot be deleted or renamed. A single delete, a bulk delete and an admin bulk delete that include Local are refused with HTTP 409 and `Local is built in and cannot be deleted`; an update that changes Local's name is refused with HTTP 409 and `Local is built in and cannot be renamed`. Local stays as it was.
+
+**In Settings**: The Environments page lists Local as a row like any other (SETTINGS-23): Description `-`, Usage `0 profiles` on a fresh WAVE. Its row menu offers Export and Duplicate as usual and shows Delete dimmed; hovering Delete shows the tooltip `Local is built in and cannot be deleted`. Local cannot be picked for a Mass Action delete: its select control is disabled with the same tooltip. Edit Environment for Local shows the name as a read-only field, while Description and Tags stay editable and Save Changes works (SETTINGS-24). Because Local always exists, the Environments page has no empty state; a search or tag filter that matches nothing still says `No environments match your filters`.
+
+**For Assistants**: The MCP environment list shows Local as a plain row, with no field that marks it as built in.
+
 #### 4.18.2 Environment Storage Pattern
 
 ##### REQ-6.1.1 YAML/JSON test definitions (Environment Application)
@@ -32,13 +50,13 @@ Lifecycle operations for environments enable creation, retrieval, modification, 
 
 **Create Environment**: Accepts name (required, must be unique) and description (optional). Returns the created environment with generated identifier and timestamps. Returns HTTP 400 for validation failures including duplicate names.
 
-**List Environments**: Returns all environments with pagination support. Supports sorting by name or usage. Returns environment summaries including identifier, name, description, and profile count.
+**List Environments**: Returns all environments with pagination support, always including Local (REQ-4.7.10 Built-in Local Environment). Supports sorting by name or usage. Returns environment summaries including identifier, name, description, and profile count.
 
 **Get Environment**: Retrieves a single environment by identifier. Returns HTTP 404 if not found. Response includes full entity details and associated profile count.
 
-**Update Environment**: Modifies environment name and/or description. Name changes validate uniqueness. Returns HTTP 400 for validation failures, HTTP 404 if not found.
+**Update Environment**: Modifies environment name and/or description. Name changes validate uniqueness. Returns HTTP 400 for validation failures, HTTP 404 if not found, and HTTP 409 with `Local is built in and cannot be renamed` when the request changes Local's name.
 
-**Delete Environment**: Removes an environment by identifier and removes that environment's values from every profile; callers confirm first. Returns HTTP 404 if not found.
+**Delete Environment**: Removes an environment by identifier and removes that environment's values from every profile; callers confirm first. Returns HTTP 404 if not found. Local is never removed: a single, bulk or admin bulk delete that includes it returns HTTP 409 with `Local is built in and cannot be deleted` and changes nothing.
 
 #### 4.18.5 Tags Support
 

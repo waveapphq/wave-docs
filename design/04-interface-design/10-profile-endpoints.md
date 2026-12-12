@@ -55,7 +55,7 @@ Profile listing endpoints support pagination, sorting, and filtering to enable e
 
 - **search**: Case-insensitive text search matching profile names
 - **type**: Filter by profile type (database, ssh, http, etc.)
-- **tags**: Filter by tags using AND logic (profile must have all specified tags)
+- **tags**: Filter by tags using OR logic (a profile matches when it has any of the specified tags), the one tag rule of every tag filter in WAVE (LIST-30)
 
 Filter parameters combine with AND logic. Empty or omitted filters return all matching profiles.
 

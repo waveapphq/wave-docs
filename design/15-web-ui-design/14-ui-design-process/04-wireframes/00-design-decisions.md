@@ -9,7 +9,7 @@ Design decisions. Desktop-first 1280x800.
 | ID | Decision |
 |----|----------|
 | SHELL-1 | Nav icons color-coded: Dashboard=#F472B6, Executions=#60A5FA, Regressions=#A78BFA, Suites=#F59E0B, Tests=#4ADE80, Workbench=#FBBF24, Functions=#818CF8, Profiles=#22D3EE, Reports=#34D399, Artifacts=#FB923C, Settings=#71717A, User=#38BDF8 |
-| SHELL-2 | Selected nav: white icon on $blue10 bg (40x32px, 6px radius) |
+| SHELL-2 | Selected nav: `--sidebar-primary-foreground` icon on `--sidebar-primary` bg (40x32px, 6px radius) |
 | SHELL-3 | Sidebar bottom: theme toggle (left), collapse button (right), divider above |
 | SHELL-4 | ACCOUNT section (Settings, User) in nav list, not floating |
 | SHELL-5 | Keyboard shortcuts show both platforms |
@@ -53,7 +53,7 @@ Design decisions. Desktop-first 1280x800.
 |----|----------|
 | LIST-1 | Name (left) and Actions (right) columns sticky on horizontal scroll |
 | LIST-2 | Full pagination: count, page size (10/25/50/100), first/last navigation |
-| LIST-3 | Single-page: all controls shown, right side disabled ($mauve8) |
+| LIST-3 | Single-page: all controls shown, right side disabled (`--color-text-disabled`) |
 | LIST-4 | Loading: 9 skeleton rows, skeleton pagination, varying bar widths. Skeletons stand in for the first read, and for a later read only when there are no rows to hold. A list that already has rows keeps them while it refreshes, so nothing the reader has open on a row is taken away under them |
 | LIST-5 | Error: empathetic tone, "Try Again" button, red alert icon |
 | LIST-6 | Empty: entity-specific icon, encouraging message, primary CTA |
@@ -61,10 +61,13 @@ Design decisions. Desktop-first 1280x800.
 | LIST-8 | Executions list has no "New" button |
 | LIST-9 | Regression names follow "AppName Version" pattern |
 | LIST-27 | A table with no rows draws no paging footer: no Showing line, no page size and no page controls, under the empty message. A search or filter that matches nothing draws none either. The rule lives in the shared table footer, so every table that uses it follows, among them the Network tables, the suite and regression detail views and the execution detail tables; LIST-2 and LIST-3 apply from the first row |
+| LIST-28 | The Tests, Suites, Regressions and Executions lists read their rows again every 5 seconds while the page is visible, so a run's start and end show within about 5 seconds. A read with no change moves nothing: no loading state, no row drawn again, and scroll, selection, open menus, sort, filters, page and focus all stay |
+| LIST-29 | A Test's row reads Running (LIST-7) while a run of it is in progress: a tracked run, a Workbench run and a debug run, also while paused. Last Run shows the start time while a run is in progress and the end time of a finished run, on the Tests, Suites and Regressions lists |
+| LIST-30 | Every tag filter in WAVE shows the rows that carry any of the picked tags; picking two tags shows rows with either |
 | BULK-1 | Selection button 118px, dropdown 155px |
 | BULK-2 | Checkbox column 28px, prepended when selection active |
 | BULK-3 | Actions: Export/Duplicate, then the list's own entries (Tests: Add to Suite, Remove from Suite), separator, Delete (red); no Run, a run starts from a row or a detail page |
-| BULK-4 | 0 selected: dropdown items disabled ($mauve8), menu still opens |
+| BULK-4 | 0 selected: dropdown items disabled (`--color-text-disabled`), menu still opens |
 
 ---
 
@@ -93,7 +96,7 @@ Design decisions. Desktop-first 1280x800.
 | CANVAS-202 | The bottom "Function Lib" button opens the Functions Library modal. The same affordance is reachable in collapsed mode via the icon at the bottom of the icon strip. |
 | CANVAS-203 | Locally-created Function instances are auto-named `Function_1`, `Function_2`, ... scoped to the owning Test's workflow; the counter skips names already taken by sibling instances within the same Test. |
 
-**Icon Colors**: Search=$mauve9, Recent=#F59E0B, Most Used=#EAB308, Controls=#14B8A6, Plugins=#A78BFA
+**Icon Colors**: Search=`--color-text-muted`, Recent=#F59E0B, Most Used=#EAB308, Controls=#14B8A6, Plugins=#A78BFA
 
 ### Variable Manager
 
@@ -259,31 +262,31 @@ Every value on a plugin, control or Function Block window is one field, with one
 | CANVAS-30 | Onboarding hint below Start node |
 | CANVAS-31 | Dotted ghost connector from Start to placeholder |
 | CANVAS-32 | Placeholder: hint text |
-| CANVAS-33 | "Idle" status ($mauve8) for unexecuted tests |
+| CANVAS-33 | "Idle" status (`--color-text-muted`) for unexecuted tests |
 | CANVAS-34 | URL: `/tests/new` for new test canvas |
 
 ### Element Visual Design
 
 | ID | Decision |
 |----|----------|
-| CANVAS-45 | All element backgrounds: neutral dark ($slate3) |
-| CANVAS-46 | All element borders: subtle ($slate5) in Idle |
+| CANVAS-45 | All element backgrounds: neutral dark (`--color-bg-card`) |
+| CANVAS-46 | All element borders: subtle (`--color-border-strong`) in Idle |
 | CANVAS-47 | Start node same visual pattern as other elements |
-| CANVAS-48 | Start text: green ($green10) with ▶ icon |
+| CANVAS-48 | Start text: green (`--color-success-text`) with ▶ icon |
 | CANVAS-248 | The Start node is 100 pixels wide, its label centered, and its center is x 0, the line the flow descends on. |
 | CANVAS-49 | Type indicated by icon color: Setup=gray, HTTP=blue, Assert=green |
-| CANVAS-50 | Connectors: subtle ($slate6) |
-| CANVAS-51 | Connection handles: subtle ($slate6) |
+| CANVAS-50 | Connectors: subtle (`--color-border-strong`) |
+| CANVAS-51 | Connection handles: subtle (`--color-border-strong`) |
 
 ### States
 
-**Test-Level**: Idle=$mauve8, Running=$blue10, Passed=$green10, Failed=$red10, Stopped=$mauve8, Paused=$amber10
+**Test-Level**: Idle=`--color-text-muted`, Running=`--color-primary`, Passed=`--color-success-text`, Failed=`--color-error-text`, Stopped=`--color-text-muted`, Paused=`--color-warning-text`
 
 | ID | Decision |
 |----|----------|
 | CANVAS-52-58 | Test states: Idle, Running, Passed, Failed, Stopped, Paused with colors above |
 | CANVAS-59 | Element states indicated by border color only |
-| CANVAS-60-66 | Element borders: Idle=$slate5, Pending=same, Running=$blue10+glow, Passed=$green9, Failed=$red9, Skipped=$mauve6 dashed, Disabled=50% opacity+$mauve6 dashed |
+| CANVAS-60-66 | Element borders: Idle=`--color-border-strong`, Pending=same, Running=`--color-primary`+glow, Passed=`--color-success-text`, Failed=`--color-error-text`, Skipped=`--color-text-muted` dashed, Disabled=50% opacity+`--color-text-muted` dashed |
 | CANVAS-67 | Element states persist after execution, on one Test only: the Test that was last run in the Workbench and is still open keeps its painted run states and its Console lines. Opening another Test shows a clean canvas and an empty Console. A mirrored run follows the same rule (RUNM-10). No agent or MCP call leaves the UI in a state a person cannot reach by hand |
 | CANVAS-68 | "Reset" link clears all states to Idle |
 | CANVAS-69 | Reset positioned left of status |
@@ -296,10 +299,10 @@ Every value on a plugin, control or Function Block window is one field, with one
 
 | ID | Decision |
 |----|----------|
-| CANVAS-74 | Palette auto-collapses, icons grayed ($mauve6) |
+| CANVAS-74 | Palette auto-collapses, icons grayed (`--color-text-disabled`) |
 | CANVAS-75 | No action link during Running (just status) |
 | CANVAS-76 | Header: Stop, Focus Current buttons (8px gap) |
-| CANVAS-77 | Console output: $gray3 |
+| CANVAS-77 | Console output: `--color-bg-subtle` |
 | CANVAS-78 | Variable Manager full height, expand button (◀) at bottom |
 
 ### Debug/Paused State
@@ -307,7 +310,7 @@ Every value on a plugin, control or Function Block window is one field, with one
 | ID | Decision |
 |----|----------|
 | CANVAS-79 | Status: `● Paused` in amber |
-| CANVAS-80 | Header: [Step Over] [Step Into] [Continue]; [Stop] [Focus Current] remain |
+| CANVAS-80 | Header: [Step Over] [Step Into] [Repeat Step] [Continue] [Skip Block] [Stop] [Focus Current], on one row (CANVAS-250) |
 | CANVAS-81 | Paused element: 3px amber ring outside the element, NO selection halo; the element's text keeps its idle position |
 | CANVAS-82 | Breakpoint: red dot on element's top-right |
 | CANVAS-83 | Paused ≠ Selected (different states) |
@@ -316,6 +319,7 @@ Every value on a plugin, control or Function Block window is one field, with one
 | CANVAS-86 | Variable Manager expanded by default |
 | CANVAS-87 | Console: `⏸ Paused at [Name] (breakpoint)` in amber |
 | CANVAS-88 | Console 140px when Vars expanded |
+| CANVAS-250 | The canvas toolbar is one 48px row at a 1280px window and wider, so the canvas height never changes with the run state. When the seven paused buttons do not fit with their labels, all seven show icon-only, never a mix; each keeps its label as tooltip, shown below it, and as accessible name. When they fit, the labels stay |
 
 ### Element Selected
 
@@ -388,11 +392,11 @@ Every value on a plugin, control or Function Block window is one field, with one
 | ID | Decision |
 |----|----------|
 | CANVAS-204 | Functions Library modal is non-blocking (no fullscreen backdrop overlay) so the canvas behind remains interactive; users drag cards out of the modal onto the canvas. The modal is draggable via its header (initial position centered over the canvas; not persisted across sessions). |
-| CANVAS-205 | Functions Library modal contents: search input (filters name + description + tags), tag filter with multi-select AND semantics, card grid where each card carries icon + name + 1-line description + tag chips. Search and tags apply to the whole library, not only the loaded cards (LIB-PAGE-3). Each card is a drag-source whose drag-end on the canvas creates a published Function reference at the drop position. |
+| CANVAS-205 | Functions Library modal contents: search input (filters name + description + tags), tag filter with multi-select any-tag semantics (LIST-30), card grid where each card carries icon + name + 1-line description + tag chips. Search and tags apply to the whole library, not only the loaded cards (LIB-PAGE-3). Each card is a drag-source whose drag-end on the canvas creates a published Function reference at the drop position. |
 | CANVAS-206 | Functions Library modal loading and empty states. While the first read runs, the card grid shows 12 skeleton cards, each the size of a card and laid out in the same grid; the skeletons are hidden from screen readers, the sheet body reads as busy until the first read settles, and no empty copy shows. A first read that finds no Functions shows "No published Functions yet. Build one in the canvas, then Publish it." A first read that finds Functions shows the first page of cards (LIB-PAGE-1). Filtered-empty (search or tags match nothing): "No Functions match these filters." with the Clear Filters button in the toolbar (FN-LC-7). Close affordances: ✕ in the header and Escape key. |
 | LIB-PAGE-1 | The card grid is read from the server 25 Functions per page. The next page is requested when the grid is scrolled within 100 px of its bottom, and its cards are appended below the loaded ones. An answer that arrives after the search, the tags or the library changed is dropped, so the grid never mixes cards from two queries. Every Function in the library is reachable by scrolling, however large the library is (PICKER-1, CANVAS-241). |
 | LIB-PAGE-2 | A footer strip sits at the bottom of the sheet, below the scrolling grid, with a top border. It holds the "Loading…" pill (spinner + label, announced politely as a status) while a page loads, and the line "{total} Functions - refine your search to narrow down" while fewer Functions are loaded than the server's total for the active search and tags. The total is a refine signal, not a running count (PICKER-3). The strip shows only while the pill or the line shows: once every matching Function is loaded and no page is loading, it is gone. Under reduced motion the pill's spinner does not turn. |
-| LIB-PAGE-3 | Search text and selected tags are sent to the server with every page read, so they apply to the whole library and a tag filter finds a Function that is not loaded yet; tags keep AND semantics (CANVAS-205). Changing either restarts the grid at page 1. The tag list in the Tags popover holds every tag in the library, read from the server, not only the tags of the loaded cards. |
+| LIB-PAGE-3 | Search text and selected tags are sent to the server with every page read, so they apply to the whole library and a tag filter finds a Function that is not loaded yet; a Function matches if it carries any selected tag (CANVAS-205). Changing either restarts the grid at page 1. The tag list in the Tags popover holds every tag in the library, read from the server, not only the tags of the loaded cards. |
 | LIB-PAGE-4 | A refresh from the sheet header, a change to the library, or a publish while the sheet is open restarts the grid at page 1 and keeps the search text and the selected tags. |
 
 ### Element Configuration Modal
@@ -414,15 +418,15 @@ Every value on a plugin, control or Function Block window is one field, with one
 | CANVAS-136 | Changelog sub-modal: version history |
 | CANVAS-137 | Details sub-modal: description, author, dates, deps |
 | CANVAS-138 | Every field WAVE evaluates at run has the {x} toggle (FIELD-1) - expression mode accepts pure Python expressions; a value WAVE only stores, and a choice a Block declares fixed - a control's mode, join or failure scope, a Try/Catch path, Halt's scope and status - has none |
-| CANVAS-139 | Expression content highlighted $blue10 |
+| CANVAS-139 | Expression content highlighted `--color-primary` |
 | CANVAS-140 | Autocomplete via Ctrl+Space for variables and functions |
 | CANVAS-141 | Invalid refs show warning |
 | CANVAS-142 | ↑ arrow next to version when not latest |
 | CANVAS-146 | Enum fields: a dropdown that always holds a value (FIELD-8), with {x} where the field is evaluated at run; expression mode uses the expression editor |
 | CANVAS-147 | Descriptions via [Details], not inline toggle |
-| CANVAS-148 | Modal header ($gray3) with drag handle (⋮⋮) |
+| CANVAS-148 | Modal header (`--color-bg-subtle`) with drag handle (⋮⋮) |
 | CANVAS-149 | OUTPUT uses "Parameter" column header |
-| CANVAS-150 | Active icon highlighted $blue10 |
+| CANVAS-150 | Active icon highlighted `--color-primary` |
 | CANVAS-151 | Config sheet: floats over the canvas and opens centered in the viewport; further sheets cascade from there (CANVAS-229) |
 | CANVAS-207 | A Function Block opens the one Block window plugin and control Blocks use (mental-model consistency: any double-click on any block opens the same window). Its fields are the Function's declared inputs, and the Function parts - the From library link, the version list, the library footer actions and the missing-version banner - are lifecycle chrome on that window. |
 | CANVAS-208 | Local variant: NameField inline editable input (border appears on hover/focus); no version selector (Local Functions have no versions). Lifecycle badge is NOT rendered inside the modal - it lives on the canvas action panel only, where lifecycle ambiguity matters; inside the modal the entity icon in the title already identifies the block as a Function and badge duplication is noise. |
@@ -692,10 +696,10 @@ Every value on a plugin, control or Function Block window is one field, with one
 | FORM-24 | List shows actual names |
 | FORM-25 | Cascade warning explains behavior |
 | FORM-26 | Delete button: red #dc2626 |
-| FORM-27 | Cancel: gray $olive7 |
+| FORM-27 | Cancel: gray `--color-bg-muted` |
 | FORM-28 | Enhanced: 380px (vs 200px) |
-| FORM-29 | List in scrollable container ($gray3/$gray6) |
-| FORM-30 | ~5 items visible, scrollbar track $gray5, thumb $mauve8 |
+| FORM-29 | List in scrollable container (`--color-bg-subtle`/`--color-border-default`) |
+| FORM-30 | ~5 items visible, scrollbar track `--color-bg-subtle`, thumb `--color-bg-muted` |
 
 ### Regression Create/Edit
 
@@ -745,20 +749,20 @@ Shared modal invoked by Suite Detail (add tests) and Regression Detail (add suit
 
 | ID | Decision |
 |----|----------|
-| PROFILE-11 | "Profiles" button ($blue10) in Element Config footer |
+| PROFILE-11 | "Profiles" button (`--color-primary`) in Element Config footer |
 | PROFILE-12 | Sub-modal right of Element Config |
 | PROFILE-13 | Header: drag handle + "Profiles" + close |
-| PROFILE-14 | Header bar: $mauve6 outline |
+| PROFILE-14 | Header bar: `--color-border-default` outline |
 | PROFILE-15 | "BOUND PROFILES" at top, scrollable |
 | PROFILE-16 | Columns: Profile \| Alias (input) \| Actions (−) |
-| PROFILE-17 | Alias input: $gray3 background |
-| PROFILE-18 | Remove (−) in $mauve9 |
+| PROFILE-17 | Alias input: `--color-bg-subtle` background |
+| PROFILE-18 | Remove (−) in `--color-text-muted` |
 | PROFILE-19 | "ADD PROFILE" with search |
-| PROFILE-20 | Available list: $gray3 container |
+| PROFILE-20 | Available list: `--color-bg-subtle` container |
 | PROFILE-21 | Single-line entries (name only) |
-| PROFILE-22 | [+] ($blue10) adds with default alias |
-| PROFILE-23 | Dividers: $mauve4 |
-| PROFILE-24 | Footer: "Done" ($blue10) |
+| PROFILE-22 | [+] (`--color-primary`) adds with default alias |
+| PROFILE-23 | Dividers: `--color-border-subtle` |
+| PROFILE-24 | Footer: "Done" (`--color-primary`) |
 | PROFILE-25 | Bound profiles accessed as `alias.field` in expressions |
 | PROFILE-26 | No "Create Profile" - use Profiles List |
 
@@ -785,7 +789,7 @@ Shared modal invoked by Suite Detail (add tests) and Regression Detail (add suit
 | PROFILE-44 | Search input: matches both environment name and tags |
 | PROFILE-45 | "RECOMMENDED": sorted by tag overlap |
 | PROFILE-46 | "(N tags match)" count |
-| PROFILE-47 | Selected: $blue10 background |
+| PROFILE-47 | Selected: `--color-primary` background |
 | PROFILE-48 | "OTHER": remaining environments |
 | PROFILE-49 | Cancel + Apply |
 | PROFILE-50 | Popup near trigger |
@@ -852,9 +856,9 @@ Shared modal invoked by Suite Detail (add tests) and Regression Detail (add suit
 | ID | Decision |
 |----|----------|
 | DEBUG-1 | Dropdown mirrors Run: `● Debug Current`, `Debug All` |
-| DEBUG-2 | Debug Current: $blue10 |
+| DEBUG-2 | Debug Current: `--color-primary` |
 | DEBUG-3 | "Debug from Selected" via context menu |
-| DEBUG-4 | Gear triggers popover, $blue10 when active |
+| DEBUG-4 | Gear triggers popover, `--color-primary` when active |
 | DEBUG-5 | Two checkboxes |
 | DEBUG-6 | ☐ unchecked default |
 | DEBUG-7 | Popover below gear, right-aligned |
@@ -869,17 +873,19 @@ Shared modal invoked by Suite Detail (add tests) and Regression Detail (add suit
 | ENV-3 | Width ~200px |
 | ENV-4 | Search: "Search environments..." |
 | ENV-5 | RECENT: last 5 |
-| ENV-6 | Header: uppercase, $mauve9, 10px |
-| ENV-7 | Selected: $blue10 bg + checkmark |
+| ENV-6 | Header: uppercase, `--color-text-muted`, 10px |
+| ENV-7 | Selected: `--color-primary` bg + checkmark |
 | ENV-8 | Names: #FFFFFF |
-| ENV-9 | Divider $mauve5 |
+| ENV-9 | Divider `--color-border-default` |
 | ENV-10 | ALL ENVIRONMENTS same header style |
-| ENV-11 | Alphabetical, scrollable ($gray4 bg) |
-| ENV-12 | Scrollbar: track $gray5, thumb $mauve8 |
+| ENV-11 | Alphabetical, scrollable (`--color-bg-subtle` bg) |
+| ENV-12 | Scrollbar: track `--color-bg-subtle`, thumb `--color-bg-muted` |
 | ENV-13 | Divider above footer |
 | ENV-14 | Checkbox: "Remember selection" |
 | ENV-15 | Unchecked by default |
 | ENV-16 | Simple wording |
+| ENV-17 | Last row under the list, below a divider and above "Remember selection": gear icon + `Manage Environments`, muted text. Always shown, also with an empty list or a search with no match. Closes the popup and opens Settings, Environments in the same tab with no prompt; an unsaved draft is kept and is back on the canvas on return. Arrow keys reach it after the last environment; Enter opens it |
+| ENV-18 | RECENT is one list kept in this browser and shared with every Run dialog (LISTRUN-14); with no environment used yet, only ALL ENVIRONMENTS shows |
 
 ### List View Run Modal
 
@@ -891,12 +897,15 @@ Shared modal invoked by Suite Detail (add tests) and Regression Detail (add suit
 | LISTRUN-4 | Environment selector built-in |
 | LISTRUN-5 | Search: "Search environments..." |
 | LISTRUN-6 | RECENT: last 5 |
-| LISTRUN-7 | Selected: $blue10 + checkmark |
+| LISTRUN-7 | Selected: `--color-primary` + checkmark |
 | LISTRUN-8 | ALL: scrollable (~5 visible) |
 | LISTRUN-9 | No "Remember selection" |
 | LISTRUN-10 | Footer divider |
 | LISTRUN-11 | Cancel + Run, right-aligned |
 | LISTRUN-12 | Same pattern for Tests/Suites/Regressions |
+| LISTRUN-13 | `Manage Environments` row (ENV-17) at the foot of the environment pane, in every Run dialog and in Re-run |
+| LISTRUN-14 | RECENT shows in every Run dialog and in Re-run: the same last 5 environments as the Workbench selector (ENV-18) |
+| LISTRUN-15 | A run started while another run of the same user is in progress is refused: error toast `Run not started` / `Another run is in progress. Wait for it to end or stop it, then run again.`; nothing is created and the dialog stays open |
 
 ---
 
@@ -906,7 +915,7 @@ Shared modal invoked by Suite Detail (add tests) and Regression Detail (add suit
 |----|----------|
 | SETTINGS-1 | Two-column: section nav (240px) + content; the section nav scrolls on its own when the window is shorter than its rows |
 | SETTINGS-2 | Sections, in navigation order: General, Environments, Variables, Network (a collapsible group of SSH Hosts, Certificates and Proxy, NET-1), MCP Server, WAVE Server, Backup, About |
-| SETTINGS-3 | Selected: $blue10 bg, white text |
+| SETTINGS-3 | Selected: `--color-primary` bg, white text |
 | SETTINGS-4 | "Settings" above section nav |
 | SETTINGS-5 | Vertical divider: one 1px line between the section list and the page, in the theme's border color, the same as the line under the page title |
 | SETTINGS-6 | Environments = name + description only |
@@ -926,6 +935,8 @@ Shared modal invoked by Suite Detail (add tests) and Regression Detail (add suit
 | SETTINGS-20 | The Time Zone section carries one subtitle, "How timestamps are shown in this browser.", and its Time Zone row is a label and a select with no help line |
 | SETTINGS-21 | Periodic Backup: Cancel and Save sit on its heading line and are the only way to save the schedule; there is no save button under the fields; the enable switch is staged; Save Directory shows `~/wave-backups` on a fresh install and carries no help line. |
 | SETTINGS-22 | Settings text is minimal. A section carries one short subtitle that says what the setting is. A page adds no note, warning or help line beyond what a control needs to be understood |
+| SETTINGS-23 | Every WAVE has the built-in environment `Local`, listed like any row. Its row menu shows Export and Duplicate as usual and Delete dimmed, with the tooltip `Local is built in and cannot be deleted`; its Mass Action select control is disabled with the same tooltip. The Environments page has no empty state |
+| SETTINGS-24 | Edit Environment for Local: Name is read-only; Description and Tags stay editable |
 
 ## 4.11 Function View Canvas
 
