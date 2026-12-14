@@ -13,7 +13,7 @@ Authoritative reference for shadcn/ui component mapping. Design decisions are in
 | Tailwind CSS | Styling system (MIT) |
 | Lucide Icons | Iconography (ISC) |
 
-**shadcn/ui components**: sidebar, breadcrumb, switch, command, sonner, scroll-area, input, collapsible, accordion, resizable, popover, tabs, dropdown-menu, dialog, select, badge, table, button, checkbox, radio-group, toggle, card, kbd, textarea, pagination, skeleton, alert, alert-dialog, form, label, navigation-menu, progress
+**shadcn/ui components**: sidebar, breadcrumb, switch, command, scroll-area, input, collapsible, accordion, resizable, popover, tabs, dropdown-menu, dialog, select, badge, table, button, checkbox, radio-group, toggle, card, kbd, textarea, pagination, skeleton, alert, alert-dialog, form, label, navigation-menu, progress
 
 ---
 
@@ -29,7 +29,7 @@ Authoritative reference for shadcn/ui component mapping. Design decisions are in
 | Collapse toggle | `sidebar` built-in | PanelLeftClose/PanelLeft icons |
 | Theme toggle | `switch` | Sun/Moon icons, footer position |
 | Breadcrumb | `breadcrumb` | Route-based |
-| Toasts | `sonner` | Bottom-right |
+| Toasts | Custom `toast` | WAVE's own toast, bottom-right: a pile at rest, a stack when open (REQ-5.2.1.19) |
 
 The shell is never blocked by a page. When route content is made inert after a failed load step (15.11.3), the boundary falls between the shell and the page it hosts: the sidebar, its nav links and its theme and collapse controls stay live and focusable, so navigation out of a blocked page is always available.
 
@@ -44,7 +44,7 @@ The shell is never blocked by a page. When route content is made inert after a f
 | Element | Component | Customization |
 |---------|-----------|---------------|
 | Container | `scroll-area` + `resizable` | 260px expanded, 64px collapsed |
-| Search | `input` | Search icon prefix |
+| Search | Shared search input | Search icon, clear button once there is text (REQ-5.2.1.7 Search Boxes) |
 | Sections | `collapsible` | CONTROLS, PLUGINS |
 | Categories | `accordion` | Network, Database, etc. |
 | Collapsed (64px) | Custom icon strip | `popover` flyout on hover |
@@ -57,7 +57,7 @@ The shell is never blocked by a page. When route content is made inert after a f
 |---------|-----------|---------------|
 | Container | `resizable` | 320px default, 64px collapsed |
 | Header | Custom | Uppercase title `VARIABLE MANAGER` (left) and `+ Add` button (right). No count badge. |
-| Filter | `input` | Filters list by variable name |
+| Filter | Shared search input | Filters list by variable name; search icon, clear button named `Clear filter` |
 | Sort | shadcn `select` | Three options: Name A-Z (default), Name Z-A, Type. Persisted in localStorage under `var-mgr.sort`. |
 | Variable list | Custom | Flat list, no section grouping. Virtualized when > 50 rows. |
 | Variable rows | Custom | Two-line grid: name (mono) + action cluster (eye, expand, edit, delete) on top; value (type-colored) + flag badges + type badge (rightmost) on bottom. `Unused` indicator surfaces when the variable has no references. |
@@ -124,7 +124,7 @@ One window adds and edits a variable, a Function local, an input or an output (V
 | Element | Component | Customization |
 |---------|-----------|---------------|
 | Save/Undo/Redo | `button` | Primary/icon, disabled states |
-| Environment | `popover` + `command` | Searchable (ENV-1 through ENV-18) |
+| Environment | `button` | Shows the chosen Environment and opens the shared Run dialog (ENV-1 through ENV-18) |
 | Run/Debug | `button` + `dropdown-menu` | Split button pattern |
 | Stop | `button` | Destructive variant |
 | Status | `badge` | Idle/Running/Paused/Passed/Failed |
@@ -187,7 +187,7 @@ Shared modal for searching, filtering, and selecting entities to add to a parent
 | Element | Component | Customization |
 |---------|-----------|---------------|
 | Container | `dialog` | Title, description, filter row, list, footer |
-| Filters | `input` (search), `popover` + `command` (tags) | Debounced search, multi-select tags; both apply to every page request |
+| Filters | Shared search input with search icon and clear button, `popover` + `command` (tags) | Debounced search, multi-select tags; both apply to every page request |
 | Row | Custom `button` | Checkbox + name + status/tags badges; excluded rows disabled |
 | List | Scroll container | Renders the first page; appends the next page when scrolled near the bottom |
 | Incremental load | Floating badge | Spinner + "Loading…" anchored bottom-center of the list while the next page loads; overlays rows without displacing them |
@@ -207,7 +207,7 @@ Keyboard-first insert surface over the canvas: a non-blocking movable window, no
 | Element | Component | Customization |
 |---------|-----------|---------------|
 | Container | Draggable sheet | Fixed size, non-resizable; header bar is the drag handle and carries the title plus a close control; opens top-center over the canvas, dragged position kept for the session |
-| Search | `command` input | Single field that keeps the caret wherever inside the window the author clicks; substring match on block name via the shared matcher the Tools Palette uses; debounced before it reaches the server, cleared undebounced |
+| Search | Shared `command` input | Search icon, clear button once there is text. Single field that keeps the caret wherever inside the window the author clicks; substring match on block name via the shared matcher the Tools Palette uses; debounced before it reaches the server, cleared undebounced |
 | List | `command` list | Fixed height showing about ten rows; grouped headings; a group with no rows renders nothing; appends the next page when scrolled near the bottom |
 | Row | `command` item | Icon + name + trailing meta: category for plugins and controls, version `badge` for published Functions, "empty Local Function" for the creator row; every row is a drag source onto the canvas |
 | Functions status | Custom | Permanent single line of fixed height below the list; carries loading, count, refine, empty and failure wording (see the copy table in the design decisions); failure adds a warning icon and a `Try again` action |
@@ -578,22 +578,25 @@ The Regressions list opens sorted by Name, ascending, and every header it shows 
 
 ##### Shared Run Dialog
 
-> LISTRUN-1 through LISTRUN-15
+> LISTRUN-1 through LISTRUN-15, ENV-1 through ENV-18, RUN-4
+
+This dialog is also the Workbench's Environment window.
 
 | Entity | Dialog Size | Test Selection |
 |--------|-------------|----------------|
-| Test | 400x480 | None (single test) |
-| Suite | 800x560 | Flat checkbox list |
-| Regression | 800x560 | Grouped by suite (collapsible) |
+| Test | 400px wide, 360 to 624px high after its list | None (single test) |
+| Workbench toolbar button | 400px wide, 360 to 566px high after its list | None (starts nothing) |
+| Suite | 800x616 | Flat checkbox list |
+| Regression | 800x616 | Grouped by suite (collapsible) |
 
 | Element | Component | Customization |
 |---------|-----------|---------------|
 | Container | `dialog` | Resizable, max 90% viewport |
-| Header | dialog built-in | "Run {Entity}", entity name subtitle |
-| Test selection | `input`, `checkbox`, `collapsible`, `scroll-area` | Search box, hidden picks line, Select All ("Select all shown" during a search) + counter, suite groups (REQ-5.2.1.37 Run Dialog Test Selection Search in 15.6.0.2) |
-| Environment | `input`, `radio-group`, `scroll-area` | RECENT (the last 5, shared with the Workbench and every Run dialog, REQ-5.2.1.28) + ALL sections, `--color-primary` highlight |
-| Manage Environments | `button` | Gear icon, last row of the environment pane (LISTRUN-13) |
-| Footer | dialog built-in | Cancel + Run (disabled if no tests) |
+| Header | dialog built-in | "Run {Entity}", in the Workbench also `Select Environment` and `Debug Test`; entity name subtitle |
+| Test selection | Shared search input, `checkbox`, `collapsible`, `scroll-area` | Search box with search icon and clear button, hidden picks line, Select All ("Select all shown" during a search) + counter, suite groups (REQ-5.2.1.37 Run Dialog Test Selection Search in 15.6.0.2) |
+| Environment | Shared search input, `button` rows, `scroll-area` | Search box and one scrolling list: the chosen Environment, Recent (the last 5, shared by every Environment window, REQ-5.2.1.28), Others; `--color-primary` highlight |
+| Manage Environments | `button` | Gear icon, at the foot of the environment pane, outside the scrolling list (LISTRUN-13) |
+| Footer | dialog built-in | Cancel and Run or Debug, disabled with no Environment or no tests; no footer in the window of the toolbar button |
 
 ---
 

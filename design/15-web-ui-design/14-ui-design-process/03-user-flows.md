@@ -696,7 +696,7 @@ flowchart TD
 |---------|---------|---------|
 | Items per page | 25 | 10, 25, 50, 100 |
 
-The chosen page size is kept in the page URL.
+The chosen page size is kept in the page URL and, per table, for the browser session (REQ-5.2.1.50). The URL wins when it holds a page size.
 
 ### Performance Commitments
 
@@ -796,16 +796,21 @@ Tags: [dev, west, app3]
 
 ```mermaid
 flowchart TD
-    A[Run Regression/Suite/Test/Block] --> B{Environment selector}
-    B --> C[Environment shown in the selector]
-    C --> D{Change?}
+    A[Run Regression/Suite/Test/Block] --> B{Environment chosen in the Workbench?}
 
-    D -->|No| E[Proceed with the selected env]
-    D -->|Yes| F[Dropdown: all environments]
-    F --> G[Select different env]
+    B -->|Yes| C[Environment shown on the toolbar button]
+    C --> D{Change?}
+    D -->|No| E[Proceed with the chosen environment]
+    D -->|Yes, click the button| F[Window: chosen, recent and other environments]
+    F --> G[A click picks the environment and closes the window]
     G --> E
 
+    B -->|No, or started from a Run dialog| H[Window: chosen, recent and other environments]
+    H --> J[A click picks the environment]
+    J --> K[Run or Debug starts]
+
     E --> I[Execute]
+    K --> I
 
     style I fill:#22c55e,color:#fff
 ```

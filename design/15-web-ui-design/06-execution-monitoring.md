@@ -17,29 +17,31 @@ WAVE supports two distinct execution contexts with different interaction pattern
 
 Workbench execution enables users to run workflows directly from the canvas during test development. This is the primary execution mode for test engineers iterating on workflow design, where rapid feedback cycles require minimal friction between editing and running.
 
-**Persistent Environment Selector**: The Workbench toolbar includes a persistent environment selector that maintains the user's environment choice across run actions. This eliminates the need to select an environment for every execution, supporting rapid iteration during test development.
+**Environment Button**: The Workbench toolbar has a button that shows the chosen Environment, or `Select Environment` when none is chosen, and opens the Environment window (RUN-1). The choice holds across run actions. This eliminates the need to select an environment for every execution, supporting rapid iteration during test development.
 
-| Selector State | Run Button Behavior |
+| Environment Button | Run Button Behavior |
 |----------------|---------------------|
 | Environment selected | Run executes immediately with selected environment |
-| No environment selected | Run opens environment selection popup |
+| No environment selected | Run opens the Environment window with Run as its starting button |
 
-**Environment Selector Popup**: The selector presents a searchable interface organized into sections:
+**Environment Window**: One window with a search box and one list that shows each Environment once (RUN-2, REQ-5.2.1.28 One Environment list in every picker):
 
-| Section | Content | Purpose |
+| Part of the list | Content | Purpose |
 |---------|---------|---------|
-| Recent | Last 5 used environments, one list shared with every Run dialog (REQ-5.2.1.28 Recent Environments shared by every picker) | Quick access to frequently used contexts |
-| All Environments | Complete environment list, Local always among them | Full selection when recent doesn't suffice |
+| The chosen Environment | The first row, filled, when one is chosen | The current choice is in view at every opening |
+| Recent | The last 5 used Environments, the chosen one left out, shared with every Run dialog (REQ-5.2.1.28 Recent Environments shared by every picker) | Quick access to frequently used contexts |
+| Others | Every Environment not shown above, from A to Z | Full selection when recent doesn't suffice |
 
-The popup includes search filtering across all environments, and its last row under the list is Manage Environments (REQ-5.2.1.42 Manage Environments in every picker), which opens Settings, Environments in the same tab with no prompt; an unsaved draft is kept and is back on the canvas on return. A "Remember selection" checkbox allows users to persist their choice for future sessions.
+The search covers all Environments. Below the list, always in view, is Manage Environments (REQ-5.2.1.42 Manage Environments in every picker), which opens Settings, Environments in the same tab with no prompt; an unsaved draft is kept and is back on the canvas on return.
+
+**The Choice Is Kept**: WAVE keeps the Environment chosen in the Workbench for the browser session on its own. It is still chosen after leaving the Workbench and after a page load in the same tab; a new tab starts with none chosen, so no run starts by accident against a choice from an earlier session.
 
 **Run Without Pre-selected Environment**: When the user clicks Run without having selected an environment:
 
-1. Environment selection popup opens (same as toolbar selector)
-2. User selects environment from recent or all environments
-3. "Remember selection" option available to set as default
-4. Clicking Run in popup initiates execution
-5. Selected environment populates the toolbar selector for subsequent runs
+1. The same Environment window opens, titled `Run Test`, with Cancel and Run; Debug opens it titled `Debug Test`, with Cancel and Debug (RUN-4)
+2. User picks an Environment from the list, which enables the starting button
+3. Clicking Run or Debug in the window initiates execution
+4. The picked Environment shows on the toolbar button and serves subsequent runs
 
 This flow ensures first-time users are guided to select an environment while experienced users with a pre-selected environment experience instant execution.
 
@@ -60,7 +62,7 @@ This flow ensures first-time users are guided to select an environment while exp
 |-----------|--------|---------|
 | Entity type | Always "test" | Workbench operates on test workflows |
 | Entity ID | Current test ID | Target test to execute |
-| Environment ID | Toolbar selector | Runtime context for profile resolution |
+| Environment ID | Environment chosen in the Workbench | Runtime context for profile resolution |
 | Debug mode | Debug button used | Enables breakpoint support |
 
 **Canvas State Transitions**: After triggering execution, the canvas transitions through states:
@@ -93,6 +95,7 @@ This flow ensures first-time users are guided to select an environment while exp
 | No active session | Show idle state, ready for new run |
 | Session running/paused | Hydrate UI state, restore the Variable Manager's live values and Current edits, subscribe to WebSocket for updates; a Debug run also brings back its breakpoints and, while paused, the paused block (REQ-3.2.2.3) |
 | Session passed/failed/stopped/skipped | Show terminal state with results, restore the Variable Manager's live values and Current edits, Reset available |
+| The session's tracked run was deleted | The finished session is gone with its run: the Workbench opens the chosen Test on the canvas, ready for a new run |
 
 This design enables state recovery across:
 - Page refresh
@@ -108,29 +111,82 @@ To create a tracked Execution for reporting or CI/CD purposes, users run from th
 
 ##### REQ-5.2.1.28 Recent Environments shared by every picker
 
-One Recent list, kept in this browser, serves every environment picker: the Workbench environment selector, the Run dialogs of the Tests, Suites and Regressions pages, and the Re-run of a Test's execution. An environment picked in the Workbench environment selector goes to the top of the list; in a Run dialog or a Re-run, the environment goes to the top only once its run starts, so a dialog closed with Cancel or a refused start leaves the list as it was. The next picker opened, on any page, offers the newest first.
+One Recent list, kept in this browser, serves every Environment picker: the Environment window of the Workbench and of the script editors, the Run dialogs of the Tests, Suites and Regressions pages, and Re-run. An Environment goes to the top of the list only when a run or debug run starts with it, whether from the Workbench, a script editor, a Run dialog, a Re-run or an assistant's run played in the tab. Choosing an Environment in the Workbench does not count as use, and a window closed with Cancel or a refused start leaves the list as it was. The next picker opened, on any page, offers the newest first.
 
 | Rule | Behavior |
 |------|----------|
-| Size | The last 5 environments, newest first (ENV-5, LISTRUN-6) |
-| Where it shows | A `RECENT` group above `ALL ENVIRONMENTS` in every picker; with no environment in the list yet in this browser, the picker shows `ALL ENVIRONMENTS` alone (ENV-18, LISTRUN-14) |
+| Size | At most 5 Environments, newest run first, the chosen one left out (ENV-5, LISTRUN-6) |
+| Where it shows | Under the label `Recent`, below the chosen Environment and above `Others`, in every picker (ENV-18, LISTRUN-14) |
+| No labels | With no recent Environment to show, and during a search, the list has no labels |
+| Local | Listed under Recent only when a run used it, as any other Environment |
 | Lifetime | Kept across page changes and reloads in this browser; another browser has its own list |
 
 The list belongs to the browser, not to the WAVE: Recent says what this person used lately, and nothing about it is stored on the server.
 
 ##### REQ-5.2.1.42 Manage Environments in every picker
 
-Every environment picker ends with a way to the Environments page of Settings, so a person who does not find the environment they need can create or edit it without hunting for Settings.
+Every Environment picker has a way to the Environments page of Settings, so a person who does not find the environment they need can create or edit it without hunting for Settings.
 
 | Rule | Behavior |
 |------|----------|
-| Place | The last row under the environment list, below a divider, in the Workbench environment selector, the environment selection dialog that Run and Debug open with no environment selected, and every Run dialog (ENV-17, LISTRUN-13) |
+| Place | Below the list and a divider, above the footer where there is one, outside the scrolling, in the Environment window wherever it opens: the Workbench, the script editors, every Run dialog and Re-run (ENV-17, LISTRUN-13) |
 | Look | A gear icon and `Manage Environments`, in the muted text color (`--muted-foreground`) |
-| Always shown | Also with an empty list and with a search that matches nothing |
-| Action | Closes the picker and opens Settings, Environments in the same tab, with no prompt. From the Workbench with an unsaved draft, the draft is kept and is back on the canvas, still unsaved, when the person returns to the Workbench |
+| Always in view | However long the list is and wherever it is scrolled, also with a search that matches nothing |
+| Action | Closes the window and opens Settings, Environments in the same tab, with no prompt. From the Workbench with an unsaved draft, the draft is kept and is back on the canvas, still unsaved, when the person returns to the Workbench |
 | Keyboard | A button; the arrow keys reach it as the last item, after the last environment, and Enter opens it |
 
-In the Workbench selector, the row sits above the "Remember selection" checkbox; in a Run dialog, it sits at the foot of the environment pane.
+##### REQ-5.2.1.28 One Environment list in every picker
+
+One Environment window with one list serves the Workbench, the script editors, the Run dialogs of Tests, Suites and Regressions, and Re-run. A person learns it once, and finds the same Environment in the same place wherever a run starts.
+
+**Order of the list**: One scrolling list shows each Environment exactly once. It is built when the window opens (ENV-5, ENV-7, ENV-10, ENV-11, ENV-13):
+
+| Part | Content | When it is absent |
+|------|---------|-------------------|
+| First row | The chosen Environment, with a divider below it | Nothing is chosen |
+| `Recent` | Up to 5 other Environments, the one of the newest run first, with a divider below them | No recent Environment to show: the rest follows with no labels at all |
+| `Others` | All the rest, from A to Z | Nothing is left to show |
+
+The labels are plain text, uppercase, 10 pixels, in `--color-text-muted` (ENV-6). They do not open, close or stay pinned while the list scrolls.
+
+**The filled row**: One row at most is filled with `--color-primary` and carries a checkmark: the chosen Environment at opening, then the one the person clicks (ENV-7, LISTRUN-7). Rows never move while the window is open; the next opening puts the new choice on top.
+
+**Search**: The search box reads `Search…` and has the search icon and the clear button of every search box (ENV-4, LISTRUN-5, REQ-5.2.1.7 Search Boxes). While it holds text, the matches show as one list from A to Z with no labels, or `No environments found`. Clearing it brings the list back as it was, with the filled row in view.
+
+**With and without a footer**: The window has a footer only where it starts something (RUN-4, RUN-14, RUN-15, LISTRUN-11, LISTRUN-12):
+
+| Opened from | Title | Footer | A click on a row |
+|-------------|-------|--------|------------------|
+| The Environment button in the Workbench toolbar | `Select Environment` | None | Picks the Environment and closes the window; nothing starts |
+| Run or Debug in the Workbench with no Environment chosen | `Run Test` or `Debug Test` | Cancel, and Run or Debug | Picks only; the starting button sets the Environment and starts |
+| Run in a Python, SQL or OpenSearch query editor | `Run Test` | Cancel and Run | Picks only; Run sets the Environment and starts |
+| Run on a Test, a Suite or a Regression, and Re-run | `Run Test`, `Run Suite`, `Run Regression` | Cancel and Run | Picks only; Run starts |
+
+The starting button is disabled until an Environment is picked. Cancel, the close button and Escape leave the Workbench's chosen Environment as it was, and so does a click outside the window the toolbar button opens. The subtitle is the name of what runs: the Test, the Function in Function view, the Suite or the Regression; in a Python, SQL or OpenSearch query editor it is the open Test. A Test never saved has no subtitle.
+
+**The toolbar button**: The Environment button has no chevron, because it opens a window and not a menu (ENV-1). It shows the chosen Environment, or `Select Environment`.
+
+**Opening**: The window stands in the middle of the screen at its final place and size at once, with no movement and no growing, and the page behind it darkens (ENV-2).
+
+**Sizes** (ENV-3, LISTRUN-2): The height follows the list at opening and does not change during a search; the person can resize the window. No window is higher than 90% of the browser window.
+
+| Window | Width | Height |
+|--------|-------|--------|
+| From the toolbar button | 400px | 360px to 566px |
+| One Test, with a footer | 400px | 360px to 624px |
+| Suite or Regression | 800px | 616px |
+
+At the greatest height, a list with a chosen Environment and 5 recent ones still shows the `Others` label, one row and part of the next, so it is plain that the list goes on.
+
+**Keyboard and focus**: The window opens with the cursor in the search box and gives focus back to what opened it when it closes.
+
+| Key | Action |
+|-----|--------|
+| Arrow down in the search box | Goes to the first row |
+| Arrow keys in the list | Move over the rows, with Manage Environments last; arrow up on the first row goes back to the search box |
+| Enter or Space on a row | Picks it, as a click does |
+| Enter in the search box | Picks the Environment when exactly one row is left |
+| Escape | Clears the search box when the cursor is in it and it holds text, otherwise closes the window |
 
 #### 15.6.0.2 Entity List and Detail Execution
 
@@ -147,7 +203,7 @@ Running tests, suites, or regressions creates tracked Execution entities for his
 | 3 | Click Run in dialog | Tracked Execution created via POST /executions |
 | 4 | - | Navigate to Execution detail view (/executions/{id}) |
 
-**RunDialog Variants**: A shared modal component used by all entity types. The dialog always presents environment selection using the same searchable interface as the Workbench environment selector (recent environments, all environments, search filtering), with the same Recent list (REQ-5.2.1.28) and the same Manage Environments row (REQ-5.2.1.42) for every entity type and for Re-run. For suites and regressions, the dialog additionally presents a test-subset panel:
+**RunDialog Variants**: A shared modal component used by all entity types. It is also the Workbench's Environment window. The dialog always presents environment selection with the one shared list (REQ-5.2.1.28 One Environment list in every picker), with the same Recent list and the same Manage Environments row (REQ-5.2.1.42) for every entity type and for Re-run. A window that starts nothing, opened from the Workbench's toolbar button, has no footer and closes on a click on an Environment. For suites and regressions, the dialog additionally presents a test-subset panel:
 
 | Entity | Subset Panel |
 |--------|--------------|
@@ -223,7 +279,7 @@ Focus order in the panel is the search box, the hidden picks line, the Select Al
 
 ##### REQ-5.2.1.37 Recent Environments
 
-The Workbench environment selector and every Run dialog (the Tests, Suites and Regressions lists, their detail pages and the Re-run dialog of the Executions pages) share one list of recent environments, kept in the browser (REQ-5.2.1.28 Recent Environments shared by every picker). It holds the last 5 environments used, most recent first (LISTRUN-6). An environment picked in the Workbench selector counts as use; in a Run dialog or a Re-run, the environment counts as use only once its run starts, so a dialog closed with Cancel or a refused start leaves the list as it was. Each Run dialog shows the Recent section above All Environments, with the picked environment highlighted, exactly as the Workbench selector does.
+The Environment window of the Workbench and every Run dialog (the Tests, Suites and Regressions lists, their detail pages and the Re-run dialog of the Executions pages) share one list of recent environments, kept in the browser (REQ-5.2.1.28 Recent Environments shared by every picker). It holds the last 5 Environments used, newest run first (LISTRUN-6). An Environment counts as used only once a run or debug run started with it; choosing one in the Workbench, a window closed with Cancel and a refused start leave the list as it was. Each Run dialog shows the same list as the Workbench: the chosen Environment on top, then Recent, then Others (REQ-5.2.1.28 One Environment list in every picker).
 
 #### 15.6.0.3 Tracked Execution Viewer in Workbench
 
@@ -249,11 +305,12 @@ A person runs one thing at a time. While a run of theirs is in progress, every o
 
 **What Counts as a Run in Progress**: A tracked execution of the person that is running, or a Workbench run of theirs that is running or paused in debug. A Workbench that merely holds the person's session, with no run going, is not a run in progress.
 
-**Start Paths**: The rule holds for every way to start a run: the Run dialogs of the Tests, Suites and Regressions pages, Re-run on an execution, and an assistant's `start_execution` over MCP. A refused start creates nothing: no execution record, no entry in the Executions list, and the first run goes on untouched.
+**Start Paths**: The rule holds for every way to start a run: the Run dialogs of the Tests, Suites and Regressions pages, Re-run on an execution, every start in the Workbench (Run, Debug, Run Current, Run from Here, the Run of a script editor and the run of a Function), and an assistant's `start_execution` over MCP. It also holds in the moment between two Tests of a running Suite or Regression, when no Test is executing; the run's own next Test still starts. A refused start creates nothing: no execution record, no entry in the Executions list, and the first run goes on untouched.
 
 | Where | What the person sees |
 |-------|----------------------|
 | A Run dialog or Re-run | An error toast, title `Run not started`, description `Another run is in progress. Wait for it to end or stop it, then run again.` The dialog stays open with its choices, so Run can be pressed again once the first run ended (LISTRUN-15) |
+| A start in the Workbench | The same error toast, with the same title and description; nothing starts. A start that fails for any other reason shows the title `Run Error` |
 | MCP `start_execution` | A tool error with the same sentence, `Another run is in progress. Wait for it to end or stop it, then run again.` |
 | The run start endpoint | HTTP 409 with the same sentence |
 
@@ -415,7 +472,9 @@ The Variable Manager panel appears on the right edge of the canvas, sharing the 
 |-------|-------|---------|
 | Collapsed | 64px | Icon with vertical label (matches palette style) |
 | Expanded (default) | 320px | Full variable manager surface |
-| Expanded (resizable) | 240px-60% | User-adjustable via resize handle |
+| Expanded (resizable) | 240px to 60% of the area beside the palette | User-adjustable via resize handle |
+
+The open state and the width the person dragged are kept for the browser session (REQ-5.2.1.50). Opening the palette or a smaller browser window narrows the panel on screen only as far as needed; the dragged width stays the person's choice and comes back when there is room again.
 
 **List Performance**: The variable list uses virtual scrolling for performance:
 
@@ -563,18 +622,18 @@ While editing in a data format in the "Edit value" window, a Format button sits 
 | Watcher | View menu |
 |---------|-----------|
 | Literal scalar | No View dropdown - a literal scalar has exactly one rendering |
-| Expression scalar | `Literal` / `Expression` |
+| Expression scalar | `Last Evaluated` / `Expression` |
 | Literal complex (array / map / table) | `Visual` / `Code` |
 | Expression complex | `Visual` / `Code` / `Expression` |
 
 | View | Shows |
 |------|-------|
-| Literal | The evaluated runtime value, rendered exactly like a literal of the declared type |
+| Last Evaluated | The evaluated runtime value, rendered exactly like a literal of the declared type |
 | Visual | The type-shaped body above |
 | Code | The value as pretty-printed two-space JSON in the application's read-only code editor surface, with the same syntax tinting, line numbers, and code folding as the existing JSON editors. Tables serialize as a list of row objects |
 | Expression | The expression source, raw, in the expression cyan |
 
-The View selection is never persisted - a watcher always reopens in its evaluated view (Literal for scalars, Visual for complex types). Menus are plain text with a check on the selected entry; they contain no icons and no permanently disabled entries. A literal string scalar likewise shows no View dropdown, but its footer view slot carries the Format selector described under String Value Formatting.
+Until the person picks a View, a watcher opens in its evaluated view (Last Evaluated for scalars, Visual for complex types). After that it opens in the View picked last for that variable, for the browser session (REQ-5.2.1.50, VMGR-28, VMGR-39). Menus are plain text with a check on the selected entry; they contain no icons and no permanently disabled entries. A literal string scalar likewise shows no View dropdown, but its footer view slot carries the Format selector described under String Value Formatting.
 
 **Complex Metrics**: The footer metric for complex types is identical in both views: arrays show `N items`, maps `N keys`, tables `N rows x M cols`.
 
@@ -635,7 +694,7 @@ complex watchers keep `Visual` / `Code` and the choice applies to both panes. Ex
 watchers always render the Initial pane as the cyan source - the definition IS the source -
 so the View dropdown describes the Current pane only: the `Expression` option is absent
 because it would merely duplicate the Initial pane. An expression scalar is therefore left
-with a single `Literal` option, so its dropdown renders disabled showing `Literal`;
+with a single `Last Evaluated` option, so its dropdown renders disabled showing `Last Evaluated`;
 expression complex watchers keep `Visual` / `Code`. A view selection of `Expression` carried
 in from another mode coerces to the evaluated view while in Compare and is restored on
 leaving. Compare is never persisted - a watcher always reopens in Current.
@@ -676,8 +735,8 @@ structure - names, types, and adding, removing, or reordering columns - while th
 edits the cell data within that structure. The column schema defined in the Visual view travels
 with the value, so reshaping the JSON to an unknown or missing column is reported as an error
 that points back to the Visual view rather than silently redefining the table. For an
-expression, editing operates on the source in the window's expression box; the evaluated
-Literal, Visual, and Code views are runtime output, shown in the watcher, and are not editable.
+expression, editing operates on the source in the window's expression box; the
+Last Evaluated, Visual, and Code views are runtime output, shown in the watcher, and are not editable.
 
 Validation is design-time only and lives in shared validators: name rules, scalar value
 parsing, table-schema validation, JSON parsing, and the expression-cycle check. The edit bodies
@@ -710,7 +769,7 @@ expression source shows `expression`; an expression with no runtime value shows
 `no value yet`; a mismatched runtime value shows `type mismatch` in the warning amber; a null value shows no metric.
 
 **Expression Variables in the Inspect Modal**: Expression-ness is an explicit view, not an
-implicit fallback. The evaluated views (Literal for scalars, Visual and Code for complex
+implicit fallback. The evaluated views (Last Evaluated for scalars, Visual and Code for complex
 types) render the evaluated runtime value exactly like a literal of the declared type; the
 Expression view renders the cyan source and is reachable in any mode. While the expression
 has no runtime value - idle, not yet referenced by the run, or a history run that never
@@ -860,6 +919,8 @@ The Console panel displays streaming log output during workflow execution. It oc
 |-------|--------|----------|
 | Collapsed | 45px | Header bar only with title and toggle |
 | Expanded | 200px (default) | Resizable 100-600px via resize handle |
+
+The open state and the height are kept for the browser session, one choice for the Workbench and the run history (REQ-5.2.1.50). An opened Console has the height last dragged, or the default before any drag; in a window too small for it, it is cut on screen only. The Console of the Execution page keeps its own open state and height, and takes 30% of the page before any drag.
 
 **Panel Structure**:
 
@@ -1138,7 +1199,7 @@ The detail view does not include a Variable Manager. Live variable inspection is
 |--------|------|
 | Test execution | A single row representing the test itself |
 | Suite execution | A flat list of the suite's tests |
-| Regression execution | Suite rows as collapsible parents; when expanded, the suite's tests render as children. Suites are collapsed by default. |
+| Regression execution | Suite rows as collapsible parents; when expanded, the suite's tests render as children. Suites are collapsed by default; the Suites a person opens are kept per run for the browser session (REQ-5.2.1.50). |
 
 Shared columns: Name, Status, Duration, Actions. Regression suite parent rows display aggregate Status (for example `2/3 passed`) and aggregate Duration.
 
@@ -1146,7 +1207,7 @@ Shared columns: Name, Status, Duration, Actions. Regression suite parent rows di
 
 | Control | Behavior |
 |---------|----------|
-| Search filter | Matches suite AND test names. A match inside a collapsed suite auto-expands that suite in the search result view. |
+| Search filter | Matches suite AND test names. A match inside a collapsed suite auto-expands that suite in the search result view. Clearing the search brings the Suites back as the person left them (REQ-5.2.1.40). |
 | Status filter | Multi-select over Running / Passed / Failed / Pending / Stopped / Skipped / Excluded. Excluded is hidden by default (those rows are noise for subset runs); Skipped is visible by default because mid-run skips describe something that actually happened during the run. Excluded = not selected at dispatch time. Skipped = bypassed mid-run (halt scope fan-out, Stop fan-out, or per-test halt with status=skipped). |
 | Column selector | Standard show/hide columns widget, matching the Executions list pattern. |
 | Expand All / Collapse All | Regression view only. Operates on the current page of suites. |
@@ -1198,6 +1259,17 @@ Stop confirmation follows the unified policy in 15.6.0.3 (tracked executions are
 | Browser refresh mid-execution | Re-hydrate from the detail endpoint, then resume polling |
 
 **Workbench vs Execution Detail**: The Workbench shows the live canvas-centric view of whatever the user is currently running (ephemeral or tracked). The Execution Detail shows the aggregate observational view of a specific tracked execution (Test, Suite, or Regression) with cross-test context and persistent history. The two views are complementary: the Workbench is the debugger surface; the Execution Detail is the record-and-drill-in surface.
+
+##### REQ-5.2.1.40 Search in a Regression run
+
+A Regression run lists its Suites closed, so a person who searches for a Test must not have to open Suites one by one to find it. The search matches Suite names and Test names.
+
+| Moment | What the list shows |
+|--------|---------------------|
+| A Test in a closed Suite matches | The Suite opens in the search result, with its matching Tests |
+| The search is cleared | Every Suite is open or closed as the person left it before the search |
+
+A Suite the search opened is not a choice of the person and is not remembered. A Suite the person opens is kept open for that run, for the browser session (REQ-5.2.1.50).
 
 #### 15.6.4.1 Historical Test Canvas
 
@@ -1367,7 +1439,7 @@ Debug Mode is the Workbench-only interactive execution mode that lets a test eng
 | Option | Default | Effect |
 |--------|---------|--------|
 | Pause on first block | Off | Engine pauses BEFORE the first executable block is run. Applies only to Debug runs. |
-| Pause on errors | Off | Engine pauses at the failing block the moment an exception is raised, BEFORE any try-catch handler in scope runs. One failure causes one pause: a container or Function instance that fails because of it does not pause again. Applies only to Debug runs. |
+| Pause on errors | Off | Engine pauses at the failing block the moment it fails, a container that fails for its own reason included, BEFORE any try-catch handler in scope runs. One failure causes one pause: a container or Function instance that fails because of it does not pause again. Applies only to Debug runs. |
 
 Both options persist per user per browser in localStorage. The popover is right-aligned below the gear, and the gear itself renders with the debug-blue accent when either option is active (DEBUG-4).
 
@@ -1375,7 +1447,7 @@ Both options persist per user per browser in localStorage. The popover is right-
 
 | Case | Pause |
 |------|-------|
-| A container in a loop body, a branch or any other sub-flow fails because the control flow inside it failed (for example a While that reached its maximum iterations or a Wait Until that timed out), and nothing inside it paused before | Pauses at the container |
+| A container, on the main flow or in any sub-flow, fails for its own reason (a While at its maximum iterations, the time limit of a For, For Each, While or Parallel, a Wait Until that timed out), and no failure inside it paused the run before | Pauses once, at the container; Continue takes the failure on |
 | A failure inside a container paused the run and was then caught inside that container; later the container fails for its own reason | No pause at the container |
 | A container or Function instance fails because of the failure that paused the run | No second pause |
 | A container run by Repeat Step | No pause inside it or at it (REQ-3.2.1.4 One pause) |
@@ -1419,7 +1491,7 @@ Debug Mode introduces three independent triggers that move the engine from Runni
 |---------|------|
 | Breakpoint hit | Engine reaches a block whose id is in the live breakpoints set. It pauses BEFORE the block starts executing, before any of the block's plugin code runs and before any output bindings are resolved. |
 | Pause on first block | If the `pause_on_first_block` option was set at Debug start, the engine pauses BEFORE the first executable (non-Start) block of the workflow, regardless of whether that block has a breakpoint. |
-| Pause on errors | If the `pause_on_errors` option was set at Debug start, the engine pauses at any block whose execution raises an exception. The pause happens AFTER the exception is raised but BEFORE any try-catch handler in the enclosing scope runs. The failed block already has its result, so Continue and Step Over do not run it again: they follow failure routing (REQ-3.2.1.4 Commit semantics) and never pause again on that failure, including at an enclosing container or Function instance that fails because of it. |
+| Pause on errors | If the `pause_on_errors` option was set at Debug start, the engine pauses at any block that fails, a container that fails for its own reason included. The pause happens AFTER the failure but BEFORE any try-catch handler in the enclosing scope runs. The failed block already has its result, so Continue and Step Over do not run it again: they follow failure routing (REQ-3.2.1.4 Commit semantics) and never pause again on that failure, including at an enclosing container or Function instance that fails because of it. |
 
 **Paused-state Contract**: While paused, the engine holds its asyncio run task in a wait state on a resumption signal. No further blocks execute. Variable values last written by completed blocks remain in the in-memory variable store and are visible in the Variable Manager. Log entries continue to appear on the Console for any events that happened just before the pause. The WebSocket emits a `debug_breakpoint_hit` event carrying `node_id`, pause reason (`breakpoint` / `first_block` / `error`), and (for errors) the exception class and message.
 
@@ -1430,10 +1502,10 @@ Debug Mode introduces three independent triggers that move the engine from Runni
 | Breadcrumb status | `● Paused` in amber |
 | Paused block | 3px amber ring outside the block, no selection halo; the text keeps its idle position; breakpoint dot continues to render if present |
 | Other blocks | Idle/completed/skipped visuals per their run status |
-| Palette | Visible and expanded but disabled (gray) |
-| Variable Manager | Auto-expanded |
+| Palette | Stays as the person left it: the closed strip until they open it |
+| Variable Manager | Stays as the person left it; open by default |
 | Console | Emits `⏸ Paused at [Name] (breakpoint)` / `(pause on first)` / `(pause on error: <msg>)` in amber |
-| Console height | 140px when Vars expanded |
+| Console height | The Console keeps the open state and the height the person left it in |
 
 **Paused Toolbar** (CANVAS-80): Step Over, Step Into, Repeat Step, Continue, Skip Block, Stop, Focus Current, on one row (CANVAS-250, REQ-3.2.1.3 Paused toolbar on one row). The Stop button carries the tracked-execution stop-confirmation policy only when the Workbench is acting as a tracked-execution viewer; for ephemeral Debug runs Stop is unconfirmed (the rapid-iteration policy from 15.6.0.3 applies).
 
@@ -1470,6 +1542,8 @@ The Paused Toolbar exposes Step Over and Step Into using standard debugger seman
 The Paused Toolbar's Repeat Step control re-runs the currently paused block in place: the engine executes the block's plugin code against the session's live variable state, commits output bindings, and re-pauses on the same block. The block's canvas badge updates to the re-run's terminal status (passed or failed) while the amber paused ring (CANVAS-81) remains, so both the outcome and the paused state are visible. The user may repeat any number of times, or advance via Continue / Step Over / Step Into / Skip Block. A repeat may substitute one parameter value of the paused block for that single execution, which is how the Python editor's Run tries an unsaved script while a debug run is paused at that block (PYRUN-21); the stored test is untouched. The editor's Run is busy while the repeat runs and is enabled again as soon as the repeat ends, passed or failed, so the next try needs no waiting and no reload. With no debug run paused at the block, the editor's Run is a Run Current of that block alone, and it runs exactly what the block's Save would save: the configuration sheet's whole unsaved draft, every editor open from it, and this editor's script, for that one run only and never saved. While something other than this script would block that sheet's Save, Run is disabled and says so with the same note.
 
 **One pause**: A repeat runs the block through without pausing inside it: breakpoints and pause on errors within a repeated container do not fire. This holds for every container - loops, Try/Catch, If/Else, Switch, Parallel, Wait Until, Function and Remote Execution - wherever the container sits. A repeat that fails, during any kind of pause, stays in the same single pause: the block shows failed and the user may repeat again or advance.
+
+**Status after a repeat**: The run's status stays Paused after every repeat, also when the repeat failed. The Paused toolbar stays active, a page reload shows the same paused run, and no second run can start beside it.
 
 **Commit semantics**: Each repeat replaces the block's result. On advance, Continue and Step Over do not run the block again: the engine uses the latest result and its signals to drive successor routing (try-catch selection, diverging-branch selection). Intermediate attempts are not aggregated. A latest result that passed goes on down the normal path; a latest result that failed follows failure routing - a surrounding try-catch runs its catch path, otherwise the flow ends as with any failed block - and does not pause again on that failure. A try block whose repeat passes does not trigger its catch on Continue; a try block whose repeat fails again does. A block paused on an error has a result from the start, so Continue and Step Over take the failure path unless a repeat during the pause passed. Step Into on a container or a Function instance is the one advance that runs the block again, step by step (REQ-3.2.1.3). Skip Block marks the block skipped whatever its result (REQ-3.2.2.2).
 
