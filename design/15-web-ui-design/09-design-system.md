@@ -401,7 +401,7 @@ transition: all 150ms cubic-bezier(0.4, 0, 0.2, 1);
 | Hover states | Color/background transitions (150ms) |
 | Focus rings | Opacity fade (150ms) |
 | Dropdowns | Scale + opacity (200ms) |
-| Modals | Scale + opacity (300ms) |
+| Modals | None on the window, which appears at once; the backdrop fades in (200ms) |
 | Sidebars | Transform slide (300ms) |
 | Toasts | Slide in + opacity (300ms) |
 | Loading spinners | Continuous rotation (1000ms) |
@@ -454,7 +454,7 @@ transition: all 150ms cubic-bezier(0.4, 0, 0.2, 1);
 - **Hover**: Background shift, no scale
 - **Active/Pressed**: Darker background, slight inset shadow
 - **Disabled**: 50% opacity, cursor not-allowed
-- **Loading**: Spinner replaces text/icon, maintains width
+- **Loading**: The word stays; the spinner takes the place of the icon, or comes before the word when there is no icon; the width stays
 
 ##### 15.9.8.2 Inputs
 
@@ -478,6 +478,18 @@ transition: all 150ms cubic-bezier(0.4, 0, 0.2, 1);
 | Disabled | Background: `--color-bg-muted`, opacity: 0.5, cursor: not-allowed; hover does not change the border |
 
 The Disabled state holds for every disabled text input and search input. Inside a row that is already faded as a whole (opacity 0.5, such as a Settings row whose feature is switched off), a disabled input takes none of the Disabled styles and looks as the row does, so it is never faded twice.
+
+##### REQ-5.2.1.7 Search Boxes
+
+Every box that searches or filters a list looks and works the same, so a person always knows where to type and how to get the whole list back. This holds for the list pages, filter popovers, the Functions Library, the Environment window, the Run dialogs, the Copy values window of a Profile and the Variable Manager.
+
+| Part | Rule |
+|------|------|
+| Search icon | Always at the left, 16px, `--color-text-muted`, or the text color at 50% opacity in a popover or the Quick Insert list; decorative, it takes no click |
+| Clear button | At the right, 16px X, `--color-text-muted`, `--color-text-primary` on hover; shown only while the box holds text |
+| Name of the clear button | `Clear search`; in the Variable Manager `Clear filter` |
+
+A click on the clear button, or Enter or Space on it, empties the box, keeps the cursor there and brings the whole list back. It never picks a row of the list below.
 
 ##### 15.9.8.2.1 Field Primitives
 
@@ -584,13 +596,13 @@ Any new form that needs a text input adopts the appropriate specialized primitiv
 | Property | Value |
 |----------|-------|
 | Position | Bottom-right, 16px from edges |
-| Width | 360px max |
+| Width | 400px max, 320px min |
 | Padding | 16px |
 | Border Radius | 8px (`rounded-lg`) |
 | Shadow | `shadow-lg` |
 | Animation | Slide up + fade in (300ms) |
-| Auto-dismiss | 5000ms (configurable) |
-| Stack | 8px gap between toasts |
+| Auto-dismiss | Success and info only: 5000ms (configurable), with a bar of the time left that stands still while the pile is open; errors and warnings stay until closed |
+| Stack | Open: 8px gap between toasts. At rest: a pile, each card 8px up and left of the one in front, three cards seen |
 
 ##### 15.9.8.7 Sidebar Navigation
 

@@ -83,12 +83,32 @@ The sidebar provides primary application navigation through a persistent vertica
 
 ##### REQ-5.2.1.50 Layout choices remembered for the browser session
 
-A layout choice is a choice about how a page is arranged or which part of it is shown: a section, a navigation group, a card or a tree node opened or closed, a panel shown, hidden or resized, a view switched. WAVE remembers each such choice for the browser session. The choice comes back the same when the user returns to the page, and after a page load in the same tab. A new tab, and a browser opened again, start from the defaults.
+A layout choice is a choice about how a page is arranged or which part of it is shown: a section, a navigation group, a card or a tree node opened or closed, a panel shown, hidden or resized, a floating window moved or resized, a view switched, a table's columns and entries per page. WAVE remembers each such choice for the browser session (SHELL-9). The choice comes back the same when the user returns to the page, and after a page load in the same tab. A new tab, and a browser opened again, start from the defaults.
 
 **What a choice belongs to**: A choice is remembered for the control it was made on. A control that exists once (a Settings navigation group, a page section) has one remembered choice. A control that exists once per item keeps a choice per item.
 
-**Defaults and automatic changes**: Until the user makes a choice, a control shows its default, and a rule that opens it on its own (a navigation group opens when one of its pages is shown) still applies. Once the user has chosen, their choice holds.
+| The choice | Belongs to |
+|------------|------------|
+| Open state and size of the Console, the Variable Manager and the palette strip, and the PARAMETERS and VARIABLES groups | The Workbench. The Console choice also holds in the run history, which always shows the closed palette strip and leaves the palette choice alone |
+| A section of the Block settings window | The Block |
+| A branch card of the Block settings window | The Block and the branch |
+| The place and size of the Block settings window | The Block |
+| The place and size of any other floating sheet | The sheet |
+| Visual or Code in the Edit value window, and the sections, tips and views of the script, cipher and Parts editors | The window or editor |
+| The View of a variable watcher | The variable |
+| Sections, sidebars and views of the Suite, Regression, Execution, Artifact, Report and Function pages, and the Console of the Execution page | The page, the same for every Suite, Regression, run and Function |
+| The columns of the Suite, Regression, Suite run and Regression run tables | The table, the same for every Suite, Regression and run |
+| Entries per page | The table |
+| An opened Suite of a Regression run | The run and the Suite |
+| A group of versions on the Function page | The Function and the major version |
+| A folder in a file tree | The run for Logs and Files; the Test for Test Data, where the sheet and the File picker share the choice, and for session artifacts |
 
-**Choices kept longer**: A choice WAVE already keeps in the browser beyond the session - the sidebar and its sections, the theme, the time zone, table layouts, console display settings - stays kept that way. The browser session is the least any layout choice is remembered for.
+**Defaults and automatic changes**: Until the user makes a choice, a control shows its default, and a rule that opens it on its own (a navigation group opens when one of its pages is shown) still applies. Once the user has chosen, their choice holds. A pause in a debug run, for example, leaves the palette, the Variable Manager and the Console as the user left them.
 
-**Not a layout choice**: Which dialog is open, what a form field holds, what is selected, where a list is scrolled, and list filters are not remembered by this rule.
+**A size that does not fit**: A remembered width, height or place is the one the user gave it. When the window or a neighboring panel leaves less room, the control is drawn smaller, or moved into view, and the remembered size stays. The Variable Manager narrows when the palette opens and goes back to its own width when the palette closes.
+
+**A choice in the page address**: A list page whose address holds a number of entries per page shows that number, so a shared link looks the same for everyone. With none in the address, the remembered number applies, then the default.
+
+**Choices kept longer**: A choice WAVE already keeps in the browser beyond the session - the sidebar and its sections, the theme, the time zone, the columns of the list pages, the place and size of variable watchers and of the Add and Edit variable windows, the width of the expression editor, console display settings - stays kept that way. The columns of the Suite, Regression and run detail tables last for the browser session. The browser session is the least any layout choice is remembered for.
+
+**Not a layout choice**: Which dialog is open, what a form field holds, what is selected, where a list is scrolled, and list filters are not remembered by this rule. A floating sheet that was open at a page load is not opened again; it keeps its place and size for the next opening. The Mode (Initial, Current, Compare) and the Format of a variable window pick which value is shown and how it is read, so they start over at each opening.

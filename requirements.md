@@ -500,7 +500,7 @@ The system provides dual-interface (CLI/GUI) test orchestration with visual work
 - REQ-5.2.1.27: Command palette (Cmd+K) for power users
 - REQ-5.2.1.28: Recent items and favorites
 - REQ-5.2.1.29: Sidebar navigation with collapsible sections
-- REQ-5.2.1.50: Layout choices remembered for the browser session (a section, group or panel the user opens, closes, shows, hides or resizes comes back the same on return to the page and after a page load in the same tab; a new tab starts from the defaults)
+- REQ-5.2.1.50: Layout choices remembered for the browser session (a section, group, folder or panel the user opens, closes, shows, hides or resizes, a view they switch, the columns and entries per page of a table, and the place and size of a floating window come back the same on return to the page and after a page load in the same tab; a new tab starts from the defaults)
 
 ##### Accessibility
 - REQ-5.2.1.30: WCAG 2.2 AA compliance

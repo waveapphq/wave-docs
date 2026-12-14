@@ -31,9 +31,9 @@ The canvas page provides a dedicated full-screen workspace for visual workflow e
 | Panel | Position | Default Width | Behavior |
 |-------|----------|---------------|----------|
 | Navigation | Left edge | 200px expanded, 56px collapsed | Viewport-responsive (see below) |
-| Block Palette | Left of canvas | 260px expanded, 64px collapsed | User-collapsible |
+| Block Palette | Left of canvas | 260px expanded, 64px collapsed | User-collapsible; its open state is kept for the browser session (REQ-5.2.1.50) |
 | Canvas + Console | Center | Fills remaining | Console expands upward, resizable 100-600px |
-| Variable Manager | Right edge | 320px expanded, 64px collapsed | User-collapsible, resizable 240-600px |
+| Variable Manager | Right edge | 320px expanded, 64px collapsed | User-collapsible, resizable from 240px to 60% of the area beside the palette |
 
 **Panel Resize Mechanism**: The Console and Variable Manager panels use `react-resizable-panels` (shadcn `resizable` primitive) for drag-to-resize behavior. The canvas area is wrapped in a nested `ResizablePanelGroup` structure: an outer horizontal group (Canvas+Console | Variable Manager) containing an inner vertical group (Canvas | Console). The Block Palette sits outside the resize group - it uses its own expand/collapse toggle (64px ↔ 260px) and does not support drag-to-resize. Resize handles provide keyboard accessibility (Tab, Arrow keys). Individual panel collapse/expand remains controlled by each panel's toggle button.
 
@@ -110,13 +110,12 @@ The canvas toolbar provides primary actions for workflow editing and execution. 
 | Skip Block | Hidden | Hidden | Visible; disabled on a branching block |
 | Focus Current | Hidden | Visible, enabled | Visible, enabled |
 
-**Environment Selector**: The environment selector appears as a compact dropdown in the toolbar:
+**Environment Button**: A button in the toolbar, with no chevron, opens the Environment window (REQ-5.2.1.28 One Environment list in every picker):
 
-- Displays currently selected environment name
-- Opens searchable popup on click with recent and all environments
-- With no environment selected, Run and Debug open the environment selection popup, and the chosen environment fills the selector; the scope dropdowns stay disabled until one is chosen
-- Selection persists per test/workbench context
-- "Remember selection" option sets default for future sessions
+- Shows the name of the chosen Environment, or `Select Environment` when none is chosen
+- Opens the window on click; a click on an Environment picks it and closes the window
+- With no Environment chosen, Run and Debug open the same window with Run or Debug as its button, and the chosen Environment shows on the toolbar button; the scope dropdowns stay disabled until one is chosen
+- The choice is kept for the browser session
 
 **Split Button Pattern**: Run and Debug actions use split button design for scope selection:
 
@@ -742,7 +741,7 @@ Block parameter configuration provides a floating-sheet interface for editing a 
 
 **Sheet Activation**: A configuration sheet opens when users click the gear icon (⚙) in the action row of a selected element or double-click the element. If the element's sheet is already open, activation focuses the existing sheet and brings it to front instead of opening a duplicate.
 
-**Multiple Open Sheets**: Every element opens its own sheet, and several sheets can be open simultaneously - editing two elements side by side is a supported workflow. The first sheet opens viewport-centered; each additional sheet cascades 28px right and down from the previous so headers stay reachable. Clicking anywhere on a sheet brings it to front. At most 10 sheets can be open; attempting to open an 11th is refused with an explanatory toast. The Functions Library sheet can be open alongside config sheets - the "From library" link inside a Function instance sheet opens or focuses the library, pre-filtered to the source entry, without closing the config sheet.
+**Multiple Open Sheets**: Every element opens its own sheet, and several sheets can be open simultaneously - editing two elements side by side is a supported workflow. The first sheet opens viewport-centered; each additional sheet cascades 28px right and down from the previous so headers stay reachable. A sheet the person moved or resized opens where it was left, for the browser session (REQ-5.2.1.50). Clicking anywhere on a sheet brings it to front. At most 10 sheets can be open; attempting to open an 11th is refused with an explanatory toast. The Functions Library sheet can be open alongside config sheets - the "From library" link inside a Function instance sheet opens or focuses the library, pre-filtered to the source entry, without closing the config sheet.
 
 **Sheet Lifecycle**: Because the canvas stays interactive, sheets follow the visibility of their element. A sheet counts the editors open from it as part of itself: unsaved text in an open value editor makes the sheet unsaved for every prompt below, its Save writes those editors' values into the sheet before saving, and closing the sheet closes them with it (see Editing surfaces and the floating editors opened from them). Deleting an element whose sheet has unsaved edits asks first, with Keep Editing to cancel the delete and Close to continue it; elements with clean sheets close silently. Element removal caused by undo/redo closes the sheet without confirmation - history operations are never vetoed. Sheets survive drill navigation within the same test (an outer element's configuration can remain open while the user is drilled inside a Function); a sheet whose element is outside the active scope renders read-only - an indigo READ-ONLY pill in the header, frozen fields, and a Close-only footer, with the fields of any sheet opened from it frozen as well - and re-enables when the user returns to its scope. A scope change resets a sheet's in-progress form edits, so any user-initiated drill navigation (dig-in, the kebab Open action, breadcrumb pops) while a sheet holds unsaved edits asks for confirmation first; canceling keeps the current scope with the edits intact. Execution-driven scope changes (such as the debugger stepping into a Function) never prompt. Switching to a different test or opening a library Function view closes all sheets, prompting once per sheet that holds unsaved edits.
 
@@ -1138,10 +1137,10 @@ Test persistence enables users to save constructed workflows as named test entit
 | Operation | Loading Indicator | Behavior |
 |-----------|-------------------|----------|
 | Opening dialog | Suites/tags loading | Skeleton placeholders in dropdown fields until data loads |
-| Saving test | Save button spinner | Small spinner replaces button text, button disabled, maintains width |
+| Saving test | Save button spinner | The word stays and a small spinner comes before it, button disabled, maintains width |
 | Save error | Button returns to normal | Error message appears in dialog footer |
 
-The Save button uses the small spinner variant (16px) that replaces the button text while maintaining button dimensions to prevent layout shift.
+The Save button follows the rule of every busy button (REQ-5.2.1.20 Busy Buttons): its word stays, the spinner comes before it, and the button keeps its width to prevent layout shift.
 
 **Model Transformation**: The save operation converts the React Flow canvas state to the backend Test model:
 

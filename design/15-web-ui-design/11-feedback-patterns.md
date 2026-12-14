@@ -4,19 +4,37 @@
 
 ##### REQ-5.2.1.19 Toast notifications for user feedback
 
-Toast notifications provide transient, non-blocking feedback messages that inform users about the outcome of their actions without interrupting workflow. They appear temporarily to confirm successful operations, warn about potential issues, report errors, or convey informational messages. The toast system enables the application to communicate with users in a consistent, unobtrusive manner across all features.
+Toast notifications provide non-blocking feedback messages that inform users about the outcome of their actions without interrupting workflow. They confirm successful operations, warn about potential issues, report errors, or convey informational messages. Success and info toasts leave by themselves; error and warning toasts stay, also across pages, until the user closes them, so a failure is never missed. The toast system enables the application to communicate with users in a consistent, unobtrusive manner across all features.
 
-**Component Anatomy**: A toast notification consists of four primary elements working together. The icon provides immediate visual recognition of the message type through semantic color and shape. The message area contains the primary text conveying the notification content, kept concise for quick scanning. An optional description provides additional context when needed. The dismiss button allows users to close the toast before auto-dismissal, appearing as a subtle close icon that becomes more prominent on hover.
+**Component Anatomy**: A toast notification consists of four primary elements working together. The icon provides immediate visual recognition of the message type through semantic color and shape. The message area contains the primary text conveying the notification content, kept concise for quick scanning. An optional description provides additional context when needed. The dismiss button, a subtle close icon that becomes more prominent on hover, closes the toast; it shows on a single toast, and on every toast once the pile is open and stands still. A success or info toast also has a thin bar along its bottom edge that shows the time left until it closes by itself.
 
-**Positioning and Stacking**: Toasts appear in the bottom-right corner of the viewport, positioned 16 pixels from both edges to maintain visual breathing room. When multiple toasts appear simultaneously, they stack vertically with newer toasts appearing below existing ones. An 8-pixel gap separates stacked toasts, preventing visual crowding while maintaining clear association. The stack grows upward from the bottom, ensuring the newest toast remains closest to typical cursor position and primary content area.
+**Positioning and Stacking**: Toasts appear in the bottom-right corner of the viewport, positioned 16 pixels from both edges to maintain visual breathing room. One toast shows as a single card. Several toasts lie in one pile that takes little room, and open into a stack when the user wants to read them.
 
-**Toasts and the Backend Offline Pill**: While the server cannot be reached, the "Backend offline. Reconnecting…" pill with its Retry button sits in the same bottom-right corner, 16 pixels from the right and bottom edges. While the pill shows, the toast stack rises to start 12 pixels above it, keeping the same 16-pixel right edge, so no toast ever covers the pill or takes a click meant for Retry. When the pill goes away, the stack returns to its normal place.
+| State | When | What shows |
+|-------|------|------------|
+| Pile | At rest | The newest toast in front and up to 3 cards in all, each one behind standing 8 pixels up and to the left of the one before it. When no error or warning is among these 3, the second card is the newest error, or the newest warning when there is no error, so its red or amber edge shows that something waits |
+| Open stack | While the pointer or the keyboard focus is on the pile | Every toast in full, 8 pixels apart: success and info toasts above, error and warning toasts at the bottom, a thin line between the two groups when both are there. In each group the newest is at the bottom. A stack taller than the window scrolls |
+
+Because errors and warnings stand at the bottom, an error never moves when a success toast leaves. The stack closes into the pile when both the pointer and the focus have left it.
+
+**Action Button**: A toast's action button, such as `View execution` on a refused delete, shows and works on the front card at rest too; only the dismiss button waits for the open stack.
+
+**How Many Toasts**: At most 5 error and warning toasts and 5 success and info toasts are open at once.
+
+| A sixth toast | What leaves |
+|---------------|-------------|
+| In the error and warning group | The oldest warning; the oldest error only when all five are errors |
+| In the success and info group | The oldest toast of the group |
+
+**The Same Error Again**: When an error or warning comes again with the same kind, title and text while its toast is open, the open toast fades out and the new one comes in at the bottom of the stack. The user sees that the retry failed too, and the same message never shows twice.
+
+**Toasts and the Backend Offline Pill**: While the server cannot be reached, the "Backend offline. Reconnecting…" pill with its Retry button sits in the same bottom-right corner, 16 pixels from the right and bottom edges. While the pill shows, the pile at rest and the open stack both rise to start 12 pixels above it, keeping the same 16-pixel right edge, so no toast ever covers the pill or takes a click meant for Retry. When the pill goes away, the toasts return to their normal place.
 
 **Visual Integration**: The toast component derives its visual properties from the design system to ensure consistency across the application. Each toast variant uses semantic colors appropriate to its message type. The following table maps component elements to design system tokens:
 
 | Element | Property | Token |
 |---------|----------|-------|
-| Container | Max width | 360px |
+| Container | Width | 320px to 400px |
 | Container | Padding | `space-4` (16px) |
 | Container | Border radius | `rounded-lg` (8px) |
 | Container | Shadow | `shadow-lg` |
@@ -32,7 +50,10 @@ Toast notifications provide transient, non-blocking feedback messages that infor
 | Dismiss button | Size | 20px target |
 | Dismiss button | Color | `--color-text-muted` |
 | Dismiss button hover | Color | semantic text color |
-| Stack gap | Spacing | `space-2` (8px) |
+| Open stack gap | Spacing | `space-2` (8px) |
+| Pile at rest | Offset per card | `space-2` (8px) up and left, 3 cards seen |
+| Line between the groups | Height and color | 1px, `--color-border-default`, `space-2` (8px) above and below |
+| Time bar | Height and color | 2px, semantic text color at 50% opacity |
 
 **Toast Variants**: Four semantic variants communicate different message types through distinct color schemes. Success toasts use green tones to confirm completed operations like saves, deletions, or successful connections. Warning toasts employ amber colors to alert users about potential issues that may require attention but do not prevent continued use. Error toasts display in red to indicate failures requiring user awareness or action. Info toasts use cyan tones for neutral informational messages that neither confirm success nor indicate problems.
 
@@ -43,13 +64,15 @@ Toast notifications provide transient, non-blocking feedback messages that infor
 | Error | `--color-error-bg` | `--color-error-text` | `--color-error-border` |
 | Info | `--color-info-bg` | `--color-info-text` | `--color-info-border` |
 
-**Animation Behavior**: Toasts animate into view with a combined slide and fade effect. On appearance, the toast slides upward from below its final position while simultaneously fading from transparent to opaque over 300 milliseconds. The easing function follows the standard ease-out curve for natural deceleration. On dismissal, the toast fades out while sliding downward over 200 milliseconds using ease-in for smooth exit. These animations provide clear visual feedback about toast lifecycle without distracting from primary content.
+**Animation Behavior**: Toasts animate into view with a combined slide and fade effect. On appearance, the toast slides upward from below its final position while simultaneously fading from transparent to opaque over 300 milliseconds. The easing function follows the standard ease-out curve for natural deceleration. On dismissal, the toast fades out where it stands over 200 milliseconds using ease-in for smooth exit. When the pile opens or closes, and when a toast leaves, the other cards move to their new place in 220 milliseconds. These animations provide clear visual feedback about toast lifecycle without distracting from primary content.
 
-**Auto-Dismissal**: Toasts automatically dismiss after a configurable duration, defaulting to 5000 milliseconds. This duration provides sufficient time for users to read the message while preventing notification accumulation. Different contexts may warrant adjusted durations: error messages may persist longer to ensure users notice problems, while simple confirmations may dismiss more quickly. Hovering over a toast pauses its dismissal timer, allowing users to read longer messages or interact with the dismiss button without racing against auto-dismissal.
+**Auto-Dismissal**: Only success and info toasts close by themselves, after 5000 milliseconds unless the message sets its own time; undo and redo confirmations take 3500. This duration provides sufficient time for users to read the message while preventing notification accumulation. The time bar shrinks with the time left. While the stack is open, or the pointer is on a single toast, time and bar stand still for every toast, so users can read longer messages without racing against auto-dismissal. Error and warning toasts have no time and no bar.
 
-**Interaction Behavior**: Users can dismiss toasts manually by clicking the dismiss button or allowing auto-dismissal. The dismiss button appears at reduced opacity initially, increasing opacity on hover to indicate interactivity without creating visual clutter. When a toast is dismissed, remaining toasts in the stack reposition smoothly to fill the gap, maintaining visual continuity.
+**Interaction Behavior**: Users close a toast by clicking its dismiss button; there is no button that closes all. The dismiss button appears at reduced opacity initially, increasing opacity on hover to indicate interactivity without creating visual clutter. When a toast is dismissed, remaining toasts in the stack reposition smoothly to fill the gap, maintaining visual continuity.
 
-**Reduced Motion Support**: When the user has indicated a preference for reduced motion through their operating system settings, toast animations simplify to instant appearance and disappearance. The slide component of animations is removed entirely, leaving only a brief opacity transition. This respects user preferences while maintaining functional feedback about toast lifecycle.
+**Keyboard and Screen Readers**: The Tab key reaches the dismiss buttons in stack order, top to bottom, and the first one it reaches opens the pile. Enter or Space on a dismiss button closes that toast and moves focus to the next one. Errors are announced at once as alerts, the other toasts politely as status messages.
+
+**Reduced Motion Support**: When the user has indicated a preference for reduced motion through their operating system settings, single toasts, the pile and the stack only fade. The slide component of animations is removed entirely, leaving only a brief opacity transition; the time bar still shrinks, because it shows time and not movement. This respects user preferences while maintaining functional feedback about toast lifecycle.
 
 ##### REQ-5.2.1.20 Loading skeletons and spinners
 
@@ -63,9 +86,18 @@ Loading indicators provide visual feedback during asynchronous operations, maint
 
 | Size | Diameter | Stroke Width | Usage |
 |------|----------|--------------|-------|
-| Small | 16px | 2px | Buttons, inline text, table cells |
+| Small | 16px | 2px | Inline text, table cells; a button gives its spinner its own size (see Busy Buttons) |
 | Medium | 24px | 2.5px | Cards, form sections, default standalone |
 | Large | 40px | 3px | Page loading, empty states, overlays |
+
+**Busy Buttons**: A button whose work takes time shows it the same way everywhere. It keeps its word, which never changes while it works (`Save` does not become a word for saving), so the user always sees what is being done. The button is disabled, is announced as busy to screen readers, and looks as before once the work ends.
+
+| Button | Spinner |
+|--------|---------|
+| With an icon | Takes the place and the size of the icon |
+| With no icon | Comes before the word with a 4-pixel gap, the two centered together: 10 pixels on a 32-pixel-high button, 12 pixels on a 40-pixel-high one |
+
+The button keeps its width in both cases, so nothing beside it moves. A count that follows the word stays and goes on counting, such as `Export HTML 3/10`. A progress line beside a progress bar is not a button and keeps its own text. A button that stops the running work, such as Cancel while hosts are detected, stays clickable.
 
 **Spinner Visual Integration**: The spinner uses design system tokens for consistent appearance across themes.
 
@@ -291,7 +323,7 @@ Confirmation dialogs protect users from unintended consequences of destructive a
 | Cancel button | Neutral escape | "Cancel" |
 | Confirm button | Active verb matching action | "Delete" |
 
-**Animation Behavior**: Confirmation dialogs animate into view to signal the modal interruption without jarring transitions. On appearance, the backdrop fades from transparent to the overlay color over 200 milliseconds while the dialog container scales from 95% to 100% and fades in over 300 milliseconds. The easing follows the standard ease-out curve for natural deceleration into the final state. On dismissal, these animations reverse using ease-in for smooth exit, with the container animating over 200 milliseconds. Focus transfers to the dialog on open and returns to the triggering element on close.
+**Animation Behavior**: Every window, a confirmation dialog included, appears at once at its final place and size, with no movement, no growing and no fading of the window itself. The page behind a window that blocks it darkens over 200 milliseconds, which signals the interruption. On dismissal, the page behind most windows brightens again with a short fade; behind a Run dialog and the Environment window it does so at once. Focus transfers to the dialog on open and returns to the triggering element on close.
 
 **Confirmation Policy**: Not all destructive actions require confirmation dialogs. The decision depends on whether the operation supports undo functionality and the significance of the data being affected.
 
@@ -347,7 +379,7 @@ The confirmation phrase should be contextually appropriate: "DELETE" for deletio
 
 **Bulk Action Handling**: When confirming destructive actions on multiple items, the dialog communicates the scope clearly. The title includes the count of affected items. The description may list specific items if the count is small, or summarize the selection criteria for larger sets. A scrollable list within the dialog body may display affected items when verification of specific targets is important. The confirm button label reflects the plural nature of the action.
 
-**Reduced Motion Support**: When users prefer reduced motion, confirmation dialog animations simplify to respect accessibility preferences. The backdrop applies instantly without fade animation. The dialog container appears immediately without scale transformation, using only a brief opacity fade over 150 milliseconds. Focus management and interaction behavior remain unchanged, ensuring full functionality without motion that may cause discomfort.
+**Reduced Motion Support**: When users prefer reduced motion, the page behind a confirmation dialog darkens at once too, without a fade. The window itself appears at once for everyone. Focus management and interaction behavior remain unchanged, ensuring full functionality without motion that may cause discomfort.
 
 ##### REQ-5.2.1.24 Undo/redo support for critical operations
 
@@ -559,7 +591,7 @@ Delete attempts against a test, suite, or regression currently referenced by a r
 | Description | Pattern | "Execution `<id>` is still running. Stop it and try again." |
 | Action link | Label | "View execution" |
 | Action link | Target | `/executions/<id>` |
-| Dismissal | Behavior | Standard toast auto-dismiss plus manual close |
+| Dismissal | Behavior | Stays until closed |
 
 **No Pre-Check**: The UI does not pre-flight a "can I delete?" request before opening its confirmation dialog. The user confirms the delete in the usual destructive-action dialog, the delete request fires, and if the server returns `409` the destructive toast replaces the success feedback. Avoiding the pre-check keeps the interaction symmetric with every other destructive action in the product and sidesteps the race where an execution starts between the pre-check and the delete.
 
