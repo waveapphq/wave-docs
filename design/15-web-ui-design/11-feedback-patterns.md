@@ -74,6 +74,32 @@ Because errors and warnings stand at the bottom, an error never moves when a suc
 
 **Reduced Motion Support**: When the user has indicated a preference for reduced motion through their operating system settings, single toasts, the pile and the stack only fade. The slide component of animations is removed entirely, leaving only a brief opacity transition; the time bar still shrinks, because it shows time and not movement. This respects user preferences while maintaining functional feedback about toast lifecycle.
 
+##### REQ-5.2.1.19 Failed Actions
+
+A failed action reports where the user made it, and the page they work on stays (LIST-26). On a list the rows stay on screen; on the Suite, Regression and Function pages the edits stay too, and no banner appears under the header.
+
+**Where It Shows**: An action started on a page shows an error toast with the reason. An action started from an open window shows on that window's own error line. A change that landed while only the reload after it failed is a failed page load, never a failed action: it shows the error or blocked state of the page (15.11.3).
+
+| Action | Toast title |
+|--------|-------------|
+| Delete, one or many | `Delete Failed` |
+| Duplicate | `Duplicate Failed` |
+| Export | `Export Failed` |
+| Stop | `Stop Failed` |
+| Re-run, or loading what it needs | `Re-run Failed` |
+| Save of a Test before a switch, of a member list or of details | `Save Failed` |
+| Loading a Profile to edit it | `Profile Not Opened` |
+
+A bulk action that was refused for some items names them in one toast (REQ-5.2.1.35 Refused Items of a Bulk Action).
+
+**Environment Notifications**: Every notification of the Environments page carries a title, like those of the other lists. One item reads in the singular, such as `1 environment was deleted.`
+
+| Action | Title | Text |
+|--------|-------|------|
+| Bulk duplicate | `Environments Duplicated` | `3 environments were duplicated.` |
+| Bulk delete | `Environments Deleted` | `3 environments were deleted.` |
+| Import | `Import Complete` | `Import completed successfully` |
+
 ##### REQ-5.2.1.20 Loading skeletons and spinners
 
 Loading indicators provide visual feedback during asynchronous operations, maintaining user engagement while content loads. Two complementary patterns address different loading contexts: spinners indicate indeterminate progress for actions with unknown duration, while skeletons preview content structure during data fetching. Together, these components ensure the interface feels responsive and communicates system state clearly.
@@ -197,67 +223,34 @@ Empty states communicate when a view contains no data to display, transforming p
 
 Error boundaries provide graceful degradation when JavaScript errors occur within the component tree, preventing a single component failure from crashing the entire application. These boundaries catch errors during rendering, in lifecycle methods, and in constructors of child components, displaying a fallback interface that communicates the problem and offers recovery paths. Error boundaries transform potentially catastrophic failures into recoverable situations, maintaining user trust and application stability.
 
-**Component Architecture**: The error boundary system comprises two complementary components working together. The boundary component wraps sections of the application and catches errors that propagate from descendants. The fallback component renders when an error occurs, providing visual feedback and recovery actions. This separation allows the boundary logic to remain focused on error catching while the fallback presentation can be customized for different contexts.
+**Component Architecture**: The error boundary system comprises two complementary components working together. The boundary component wraps sections of the application and catches errors that propagate from descendants. The fallback component renders when an error occurs, providing visual feedback and recovery actions.
 
-**Boundary Placement Strategy**: Error boundaries should wrap logical application sections rather than individual components. Placing boundaries around major features, routes, and independent widgets prevents error propagation while avoiding excessive granularity that would fragment the user experience. A typical application includes a root-level boundary catching catastrophic failures, route-level boundaries isolating page failures, and feature-level boundaries protecting complex interactive widgets like the workflow builder.
+**Boundary Placement Strategy**: Error boundaries should wrap logical application sections rather than individual components. Placing boundaries around major features, routes, and independent widgets prevents error propagation while avoiding excessive granularity that would fragment the user experience. A root-level boundary catches what nothing below it caught, and a route-level boundary isolates the failure of one page.
 
-**Fallback Component Anatomy**: The error fallback presents four elements that together communicate the situation and guide recovery. The icon provides immediate visual recognition of an error condition using the error semantic color. The title states that something went wrong in clear, non-technical language. The description offers context about what happened and reassurance that the error has been contained. The action group presents recovery options as clearly labeled buttons.
+**Error Card Anatomy**: An error that reaches the top of the application shows the error card, in the look of the blocked page card (15.11.3). It carries a warning icon in the error color, one message, a folded Details disclosure and two buttons. The message is the same every time, whether the error is new or comes back: `This section encountered an error.` The card depends on no other part of the application, page navigation included, because any of them may be what failed.
 
-**Visual Integration**: Error fallback components derive their appearance from the design system, using error semantic colors to communicate severity while maintaining visual consistency.
-
-| Element | Property | Token |
+| Element | Property | Value |
 |---------|----------|-------|
-| Container | Background | `--color-error-bg` |
-| Container | Border | 1px solid `--color-error-border` |
-| Container | Border radius | `rounded-lg` (8px) |
-| Container | Padding | `space-6` (24px) |
-| Container | Max width | 480px |
-| Container | Text alignment | Center |
-| Icon | Size | `icon-xl` (24px) |
-| Icon | Color | `--color-error-text` |
-| Icon | Margin bottom | `space-4` (16px) |
-| Title | Font size | `text-lg` (18px) |
-| Title | Font weight | `font-semibold` (600) |
-| Title | Color | `--color-error-text` |
-| Title | Margin bottom | `space-2` (8px) |
-| Description | Font size | `text-sm` (14px) |
-| Description | Font weight | `font-normal` (400) |
-| Description | Color | `--color-text-secondary` |
-| Description | Line height | 1.5 |
-| Description | Margin bottom | `space-6` (24px) |
-| Action group | Gap | `space-3` (12px) |
-| Primary action | Variant | Primary button |
-| Secondary action | Variant | Ghost button |
+| Card | Position | Centered in the window |
+| Card | Width | 420px |
+| Card | Padding | `space-6` (24px) |
+| Card | Surface | `--color-bg-card`, 1px `--color-border-default`, `shadow-lg` |
+| Icon | Color | `--color-error-text`, left of the message |
+| Message | Font | `text-base` (16px), `font-semibold` (600), `--color-text-primary` |
+| Disclosure | Label | "Details", folded by default |
+| Secondary action | Label | "Try Again" |
+| Primary action | Label | "Reload Page", rightmost |
 
-**Recovery Actions**: Error fallbacks present contextually appropriate recovery options that help users continue their work.
+**Recovery Actions**: The card offers both ways to recover at once and no link to another page.
 
-| Action | Label | Behavior | When to Show |
-|--------|-------|----------|--------------|
-| Retry | "Try Again" | Reset error state and re-render children | Always (primary action) |
-| Navigate Home | "Go to Dashboard" | Navigate to application root | Route-level and root boundaries |
-| Reload Page | "Reload Page" | Trigger full page refresh | Persistent errors after retry |
-| Report Issue | "Report Problem" | Open feedback mechanism | When error reporting is enabled |
+| Action | Label | Behavior |
+|--------|-------|----------|
+| Retry | "Try Again" | Draws the application again |
+| Reload | "Reload Page" | Reloads the page in the browser |
 
-**Error Information Handling**: When an error is caught, the boundary captures both the error object and the component stack trace. This information enables appropriate fallback rendering and supports error reporting. In development environments, detailed error information may display to aid debugging. In production, error details are logged for monitoring while the user-facing message remains friendly and non-technical.
+**Error Details**: Details opens to the error's own text, in the panel the blocked page card uses, with the same copy control in its corner. A long line wraps and stays clear of the copy control.
 
-**Reset Behavior**: The retry action resets the error boundary state, allowing the failed component tree to attempt re-rendering. This recovery path succeeds when errors result from transient conditions like race conditions, temporary network issues, or stale state. If the same error recurs immediately after reset, the boundary should track retry attempts and suggest alternative actions like page reload after repeated failures.
-
-**Content Guidelines**: Error fallback messaging follows specific patterns to maintain user confidence without over-explaining technical details.
-
-| Element | Pattern | Example |
-|---------|---------|---------|
-| Title | Brief acknowledgment | "Something went wrong" |
-| Description | Context + reassurance | "This section encountered an error and couldn't load. Your other work is safe." |
-| Primary action | Active verb + outcome | "Try Again" |
-| Secondary action | Clear destination | "Go to Dashboard" |
-
-**Animation Behavior**: When an error boundary catches an error, the fallback fades in over 200 milliseconds to replace the failed content smoothly. If the user triggers a retry and the component renders successfully, the fallback fades out while the recovered content fades in over 150 milliseconds. These transitions maintain visual continuity during the error and recovery cycle.
-
-**Integration with Toast Notifications**: Error boundaries may optionally trigger toast notifications when errors occur, providing additional feedback without requiring users to focus on the error fallback. The toast serves as a supplementary alert, particularly useful when errors occur in peripheral interface areas that may not have immediate user attention. Toast notifications for boundary-caught errors use the error variant and include a brief message referencing the affected area.
-
-**Reduced Motion Support**: When users prefer reduced motion, error fallback transitions simplify to immediate visibility changes without fade animations. The static presentation maintains all functional elements while respecting accessibility preferences.
-
-**Nested Boundary Behavior**: When error boundaries nest within each other, only the nearest ancestor boundary catches a given error. This isolation ensures that feature-level errors display feature-specific fallbacks rather than triggering the root-level fallback. If a nested boundary itself fails, the error propagates to the parent boundary, providing layered protection against cascading failures.
+**Nested Boundary Behavior**: When error boundaries nest within each other, only the nearest ancestor boundary catches a given error, so an error inside one page does not take the whole application. If a nested boundary itself fails, the error propagates to the parent boundary, providing layered protection against cascading failures.
 
 **Thrown Errors Versus Failed Reads**: An error boundary answers code that threw while rendering. A request that comes back as a failure is not that: the component is healthy, it simply has no data. Boundaries therefore never see failed reads, and a failed read never produces the boundary fallback. A page that cannot show its records falls to the full-page error state, and a page that renders but cannot be trusted because a supporting read failed is blocked as described in 15.11.3.
 
@@ -349,7 +342,8 @@ Undo functionality must be supported for all operations where technically feasib
 | Delete report | Reset profile preferences |
 | Delete regression (without undo) | Clear filters |
 | Delete suite (without undo) | Remove single list item |
-| Bulk delete operations | Discard unsaved changes |
+| Bulk delete of environments when a profile uses at least one of them | Discard unsaved changes |
+| | Any other bulk delete on a list |
 
 The dialog includes a text input field where users must type a specific confirmation phrase before the confirm button becomes enabled. This friction ensures users consciously acknowledge the permanence of their action for significant data deletions.
 
@@ -367,7 +361,7 @@ The dialog includes a text input field where users must type a specific confirma
 | Confirm phrase | Font family | Monospace (15.9.3) |
 | Confirm button | State | Disabled until input matches |
 
-The confirmation phrase should be contextually appropriate: "DELETE" for deletions, "RESET" for resets, or the item name for high-value targets. The instruction text clearly states what the user must type, displaying the required phrase in monospace font for clarity. The confirm button remains disabled with reduced opacity until the input exactly matches the required phrase, case-sensitive.
+The confirmation phrase is the word `delete` for a deletion of artifacts or a bulk delete of environments in use, and the item name for a single item, such as one environment that is in use (SETTINGS-12). The instruction text clearly states what the user must type, displaying the required phrase in monospace font for clarity. The confirm button remains disabled with reduced opacity until the input exactly matches the required phrase, case-sensitive.
 
 **Interaction Behavior**: The confirmation dialog supports deliberate dismissal paths. Clicking the cancel button dismisses the dialog without action. Clicking the confirm button executes the destructive action and closes the dialog. Pressing the Escape key does not dismiss the dialog. The backdrop does not dismiss the dialog when clicked, ensuring users make an explicit choice through the provided buttons rather than accidentally dismissing by misclick.
 
@@ -377,7 +371,7 @@ The confirmation phrase should be contextually appropriate: "DELETE" for deletio
 
 **Item Identification**: When confirming deletion of a specific item, the dialog should display identifying information that helps users verify they selected the correct target. For named items, the title includes the item name in quotes. For items with additional context like parent containers or types, the description may include this information. Visual indicators like icons matching the item type reinforce recognition. This specificity prevents the common error of confirming deletion of the wrong item in a list.
 
-**Bulk Action Handling**: When confirming destructive actions on multiple items, the dialog communicates the scope clearly. The title includes the count of affected items. The description may list specific items if the count is small, or summarize the selection criteria for larger sets. A scrollable list within the dialog body may display affected items when verification of specific targets is important. The confirm button label reflects the plural nature of the action.
+**Bulk Action Handling**: When confirming destructive actions on multiple items, the dialog communicates the scope clearly. The title includes the count of affected items. Every selected item counts, those on other pages of the list or hidden by a search included. What each list asks, and which selected items it names, is given in REQ-5.2.1.35 Question Before a Mass Delete. The confirm button label reflects the plural nature of the action.
 
 **Reduced Motion Support**: When users prefer reduced motion, the page behind a confirmation dialog darkens at once too, without a fade. The window itself appears at once for everyone. Focus management and interaction behavior remain unchanged, ensuring full functionality without motion that may cause discomfort.
 
@@ -545,7 +539,7 @@ Every other way out follows the same rule and never drops an editor's unsaved te
 
 **Edit-mode reminder on close**: When a workflow being closed still contains a Shared Function in edit mode, the platform shows an acknowledgement-only warning that the function carries an unpublished draft to publish or discard. The warning is non-blocking - acknowledging it proceeds with the close - so an author can always switch to another workflow; it exists to keep an unlinked edit-mode draft from being forgotten inside a saved Test.
 
-**Browser Navigation Protection**: When unsaved changes exist, the system registers a beforeunload handler that triggers the browser's native confirmation dialog if the user attempts to close the tab, refresh the page, or navigate away using browser controls. This provides a final safety net against accidental data loss.
+**Browser Navigation Protection**: When unsaved changes exist, the browser's native confirmation dialog shows if the user attempts to close the tab, refresh the page, or leave WAVE. This provides a final safety net against accidental data loss.
 
 **Operation Grouping**: Related operations that occur in rapid succession may group into a single undo unit to prevent tedious reversal of granular changes. For example, typing multiple characters in a text field groups into a single undo operation rather than requiring one undo per keystroke.
 
@@ -595,7 +589,7 @@ Delete attempts against a test, suite, or regression currently referenced by a r
 
 **No Pre-Check**: The UI does not pre-flight a "can I delete?" request before opening its confirmation dialog. The user confirms the delete in the usual destructive-action dialog, the delete request fires, and if the server returns `409` the destructive toast replaces the success feedback. Avoiding the pre-check keeps the interaction symmetric with every other destructive action in the product and sidesteps the race where an execution starts between the pre-check and the delete.
 
-**Bulk Delete With a Refused Test**: A bulk delete of tests deletes every selected test that is free and refuses the one that is running or paused; only one test can be running or paused at a time, and a paused test counts as running. The server names the refused test in its refusal (`Cannot delete test "<name>": it is running`). The list never stays silent about it: one error toast reports the outcome by name, the refused test stays in the list, and selection mode ends as after any bulk delete. The toast and its text are given with the Tests list in 15.15.6.
+**Bulk Delete With a Refused Test**: A bulk delete of tests deletes every selected test that is free and refuses the one that is running or paused; a paused test counts as running. The list never stays silent about it: one error toast reports the outcome by name, the refused test stays in the list, and selection mode ends as after any bulk delete. The toast and its text are the same on every list (REQ-5.2.1.35 Refused Items of a Bulk Action in 15.15.6).
 
 #### 15.11.3 Page Blocked by a Failed Load Step
 
@@ -672,10 +666,26 @@ An action reports back to the gesture that started it, because that is where the
 | Time | Local timestamp |
 | Message | The server's own message, including any trace it returned |
 
-The panel is height-capped and scrolls on both axes. A one-line reason and a hundred-line trace therefore occupy the same space: Try Again never moves, and the card never grows past the window whatever the server sends back.
+The panel is height-capped and scrolls; a long line wraps and stays clear of the copy control. A one-line reason and a hundred-line trace therefore occupy the same space: Try Again never moves, and the card never grows past the window whatever the server sends back.
 
 **Copying the Detail**: A copy control sits in the top-right corner of the details panel, icon only, with a tooltip naming what it does. It appears only while the details are open, and it holds its corner while the panel scrolls. It copies the whole payload rather than the part currently in view, because the reason to copy a trace is to paste all of it somewhere else. Copying works over plain HTTP on a local network, where the browser's clipboard interface is unavailable.
 
 **No Write Is Built From a Failed Read**: While a page is blocked, no editor, dialog or action reachable only from that page can be opened, so nothing can construct a write from data that never arrived. This is the point of blocking rather than warning: a page that merely announced the failure would still let the user open a form whose fields are empty because the values were never loaded, and saving it would erase them. Blocking is not the only guard. A write assembled from a read known to have failed is refused wherever it is attempted, and the refusal is always reported: a refusal is never a gesture that appears to do nothing. Where the surface the user is looking at survives the refusal, such as an editor that stays open, the refusal appears in that surface's own error line, naming what did not load and saying to load it again before saving. Where the surface does not survive, the refusal is reported at the gesture in a toast naming the action that did not happen and the read that did not arrive; confirmation dialogs are the case that matters, since confirming always dismisses them and an error line inside one could never be read. The guarantee therefore does not rest on the block having reached every surface first.
 
 **Accessibility**: The card takes focus when it appears and is announced as an alert. Because the blocked region is genuinely inert, it is absent from the tab order and from the accessibility tree, so no keyboard or screen-reader path leads into it from the card or from the sidebar. Nothing about the arrival is animated: the card is drawn at full strength and the region behind it blurs at the same moment, the moment the failure is known. There is no fade, no entrance transition and therefore no separate reduced-motion path, because there is no motion to suppress.
+
+##### REQ-5.2.1.22 Blocked Page Titles
+
+A blocked page names every read that failed, in one fixed order: the order in which the page declares its reads, whichever of them failed first (LIST-22). Two failures of the same page therefore always read the same.
+
+| Page | What failed | Title |
+|------|-------------|-------|
+| Workbench | A Test's details and its Blocks | `Could not load test and its Blocks` |
+| Workbench | Only one of the two | `Could not load test` |
+| Workbench following a run | The next Test, or the session, of the run | `Could not load the next Test of this run` |
+| Function page | The versions, after a version was deleted | `Could not load versions` |
+| Suite page and Regression page | The tags | `Could not load tags` |
+
+**Following a Run**: The run goes on whatever the page could not read; the page never ends it and does not leave while it runs. The card shows when the read of the next Test fails, or when every read of the session failed over the 3 seconds the page waits. One failed read among good ones shows nothing, and with good reads and no next Test yet the page keeps waiting. The last Test stays on the canvas behind the card. Try Again reads again and follows on. Once the run itself has ended or was stopped, the page goes to the run's page, from the card and from its Try Again too.
+
+**After a Version Delete**: The list of versions on screen is wrong until it loads again, so a failed reload blocks the Function page. The page leaves for the Functions list only when the Function itself is gone.

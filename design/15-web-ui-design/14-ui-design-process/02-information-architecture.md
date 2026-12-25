@@ -178,7 +178,7 @@ Tests → Filter/Search → API Health 200
 | Name/Description | Find by text | "opensearch", "healthcheck" |
 | Suite | Scope to feature area | Suite = "TLS Validation" |
 | Labels/Tags | Find by category | tag:critical, tag:smoke |
-| Status | Find by result | Passing, Failing, Never Run |
+| Status | Find by result | Running, Passed, Failed, Stopped, Skipped, Never Run |
 | Last run date | Find by recency | Last 7 days, Last 30 days |
 
 ---

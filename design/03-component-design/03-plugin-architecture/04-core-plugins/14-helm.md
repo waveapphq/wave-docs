@@ -35,7 +35,7 @@ Install, Upgrade, Rollback and Status report the release through one Result outp
 
 ## Version Alignment
 
-The blocks emit only flags that behave the same on Helm 3.13 and later and on every Helm 4, so one block works against whichever helm a machine carries. Which Kubernetes versions a given helm supports is helm's own policy - the four minors up to the one it was built against - and WAVE adds no check of its own. Helm 4 installs charts written for Helm 3 and upgrades releases Helm 3 created; a release Helm 4 created may not be manageable by Helm 3, which matters when a release installed from the WAVE server is later handled from a bastion whose helm is older. The blocks' reference pages state both facts.
+The blocks emit only flags that behave the same on Helm 3.13 and later and on every Helm 4, so one block works against whichever helm a machine carries. Which Kubernetes versions a given helm supports is helm's own policy - the four minors up to the one it was built against - and WAVE adds no check of its own. Helm 4 installs charts written for Helm 3 and upgrades releases Helm 3 created; a release Helm 4 created may not be manageable by Helm 3, which matters when a release installed from the WAVE host is later handled from a bastion whose helm is older. The blocks' reference pages state both facts.
 
 ## Execution Loci and Reachability
 

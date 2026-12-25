@@ -19,11 +19,11 @@ Authoritative reference for shadcn/ui component mapping. Design decisions are in
 
 #### 15.15.2 Application Shell
 
-> SHELL-1 through SHELL-6
+> SHELL-1 through SHELL-6, SHELL-11
 
 | Element | Component | Customization |
 |---------|-----------|---------------|
-| Sidebar container | `sidebar` | 200px expanded, 56px collapsed |
+| Sidebar container | `sidebar` | 200px expanded, 56px collapsed; opens and closes with no animation (SHELL-11) |
 | Nav links | `sidebar` built-in | Color-coded icons per SHELL-1 |
 | Section headers | `sidebar` built-in | Uppercase 12px, 0.08em spacing |
 | Collapse toggle | `sidebar` built-in | PanelLeftClose/PanelLeft icons |
@@ -254,15 +254,41 @@ The Tests, Suites, Regressions and Executions lists stay current while they are 
 
 **Mass Action**: The Mass Action menus of the Tests, Suites and Regressions lists hold no Run (BULK-3); a run starts from a row's Run action or a detail page's Run button (15.6.0.2). The Tests list offers Export, Duplicate, Add to Suite and Remove from Suite, then Delete; the Suites list Export and Duplicate, then Delete; the Regressions list Export and Duplicate, then Delete.
 
-**Tests List Bulk Delete**: When a bulk delete is refused for a test that is running or paused (15.11.2), the other tests are deleted, the refused test stays in the list, selection mode ends, and one error toast reports it by name:
+**Tests List Bulk Delete**: When a bulk delete is refused for a test that is running or paused (15.11.2), the other tests are deleted, the refused test stays in the list, selection mode ends, and one error toast reports it by name (REQ-5.2.1.35 Refused Items of a Bulk Action). A paused test counts as running. The test open in the Workbench stays open, with its unsaved edits, unless it is one of the tests deleted (REQ-5.2.1.35 in 15.4.3).
 
-| Element | Value |
-|---------|-------|
-| Variant | Error |
-| Title | "Delete Failed" |
-| Description | "&lt;x&gt; of &lt;y&gt; tests were deleted. Test "&lt;name&gt;" was not deleted as it is running." |
+##### REQ-5.2.1.35 Refused Items of a Bulk Action
 
-A paused test counts as running. The test open in the Workbench stays open, with its unsaved edits, unless it is one of the tests deleted (REQ-5.2.1.35 in 15.4.3).
+A bulk Delete or Duplicate does everything it can and names what it could not (BULK-5). One rule holds for the Tests, Suites, Regressions, Functions, Profiles and Environments lists, and for the delete of Executions. Artifacts keep their own text.
+
+**The Toast**: One error toast reports the whole action. It says how many of how many landed, then names every refused item once, in quotes, grouped by reason, with the reason after the names in parentheses.
+
+| Case | Title | Text |
+|------|-------|------|
+| Some deletes refused | `Delete Failed` | `3 of 5 suites were deleted. Not deleted: "Login", "Checkout" (running or paused).` |
+| Several reasons | `Delete Failed` | `1 of 3 profiles were deleted. Not deleted: "A" (used by a Test), "B" (<reason>).` |
+| Every delete refused | `Delete Failed` | `0 of 2 suites were deleted.` and the names as above |
+| Some duplicates refused | `Duplicate Failed` | `2 of 3 tests were duplicated. Not duplicated: "A" (<reason>).` |
+
+**Reasons**: `running or paused` for a Test, Suite or Regression that a run holds; `used by a Test` for a Profile; for anything else the server's own reason, without the quoted ID and the final period, such as `not found`. A Suite that a Regression lists is not refused for that, and a Function that is in use is deleted all the same.
+
+**After a Refusal**: The rest of the selection is still done, on Environments too; the refused rows stay, the selection is cleared and the list is read again.
+
+##### REQ-5.2.1.35 Question Before a Mass Delete
+
+Every mass delete on the Tests, Suites, Regressions, Functions, Profiles and Environments lists asks first, in the one shared confirmation window (BULK-6, REQ-5.2.1.23). Its title gives the number, `Delete 3 items?`, which on every list counts every selected row, rows on other pages or hidden by a search included. The buttons are `Cancel` and `Delete All`.
+
+Names are listed under the text, ten at most; when there are more than ten to list, none show. Which rows are named depends on the list:
+
+- **Environments and Profiles** name every selected row, rows on other pages or hidden by a search included, so above ten selected no names show.
+- **Tests, Suites, Regressions and Functions** name only the selected rows on screen, also when more than ten are selected in all.
+
+| List | Text | Typed word |
+|------|------|------------|
+| Profiles | `This action cannot be undone. All selected profiles will be permanently removed.` | None |
+| Environments, none used by a Profile | `This action cannot be undone. All selected environments will be permanently removed.` | None |
+| Environments, at least one used by a Profile | The same, then `The values that profiles store for them are removed too.` | `delete`, in a field labeled `Type delete to confirm`; Delete All stays off until it is typed |
+
+The typed word guards the values the Profiles store, which go with the Environment and cannot be brought back (SETTINGS-12).
 
 ##### Lightweight Dropdown Endpoints (FILTER-1)
 
@@ -508,7 +534,7 @@ Suite variables are accessed via `suite.var_name` namespace in test expressions 
 
 Tests list contains:
 - Summary bar: pass/fail/never_run counts
-- Table columns: #, Test Name, Status, Last Run, Actions; Tags is offered in Columns and hidden by default
+- Table columns: #, Test Name, Status, Last Run, Actions; Tags is offered in Columns and hidden by default. Each row shows the Test's real status and last run, the same as its row on the Tests list
 - Drag-and-drop reordering via grip handles (edit mode only)
 - Run order: a suite runs its tests one at a time, in list order; tests have no per-test parallel flag
 
@@ -533,7 +559,36 @@ Tests list contains:
 
 ##### REQ-5.2.1.36 Last Run of a Suite
 
-Last Run on the Suites list says when the Suite's latest run ended, so the time and the status beside it describe the same finished run (LIST-7, LIST-29). While a run of the Suite is in progress, Status reads Running and Last Run shows the time it started. The time keeps the list's relative format. The `last_run` an assistant reads from MCP `list_suites` follows the same rule.
+Last Run on the Suites list says when the Suite's latest run ended, so the time and the status beside it describe the same finished run (LIST-7, LIST-29). While a run of the Suite is in progress, Status reads Running and Last Run shows the time it started. The time keeps the list's relative format. The `last_run` an assistant reads from MCP `list_suites` follows the same rule, and its `status` is the status the list shows.
+
+**Rows on the Suite Page**: Each Test in the Suite's tests table shows its own last status and last run, whether it ran alone or in a Suite or Regression, by the rules of the Tests list.
+
+##### REQ-5.2.1.36 Last Status and the Status Filter
+
+**Skipped** (LIST-7): A run that ended skipped reads `Skipped`, in gray, wherever a last status shows: the Tests, Suites and Regressions lists, the tables on the Suite and Regression pages, the Dashboard, Reports and Artifacts, and the answers an assistant reads over MCP. It never reads Running once it has ended.
+
+**One Status Filter** (LIST-32): The Status filter offers the same six values, in the same order, on the Tests, Suites and Regressions lists and in the tables on the Suite and Regression pages.
+
+| Surface | Values |
+|---------|--------|
+| Tests, Suites, Regressions, the tables on the Suite and Regression pages | Running, Passed, Failed, Stopped, Skipped, Never Run |
+| Reports, Artifacts | Passed, Failed, Stopped, Skipped |
+
+Sorting by status on the Tests, Suites and Regressions lists follows the order of the six values. The window that adds Tests to a Suite, or Suites to a Regression, shows each item's status by the same names, so a run that was stopped or skipped is never shown as Never Run.
+
+##### REQ-5.2.1.36 Leaving With an Unsaved List
+
+Leaving a Suite page in edit mode with an unsaved list asks first, whether the user leaves by Back, a link or the menu (SUITE-26). The question is the shared unsaved changes window the Settings pages use.
+
+| Element | Value |
+|---------|-------|
+| Title | `Unsaved changes` |
+| Text | `You have unsaved changes. What would you like to do?` |
+| `Cancel` | Stays on the page with the edits |
+| `Discard` | Drops the edits and leaves |
+| `Save` | Saves and leaves once the save succeeded |
+
+**When It Asks**: Only when the list differs from the saved one; edit mode alone asks nothing. A search, a filter or a page change of the table stays on the same page, so it asks nothing and keeps the edits. When the save shows its own window about conflicting Tests, the question waits behind it. A reload or a closed tab asks nothing about the list.
 
 ##### REQ-5.2.1.36 Tag filters match any picked tag
 
@@ -552,7 +607,7 @@ Last Run on the Suites list says when the Suite's latest run ended, so the time 
 **Detail** (2-panel): Collapsible metadata sidebar (left) + Suites DataTable (main). Same layout pattern as Suite Detail.
 
 - Sidebar: "REGRESSION INFO" header, Suites count, Avg Duration, Created/Updated, Execution History, Changelog, Tags, Description, Variables editor
-- Suites table: Name, Description, Tags, Tests (count), Avg Duration, Actions. Filter: Search, Tags, Columns.
+- Suites table: Order, Name, Status, Last Run, Actions, with Tags, Created At and Updated At offered in Columns. Filter: Search, Status, Tags, Columns.
 - Edit mode: drag-to-reorder suites, add/remove via suite picker modal, save/cancel
 - Suite row actions: Run/Edit (opens Suite Detail), Remove (non-destructive), Duplicate, Delete
 - Header actions: Save/Undo/Redo | Add Suites, Create Suite, Run
@@ -564,13 +619,19 @@ Last Run on the Suites list says when the Suite's latest run ended, so the time 
 
 ##### REQ-5.2.1.37 Last Run of a Regression
 
-Last Run on the Regressions list says when the Regression's latest run ended, and while a run is in progress Status reads Running and Last Run shows the time it started, the same rule as for Suites (REQ-5.2.1.36 Last Run of a Suite). The list refreshes while open (REQ-5.2.1.35). The `last_run` an assistant reads from MCP `list_regressions` follows the same rule.
+Last Run on the Regressions list says when the Regression's latest run ended, and while a run is in progress Status reads Running and Last Run shows the time it started, the same rule as for Suites (REQ-5.2.1.36 Last Run of a Suite). The list refreshes while open (REQ-5.2.1.35). The `last_run` and `status` an assistant reads from MCP `list_regressions` follow the same rule.
+
+**Rows on the Regression Page**: Each Suite in the Regression's suites table shows its real status, last run, creation time and update time, the same as its row on the Suites list. Skipped and the Status filter follow the rules for Suites (REQ-5.2.1.36 Last Status and the Status Filter).
 
 **Suite Picker Modal**: Large searchable, filterable modal with multi-select checkboxes for adding suites to regression. Same pattern as test picker modal for suites.
 
 **Expression Autocomplete**: `regression.` namespace in workbench expression fields. Same architecture as `suite.` namespace - namespace entries registered via variable helpers, recognized by expression completion source.
 
 **Breadcrumb Context**: Detail page passes regressionId as query param when navigating to suite detail or workbench. Workbench breadcrumb builds hierarchical path: Regression Name > Suite Name > Test Name. Back button returns to originating detail page.
+
+##### REQ-5.2.1.37 Leaving With an Unsaved List
+
+A Regression page in edit mode with an unsaved list of Suites asks before it is left, with the window and the rules of the Suite page (REQ-5.2.1.36 Leaving With an Unsaved List, SUITE-26).
 
 ##### REQ-5.2.1.37 Regressions List Sorting
 
@@ -596,7 +657,7 @@ This dialog is also the Workbench's Environment window.
 | Test selection | Shared search input, `checkbox`, `collapsible`, `scroll-area` | Search box with search icon and clear button, hidden picks line, Select All ("Select all shown" during a search) + counter, suite groups (REQ-5.2.1.37 Run Dialog Test Selection Search in 15.6.0.2) |
 | Environment | Shared search input, `button` rows, `scroll-area` | Search box and one scrolling list: the chosen Environment, Recent (the last 5, shared by every Environment window, REQ-5.2.1.28), Others; `--color-primary` highlight |
 | Manage Environments | `button` | Gear icon, at the foot of the environment pane, outside the scrolling list (LISTRUN-13) |
-| Footer | dialog built-in | Cancel and Run or Debug, disabled with no Environment or no tests; no footer in the window of the toolbar button |
+| Footer | dialog built-in | Cancel and Run or Debug, disabled with no Environment or no tests; a start that failed shows its reason left of Cancel (LISTRUN-15); no footer in the window of the toolbar button |
 
 ---
 
@@ -604,7 +665,7 @@ This dialog is also the Workbench's Environment window.
 
 > REQ-5.2.1.40 | LIST-8, EXEC-1 through EXEC-3
 
-**Key differences**: No "New" button, no Mass Action, no checkboxes (read-only).
+**Key differences**: No "New" button. The Mass Action menu holds Export, a divider and Delete, the same shared items as on the other lists (BULK-3).
 
 | Column | Content |
 |--------|---------|
@@ -613,7 +674,7 @@ This dialog is also the Workbench's Environment window.
 | Triggered By | User |
 | Started | Date/time |
 | Duration | Elapsed time |
-| Status | Passed/Failed/Running/Stopped with color |
+| Status | Passed/Failed/Running/Stopped/Skipped with color |
 | Actions | View (eye), Stop (running only), menu |
 
 **Empty**: Play icon, "No executions yet", "Go to Tests" CTA.

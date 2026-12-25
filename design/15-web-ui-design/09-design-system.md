@@ -375,7 +375,7 @@ Shadows provide subtle depth. In dark mode, shadows are de-emphasized; elevation
 | `duration-100` | 100ms | Quick feedback (button press) |
 | `duration-150` | 150ms | Default transitions (hover states) |
 | `duration-200` | 200ms | Dropdowns, popovers |
-| `duration-300` | 300ms | Modals, sidebars |
+| `duration-300` | 300ms | Toasts |
 | `duration-500` | 500ms | Page transitions |
 
 ##### Easing Functions
@@ -402,7 +402,7 @@ transition: all 150ms cubic-bezier(0.4, 0, 0.2, 1);
 | Focus rings | Opacity fade (150ms) |
 | Dropdowns | Scale + opacity (200ms) |
 | Modals | None on the window, which appears at once; the backdrop fades in (200ms) |
-| Sidebars | Transform slide (300ms) |
+| Navigation sidebar | None, it opens and closes at once (SHELL-11); hover colors keep their transition |
 | Toasts | Slide in + opacity (300ms) |
 | Loading spinners | Continuous rotation (1000ms) |
 | Skeleton loaders | Shimmer effect (1500ms) |
@@ -455,6 +455,17 @@ transition: all 150ms cubic-bezier(0.4, 0, 0.2, 1);
 - **Active/Pressed**: Darker background, slight inset shadow
 - **Disabled**: 50% opacity, cursor not-allowed
 - **Loading**: The word stays; the spinner takes the place of the icon, or comes before the word when there is no icon; the width stays
+
+##### REQ-5.2.1.6 Icon Button Sizes
+
+A button that holds only an icon is a square, drawn at one of four named sizes with no side padding. Every icon button names its size, so the size on screen is the size it asked for. Buttons with a word keep the sizes of 15.9.8.1.
+
+| Size | Where |
+|------|-------|
+| 36px | The standard icon button, the row actions of the Executions, Reports and Artifacts lists included |
+| 32px | The theme and panel buttons of the sidebar, the back arrow of a detail page, the row actions of the Tests, Suites, Regressions and Functions lists and of the Settings tables, the buttons of a condition or query row, the Workbench action bar |
+| 28px | Close, Refresh and Maximize of every window and side sheet, the back arrow of the Workbench, the panel toggles, the shortcuts button on the canvas, the edit pencils and exclude buttons on the Suite and Regression pages |
+| 24px | The console header and its text size buttons, the actions of a Note, Add in the Profile binding window, Dismiss on a Test Data upload |
 
 ##### 15.9.8.2 Inputs
 
@@ -615,7 +626,7 @@ Any new form that needs a text input adopts the appropriate specialized primitiv
 | Item Border Radius | 6px (`rounded-md`) |
 | Active Indicator | Left border 3px `--color-primary` OR background `--color-primary-muted` |
 | Icon Size | 20px |
-| Transition | Width 300ms ease-in-out |
+| Transition | None on opening and closing (SHELL-11) |
 
 The sidebar carries navigation only. It holds no search field: a search box that accepts text and does nothing teaches the reader that the product is unfinished. Collapsing the sidebar hides labels, never the way back - the expand control lives at the bottom of the rail.
 
