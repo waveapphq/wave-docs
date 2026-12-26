@@ -10,9 +10,9 @@ Regression suite endpoints provide lifecycle operations for regressions - the to
 
 **Version Control**: Every regression maintains version history following semantic versioning enabling temporal tracking and rollback. Suite composition modifications create new versions preserving historical snapshots. Version creation validates suite reference compatibility and ordering consistency. Version operations include listing, retrieving, adding, updating metadata, and deleting with dependency analysis. Published regression versions become immutable, ensuring stable references.
 
-**Suite Composition**: A regression holds an ordered list of suites. Membership and order are saved through the regression update, and a dedicated endpoint lists the regression's suites.
+**Suite Composition**: A regression holds an ordered list of suites. Membership and order are saved through the regression update, and a dedicated endpoint lists the regression's suites, each with its description, last status, last run, creation time and update time.
 
-**Discovery and Filtering**: List operations support page-based pagination. Filtering includes text search across names and descriptions. Responses include essential metadata including suite counts, variable declarations, and version information.
+**Discovery and Filtering**: List operations support page-based pagination. Filtering includes text search across names and descriptions, and the last status: running, passed, failed, stopped, skipped or never run, the same six values as for tests and suites; any other value is refused with a message that names the valid ones. A regression whose last run ended skipped reports skipped. Responses include essential metadata including suite counts, variable declarations, and version information.
 
 #### 4.8.2 Variable Management & Collision Validation
 

@@ -3,7 +3,7 @@
 Plugins organize into seven categories matching frontend palette grouping and backend metadata.
 
 **System Plugins**
-- Shell Script / Shell Exec (a script, or one command line in a chosen shell, on the WAVE server)
+- Shell Script / Shell Exec (a script, or one command line in a chosen shell, on the WAVE host)
 - Python script execution
 - File I/O operations
 - Logging
