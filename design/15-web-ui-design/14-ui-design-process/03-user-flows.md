@@ -45,7 +45,7 @@ flowchart TD
 
     subgraph Canvas["Canvas Work"]
         C --> D{Canvas empty?}
-        D -->|Yes| E[Show onboarding hint:<br/>'Drag blocks from palette']
+        D -->|Yes| E[Show onboarding hint:<br/>'Drag a Block from the palette<br/>or press Ctrl+Space.']
         D -->|No| F[Resume editing]
         E --> G[Build workflow]
         F --> G

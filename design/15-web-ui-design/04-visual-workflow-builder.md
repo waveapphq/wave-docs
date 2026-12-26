@@ -8,8 +8,10 @@ The canvas page provides a dedicated full-screen workspace for visual workflow e
 
 | Route Pattern | Context | Purpose |
 |---------------|---------|---------|
-| `/workbench?editTest={testId}` | Test editing | Edit existing test workflow |
-| `/workbench` | Workflow creation | Create new test from scratch |
+| `/workbench?editTest={testId}` | Test editing | Edit existing test workflow; the address stays while the test is open |
+| `/workbench?editTest={testId}&function={blockId}/{blockId}` | Inside a Function of a test | The same test, at the Function the user is inside |
+| `/workbench?viewFunction={functionId}&version={version}` | Library Function view | Read-only view of a library Function, with the same `function` part for a Function nested inside it |
+| `/workbench` | Workflow creation | Create new test from scratch; with a test open, that test shows and its address is filled in |
 
 **New Test Workflow**: The "New Test" action does not have its own route. Instead, clicking "New Test" navigates to `/workbench` and automatically opens the New Test dialog. This ensures test metadata (name, description, tags, suite) is captured before any workflow editing begins. The workflow is:
 
@@ -43,22 +45,46 @@ The canvas page provides a dedicated full-screen workspace for visual workflow e
 |--------------------|------------------|---------------|
 | Viewport > 1200px | Follows user preference (localStorage) | N/A - normal behavior |
 | Viewport ≤ 1200px | Auto-collapses | User CAN expand manually |
-| User manually toggles | State persisted to localStorage | Remains until browser cache cleared |
+| User manually toggles, viewport > 1200px | State persisted to localStorage | Remains until browser cache cleared |
+| User manually expands, viewport ≤ 1200px | Stays open | Until the user closes it or reloads the page |
 
 **Sidebar State Management**: The layout maintains responsive sidebar behavior with localStorage persistence:
 
 - **Large viewport (>1200px)**: Sidebar follows user preference from localStorage
 - **Small viewport (≤1200px)**: Auto-collapses by default on initial load
+- **Expanded by hand in a small viewport**: Stays open until the user closes it or reloads the page; a reload starts collapsed
+- **Automatic collapse**: Never saved, so a large viewport follows the user's own choice
 - **Manual toggle**: User's choice is saved to localStorage and persists across sessions
 - **localStorage key**: `wave-sidebar-collapsed` stores the user's preference
 - **Persistence scope**: User preference remains until browser localStorage is cleared
 
-**Visual Continuity**: Sidebar transitions preserve user orientation:
+**Visual Continuity**: Sidebar changes preserve user orientation:
 
-- Sidebar collapse uses smooth animation (300ms ease)
+- The sidebar opens and closes at once, with no animation (SHELL-11)
 - Navigation icons remain accessible for quick route changes
 - Tooltips on hover provide label context in collapsed state
 - User maintains full control over sidebar state at all viewport sizes
+
+##### REQ-5.2.1.5 Workbench Address
+
+The Workbench address names what is on the canvas: the open Test, and the Function the user is inside, nested ones included. A reload, a bookmark or a shared link opens the same Test at the same depth.
+
+**What the Address Holds**: `editTest` holds the Test and stays in the address while the Test is open. `function` holds the path of Function Blocks from the Test down to the one on screen, each by its Block ID, since two Blocks can share a name. The library View keeps its own address and adds the same `function` part for a Function nested inside the viewed one.
+
+**Back Goes Out of a Function**: Entering a Function is one step, so the browser's Back returns to where the Function was opened from. Focus Current is one step too, however many levels it crosses.
+
+| Situation | What happens |
+|-----------|--------------|
+| The menu or Back opens plain `/workbench` with a Test open | The open Test shows and its address is filled in with no step, so Back never loops |
+| A new Test is saved for the first time, or a session is recovered | The address is filled in with no step |
+| Nothing is open | Plain `/workbench` shows the blank canvas |
+| A Function in the address no longer exists | The deepest level that is left opens, with no message |
+| The page is reloaded with unsaved edits | The edits come back with no question; the Saved version is newer dialog asks only when the Test was saved again meanwhile (Drafts Across a Refresh) |
+| Back or an address would replace the open Test or Function | The question that replacing it by hand asks; Cancel puts the address back |
+| The user opens another page | No question; the canvas keeps its work for the return |
+| The Workbench follows a Suite or Regression run | The address names the Test on screen and is replaced at each next Test with no step; a reload during the run loads the running Test |
+| A link names a Test or a Function while a finished run still holds the session | What the link names opens |
+| The tab only watches another holder's session | Its address stays plain; a tab that browses on its own keeps the address of what it opened |
 
 #### 15.4.0.1 Canvas Toolbar
 
@@ -199,7 +225,7 @@ The back arrow navigates exactly one step up the breadcrumb hierarchy as the use
 | Suite child execution | `/executions/{parent_execution_id}` |
 | Regression child execution | `/executions/{suite_exec_id}` (one step up from the test exec) |
 
-The back arrow triggers the unsaved changes dialog when the workflow is dirty before navigating, regardless of mode.
+The back arrow is a link when it opens a page (REQ-5.2.1.5 View State in the Page Address). It asks nothing about unsaved edits, because leaving the Workbench for another page keeps the canvas; inside a Function it goes up one level (FN-BC-4).
 
 ##### REQ-5.2.1.25 Overflow Handling (workbench-specific)
 
@@ -281,11 +307,6 @@ When a canvas contains no user-added elements, it displays an onboarding experie
 - Disappears permanently once first element is placed
 - Centered under Start on x 0 (CANVAS-248)
 
-**Onboarding Hint Content**: Text guidance within the placeholder:
-
-- Brief instructional message about adding elements
-- Suggests dragging from palette or using keyboard
-
 **State Transitions**: The empty state evolves as users interact:
 
 | Action | Result |
@@ -304,6 +325,10 @@ When a canvas contains no user-added elements, it displays an onboarding experie
 | Placeholder | Border style | Dashed |
 | Placeholder | Background | Subtle muted tint |
 | Hint text | Color | Muted foreground |
+
+##### REQ-5.2.1.21 Empty Canvas Hint
+
+An empty Test and an empty Function show the same hint in the dashed placeholder (CANVAS-32): `Drag a Block from the palette or press Ctrl+Space.` It names both ways to add a Block, the palette and Quick Insert, and is the only text in the placeholder.
 
 #### 15.4.0.4 Canvas Loading Experience
 
@@ -1247,11 +1272,11 @@ Secret values in a saved-test draft are stored the same way the unsaved-test dra
 
 Keep saved version deletes the draft and leaves the saved version on the canvas with nothing unsaved. Restore my edits puts the edits on the canvas, at their stored view, with Save enabled; the next save writes them over the newer version.
 
-**Navigation Protection**: Leaving a test with unsaved changes asks first:
+**Navigation Protection**: What asks depends on whether the canvas would lose its place:
 
-- Browser back/forward navigation
-- Clicking navigation links while dirty
-- Browser tab/window close or refresh (beforeunload event)
+- Browser Back or Forward, or an address, that would replace the open Test or Function asks the same question as switching by hand
+- Opening another page of WAVE asks nothing; the canvas keeps its unsaved work
+- Closing or refreshing the browser tab shows the browser's own warning
 
 The browser's own leave warning fires only while unsaved changes exist, on every page. With nothing unsaved, closing the tab or refreshing shows no warning; with unsaved changes on a saved test, the draft brings them back after a refresh as described above.
 
@@ -1293,7 +1318,7 @@ There is no Save as new test here: with nothing unsaved, the saved content is go
 
 ##### REQ-5.2.1.35 Deleting Tests While One Is Open
 
-A bulk delete on the Tests list resets the Workbench's open test only when that test is among the tests actually deleted. A test that is running or paused is refused and stays (15.11.2); when the open test is the refused one, or was not selected, it stays open in the Workbench with every unsaved edit. The Tests list reports the refusal in an error toast (Tests List Bulk Delete in 15.15.6).
+A bulk delete on the Tests list resets the Workbench's open test only when that test is among the tests actually deleted. A test that is running or paused is refused and stays (15.11.2); when the open test is the refused one, or was not selected, it stays open in the Workbench with every unsaved edit. The Tests list reports the refusal in an error toast (REQ-5.2.1.35 Refused Items of a Bulk Action in 15.15.6).
 
 #### 15.4.4 Variable Setter Control Editor
 
@@ -1431,6 +1456,20 @@ When validation needs to surface findings to the user, a single non-dismissible 
 | Publish attempt blocked | Cannot Publish Function | Close |
 
 Closing the modal after a Save, Run, or Debug attempt leaves the user on the canvas and activates the pulse state on every block referenced in the modal's issue list. Closing the modal after a fatal Load attempt navigates the user back to the tests list, because the test cannot be safely worked with while structural issues remain; closing it after a non-fatal Load keeps the test open. A Publish attempt is blocked when the server refuses the Function because Blocks inside it are set up wrong; the modal lists one row per error with the Block and its message, under the line "<n> validation error(s) must be resolved before publishing.", on all three publish paths: the first publish of a Local Function, the publish of an edit-mode draft, and the publish from the library View. The modal opens over the dialog whose Publish was refused (the first-publish dialog, the "Publish a new version?" confirmation over the edit-mode publish dialog, or the library View's publish dialog), and that dialog stays open behind it with everything typed into it. Close returns to that dialog and makes no Block pulse, so the user can retry at once. Each row names its Block as a link: following it closes the modal and every publish dialog, selects the Block on the canvas that shows it (the Test canvas, the edit-mode canvas, or the View's drilled canvas), and the listed Blocks pulse, as after a blocked Save. A refusal that carries one message and no Block (a name already taken, a circular use, a version rule, a blank Changelog) opens no modal and stays a one-line error in the publish dialog. Fix All on the Save, Run or Debug modal declares each undeclared variable on the canvas with the type the backend inferred, holding null, keeps every other unsaved edit and dismisses the modal; the user then repeats the action. Fix All on the Load modal calls the fix endpoint, replaces the canvas with the cleaned workflow, and dismisses the modal; if visible warnings remain after the fix, the alert icons render statically on those blocks (no pulse). While the list holds an edge identifier that two edges share, the Load modal offers no Fix All and names no fix on any row, because the fix endpoint refuses such a test and repairs nothing. If the fix endpoint refuses the test, the modal stays open and lists the findings the refusal names. If the test is no longer on the server, the modal closes and the Test not found dialog a Save raises takes its place, since retrying cannot help.
+
+##### REQ-5.2.1.22 Issue Texts for Loops and Functions
+
+An issue names what is wrong in one short sentence that stands beside the Block's name. The loop texts stand in the Block's own window, under Target Loop. The text of a Function with a faulty body stands in the alert on the Function Block. The text of a deleted Function stands in the modal's rows, and it is the only one of the five that is also in the answers an assistant reads.
+
+| Problem | Text |
+|---------|------|
+| A Break or Continue with no loop chosen | `Choose the loop this Block acts on.` |
+| A Break or Continue placed in no loop | `This Block is not inside a loop.` |
+| A Break or Continue whose chosen loop does not hold it | `This Block is not inside the chosen loop.` |
+| A Function whose body holds a Block with an issue | `A Block inside this Function has issues.` |
+| A Block that uses a Function deleted from the library | `This Function is no longer in the library.` |
+
+The row of a deleted Function never shows an internal ID; the Block's name in the same row says which Function Block it is. The view of a Function that was deleted from the library is read-only as a whole (VIEW-5): nothing can be dragged, added or run in it.
 
 ##### Load-Time Routing
 
