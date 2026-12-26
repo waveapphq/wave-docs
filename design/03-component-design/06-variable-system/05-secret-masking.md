@@ -52,7 +52,7 @@ Masking is on by default across every observable surface, and the deployment exp
 
 These controls govern runtime masking only. Export handling keeps its own independent per-export secret choice (keep encrypted, decrypt, or strip to the placeholder), and encryption at rest is unaffected - revealing a surface never decrypts stored data. When run-output masking is revealed system-wide, the run-start and per-block reveal warnings fall silent, because every block is already exposing its values and the warnings would only add noise.
 
-The controls are this WAVE's own settings, kept in its config file (REQ-4.7.17), and change only when the admin saves Settings > General (REQ-4.7.16); a saved change applies to every surface at once and survives a restart.
+The controls are this WAVE's own settings, kept in its config file (REQ-4.7.17), and change only when the admin saves the Secret Masking page of Settings > General (REQ-4.7.16); a saved change applies to every surface at once and survives a restart.
 
 The app reads the controls when it starts. When that read fails, because WAVE does not answer, the app reads them again each time its connection to WAVE comes back, until a read succeeds, with one read in flight at a time; a reveal the admin turned on then applies without a page reload.
 

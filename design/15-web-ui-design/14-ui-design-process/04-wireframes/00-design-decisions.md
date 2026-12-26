@@ -253,6 +253,8 @@ Every value on a plugin, control or Function Block window is one field, with one
 | FIELD-14 | Control Blocks use the one field. Every value box in a control Block's window is the one field: a condition's compare value, a Variable Setter row's value and a Parallel lane's time limit (PARALLEL-3) with their expand and {x} columns, and every plain row of For, For Each, While, Wait Until, Parallel, Halt, Delay and Try/Catch, with {x} where the field takes one. Everything else in a control window is drawn as its own decisions describe: branch and case cards with their badges, label boxes, Break switches, move and delete; the condition rows' variable box, type pill, AND / OR pills and groups; Parallel lane cards; the Variable Setter's Name, Type and Secret columns; and the Break and Continue Target Loop select of the enclosing loops, with the innermost loop picked when none is stored. Branch labels, case names and lane names are names, not values: plain text boxes with no {x}, no Template and no expand. Assert Branching Mode and Fail Current Scope, Wait Until Wait Mode and Fail Current Scope, and Parallel Join Mode sit in their option section at the bottom of the window, hold a value from creation (FIELD-8) and take no {x}. For's Count has the null icon (FIELD-5). Every control field is kept, saved, change-checked and save-checked by the shared Block code, and an open window follows a change made on the canvas. |
 | FIELD-15 | Condition rows (If/Else, Switch, Assert, While, Wait Until; the CSV and Excel filters without the variable box, the type pill and the up and down buttons, CSV-12): one line per row in the order variable box, type pill, operator list in the shared choice look, compare value, expand, {x}, delete, up, down. The compare value is the one field and takes the free width. Text and {x} values have expand; a number has none, and its empty 32 px slot keeps the {x} column in line with the rows around it; within one nesting level the expand and {x} columns line up. A text compare value can be a template (Literal / Template in its string editor). The compare value never takes null and has no ∅. An expression row keeps its braces marker and has expand in the expand column, its {x} slot empty. Errors sit under the row in the one field's message style (FIELDERR-1, FIELDERR-2) and show by the error rule (FIELDERR-3), a just-added row staying quiet until its field is left or Save is pressed: `Choose a variable.` under the variable box when no variable is picked, and `Value is required` under the value when the compare value is blank, a blank {x} included; the row grows so a message never covers the AND / OR pill. |
 | FIELD-16 | The windows that hold the check Blocks' condition rows, Variable Setter rows or Parallel lane rows - If/Else, Switch, Assert, While, Wait Until, the Variable Setter and Parallel - open 880 px wide, so a row is one line with its value whole. Every other Block window opens at the standard width, the CSV Parser and Excel windows with their filter rows included: a filter row has no variable box and no type pill, so it fits there with its value and expand. Every window resizes between 520 and 1200 px. |
+| FIELD-17 | One focus look for every text field, multi-line field, code box, search box and select in WAVE: a 1px ring in `--ring`, a neutral gray, with the border unchanged, by click and by Tab. A field with an error keeps its red border and gets the same ring |
+| FIELD-18 | The search in every dropdown is a boxed field with 8px around it, focused at opening, above the list |
 
 ### Empty State
 
@@ -301,7 +303,7 @@ Every value on a plugin, control or Function Block window is one field, with one
 |----|----------|
 | CANVAS-74 | Palette auto-collapses, icons grayed (`--color-text-disabled`) |
 | CANVAS-75 | No action link during Running (just status) |
-| CANVAS-76 | Header: Stop, Focus Current buttons (8px gap) |
+| CANVAS-76 | Header: Runtime Options, Stop, Focus Current buttons (8px gap) |
 | CANVAS-77 | Console output: `--color-bg-subtle` |
 | CANVAS-78 | Variable Manager full height, expand button (◀) at bottom |
 
@@ -310,7 +312,7 @@ Every value on a plugin, control or Function Block window is one field, with one
 | ID | Decision |
 |----|----------|
 | CANVAS-79 | Status: `● Paused` in amber |
-| CANVAS-80 | Header: [Step Over] [Step Into] [Repeat Step] [Continue] [Skip Block] [Stop] [Focus Current], on one row (CANVAS-250) |
+| CANVAS-80 | Header: [Step Over] [Step Into] [Repeat Step] [Continue] [Skip Block] [Runtime Options] [Stop] [Focus Current], on one row (CANVAS-250). Runtime Options is an icon, in the run state too |
 | CANVAS-81 | Paused element: 3px amber ring outside the element, NO selection halo; the element's text keeps its idle position |
 | CANVAS-82 | Breakpoint: red dot on element's top-right |
 | CANVAS-83 | Paused ≠ Selected (different states) |
@@ -319,7 +321,7 @@ Every value on a plugin, control or Function Block window is one field, with one
 | CANVAS-86 | Variable Manager expanded by default |
 | CANVAS-87 | Console: `⏸ Paused at [Name] (breakpoint)` in amber |
 | CANVAS-88 | Console keeps the open state and the height the person left it in |
-| CANVAS-250 | The canvas toolbar is one 48px row at a 1280px window and wider, so the canvas height never changes with the run state. When the seven paused buttons do not fit with their labels, all seven show icon-only, never a mix; each keeps its label as tooltip, shown below it, and as accessible name. When they fit, the labels stay |
+| CANVAS-250 | The canvas toolbar is one 48px row at a 1280px window and wider, so the canvas height never changes with the run state. When the seven paused buttons do not fit with their labels, all seven show icon-only, never a mix; each keeps its label as tooltip, shown below it, and as accessible name. When they fit, as at a 1440px window, the labels stay. The Runtime Options button stays in every run state as an icon, right before Stop, and Save and Edit are icons only while a run goes or is paused, with their names as tooltips |
 
 ### Element Selected
 
@@ -797,6 +799,7 @@ Shared modal invoked by Suite Detail (add tests) and Regression Detail (add suit
 | PROFILE-52 | Edit: "Delete Profile" (red, left) + Cancel + Save Changes |
 | PROFILE-53 | Delete blocked when Usage > 0 |
 | PROFILE-54 | Import button in profiles header, next to + New Profile button |
+| PROFILE-55 | Create Profile, Edit Profile and Copy Values use the shared blocking window (WIN-1). On a low screen the Profile window scrolls inside as a whole, so Save is reached by scrolling |
 
 ---
 
@@ -843,25 +846,28 @@ Shared modal invoked by Suite Detail (add tests) and Regression Detail (add suit
 | RUN-7 | Primary click = CURRENT SCOPE |
 | RUN-8 | Dropdown: `● Run Current`, `Run All` |
 | RUN-9 | At test root: only `● Run` |
-| RUN-10 | Gear icon (⚙) left of Debug opens options |
-| RUN-11 | Options: ☐ Pause on first block, ☐ Pause on errors |
-| RUN-12 | Options persist per user session |
+| RUN-10 | The Runtime Options button, an icon of two sliders, stands between Debug and Run and opens the menu `Runtime Options`; it is blue while an option is on or Log Level was changed |
+| RUN-11 | Options, in this order: `Log Level` (select), ☐ `Reset State on Run`, ☐ `Pause on Errors`; under the heading `Debug`: ☐ `Pause on First Block` |
+| RUN-12 | The defaults come from Settings > General > Workbench; a change holds for the open Test or Function until it is closed and never changes the settings |
 | RUN-13 | List view Run opens modal |
 | RUN-14 | Modal: the Environment list, Cancel, Run. It is the same window as in the Workbench, where a window that starts nothing has no footer |
 | RUN-15 | Same Environment window and list |
+| RUN-16 | Last row, under a divider: gear icon + `Manage Defaults`, muted text, which opens the Workbench page of Settings. At its right end the arrow button `Restore Defaults`, shown only while an option differs from its default, puts the menu's options back |
+| RUN-17 | While a run goes or is paused every option stays usable: Log Level and Pause on Errors count at once for that run, Reset State on Run and Pause on First Block from the next run |
+| RUN-18 | Pause on Errors acts on Run and Debug with their Scope and All choices, Debug Current, Debug from Here, Run from Here, and Run Current on a Block that holds others; not on Run Current of a plain Block nor on Run in a Block's editor. Pause on First Block and breakpoints act on Debug only. A run started outside the Workbench never pauses, and the canvas menu cannot pause it |
 
-### Debug Options Popover
+### Debug Options in the Runtime Options Menu
 
 | ID | Decision |
 |----|----------|
 | DEBUG-1 | Dropdown mirrors Run: `● Debug Current`, `Debug All` |
 | DEBUG-2 | Debug Current: `--color-primary` |
 | DEBUG-3 | "Debug from Selected" via context menu |
-| DEBUG-4 | Gear triggers popover, `--color-primary` when active |
-| DEBUG-5 | Two checkboxes |
-| DEBUG-6 | ☐ unchecked default |
-| DEBUG-7 | Popover below gear, right-aligned |
-| DEBUG-8 | Settings persist per session |
+| DEBUG-4 | The debug options live in the Runtime Options menu (RUN-10, RUN-11); there is no menu for Debug alone |
+| DEBUG-5 | The heading `Debug` holds one checkbox, `Pause on First Block`, for Debug only; `Pause on Errors` stands above it, for Run and Debug |
+| DEBUG-6 | ☐ unchecked unless the defaults in Settings say otherwise |
+| DEBUG-7 | The menu opens below its button, inside the window's right edge |
+| DEBUG-8 | The canvas menu mirrors both, as `Pause on Errors` and `Pause on First Block`, for the open Test or Function; a change that did not reach a run shows the toast `Pause on Errors Not Applied` |
 
 ### Environment Window
 
@@ -869,7 +875,7 @@ Shared modal invoked by Suite Detail (add tests) and Regression Detail (add suit
 |----|----------|
 | ENV-1 | The toolbar button has no chevron, opens the window and gets the focus back when it closes |
 | ENV-2 | Window in the middle of the screen over a dimmed Workbench |
-| ENV-3 | 400px wide, 360px to 566px high after its list, resizable |
+| ENV-3 | 400px wide, 360px to 566px high after its list; the shared blocking window, with no resizing |
 | ENV-4 | Search box: `Search…`, search icon, clear icon once there is text |
 | ENV-5 | Recent: the last 5 used, newest run first, the chosen one left out; no label with none |
 | ENV-6 | Labels `Recent` and `Others`: plain text, shown uppercase, `--color-text-muted`, 10px |
@@ -889,7 +895,7 @@ Shared modal invoked by Suite Detail (add tests) and Regression Detail (add suit
 | ID | Decision |
 |----|----------|
 | LISTRUN-1 | Modal with overlay #00000080 |
-| LISTRUN-2 | Centered: 400px wide for a Test, 800 by 616px for Suites and Regressions |
+| LISTRUN-2 | Centered: 400px wide for a Test, 960 by 680px for Suites and Regressions, 90% of a smaller screen; the shared blocking window, with no resizing and no resize corner |
 | LISTRUN-3 | Header: "Run Regression" + ×, subtitle = entity name |
 | LISTRUN-4 | The shared Environment list, the same in every Environment window |
 | LISTRUN-5 | Search box as ENV-4 |
@@ -902,6 +908,30 @@ Shared modal invoked by Suite Detail (add tests) and Regression Detail (add suit
 | LISTRUN-13 | `Manage Environments` row (ENV-17) at the foot of the environment pane, outside the scrolling list, in every Run dialog and in Re-run |
 | LISTRUN-14 | Recent shows in every Run dialog and in Re-run: the same last 5 Environments as in the Workbench (ENV-18) |
 | LISTRUN-15 | A run started while another run of the same user is in progress is refused: error toast `Run not started` / `Another run is in progress. Wait for it to end or stop it, then run again.`; nothing is created and the dialog stays open. A start in the Workbench is refused with the same toast |
+| LISTRUN-16 | Suites and Regressions: the Environment column is 280px wide at first and at least 200px, the Tests column at least 320px; each list scrolls on its own, up and down and sideways, and a long name is not cut |
+| LISTRUN-17 | The line between the two columns is dragged, or moved with the arrow keys, to resize them; its name is `Resize Environment column`. The width is kept for the browser session |
+
+### Reset and File Windows
+
+| ID | Decision |
+|----|----------|
+| RESET-1 | One window, `Reset Session?`, serves the Reset button, Reset in the canvas menu, and a toolbar Run or Debug with Reset State on Run on, their Scope and All choices included; right-click and editor runs never open it |
+| RESET-2 | Its choices: Run State ticked and locked; Console Logs, Variable Values and Files ticked at first; Input Values not ticked, and only for a Function opened on its own. Files shows only when there are files. What is not ticked is kept for the next run |
+| RESET-3 | Before a run it has the box `Don't ask again until this Test is closed` (`this Function` for a Function) under a divider, and the button `Reset and Run` or `Reset and Debug`; the box keeps the choices made. The Reset button always asks |
+| RESET-4 | With nothing to reset, on the first run and on a run after a reset, the run starts at once with no window |
+| RESET-5 | `Delete the Last Run's Files?` opens before a run that would delete files with Reset State on Run off, and before a run a person starts outside the Workbench whatever the option says. Two rows: `artifact://` with a trash icon and the count in amber, `testdata://` with a green check and `Remains intact` |
+| RESET-6 | It has a `Don't ask again` box of its own, kept apart from the Reset window's, and the red button `Run` or `Debug` |
+| RESET-7 | With no files the run starts at once; a run an assistant starts goes on without asking |
+
+### Close and Switch Windows
+
+| ID | Decision |
+|----|----------|
+| CLOSE-1 | A Test and a Function opened on its own close with the same window and rules; the texts name what is open in quotes and never address the reader |
+| CLOSE-2 | Nothing changed and no finished run: closes at once, a Function in edit mode too. Changes in an open settings window count as changes |
+| CLOSE-3 | With changes: `Cancel`, `Discard and Stay`, `Discard and Close` (red) and `Save and Close`, for a Function `Publish and Close`, which opens the publish window first; Cancel there returns to the Function. With a finished run only: `Cancel`, `Reset and Close` |
+| CLOSE-4 | When files go, the window shows the two file rows of RESET-5 |
+| CLOSE-5 | Opening another Test or Function, or New Test, asks with the switch window under the same rules; a Function gets `Publish & Open New` or `Publish & Create Test` where a Test has `Save & Open New` or `Save & Create Test` |
 
 ---
 
@@ -910,7 +940,7 @@ Shared modal invoked by Suite Detail (add tests) and Regression Detail (add suit
 | ID | Decision |
 |----|----------|
 | SETTINGS-1 | Two-column: section nav (240px) + content; the section nav scrolls on its own when the window is shorter than its rows |
-| SETTINGS-2 | Sections, in navigation order: General, Environments, Variables, Network (a collapsible group of SSH Hosts, Certificates and Proxy, NET-1), MCP Server, WAVE Server, Backup, About |
+| SETTINGS-2 | Sections, in navigation order: General (a collapsible group of Logging, Workbench, Time Zone and Secret Masking, SETTINGS-25), Environments, Variables, Network (a collapsible group of SSH Hosts, Certificates and Proxy, NET-1), MCP Server, WAVE Server, Backup, About |
 | SETTINGS-3 | Selected: `--color-primary` bg, white text |
 | SETTINGS-4 | "Settings" above section nav |
 | SETTINGS-5 | Vertical divider: one 1px line between the section list and the page, in the theme's border color, the same as the line under the page title |
@@ -922,17 +952,20 @@ Shared modal invoked by Suite Detail (add tests) and Regression Detail (add suit
 | SETTINGS-11 | Actions: Edit (✎) + kebab (Export, Duplicate, Delete) + Mass Action dropdown: Export, Duplicate, separator, Delete (red) |
 | SETTINGS-12 | Deleting an environment that is in use asks the user to type its name |
 | SETTINGS-13 | Full pagination |
-| SETTINGS-14 | General: Logging (Log Level), Time Zone (a preference of this browser), Secret Masking; Cancel and Save on the Logging heading line (SETTINGS-18). Logging and Time Zone each carry one subtitle and one row that is a label and a select. |
+| SETTINGS-14 | General has four pages: Logging (WAVE Log Level, Run Log Level), Workbench (the defaults of the runtime and console options), Time Zone (a preference of this browser) and Secret Masking. Each page has its own title, Cancel and Save (SETTINGS-18) |
 | SETTINGS-15 | Settings has no Integrations section |
 | SETTINGS-16 | About: version, build, support links |
 | SETTINGS-17 | Import button in environments header, next to + New Environment button |
-| SETTINGS-18 | Every settings page - General, SSH Hosts, Certificates, Proxy, MCP Server, the periodic backup schedule - holds every change until Save. Cancel and Save sit at the right end of the page's first heading line (on Backup, the Periodic Backup heading line), drawn by the shared settings header: Cancel, then Save with the disk icon. Both are disabled and faded until something changed and again after Save or Cancel; a successful Save shows no toast; a failed Save shows the save-failure toast with the reason and keeps the page's changes; leaving with unsaved changes shows the Unsaved changes dialog of NET-1 (Cancel, Discard, Save), and on MCP Server its Save goes through MCP-5 / MCP-6 first; Cancel and Save appear once the page's first read has loaded - while it loads, and when it failed, the heading line carries the title alone |
-| SETTINGS-19 | The Logging section carries one subtitle, "Verbosity of the WAVE server's own log. Block output in runs is not affected.", and its Log Level row is a label and a select with no help line. The page shows the level in force and not where it came from |
-| SETTINGS-20 | The Time Zone section carries one subtitle, "How timestamps are shown in this browser.", and its Time Zone row is a label and a select with no help line |
+| SETTINGS-18 | Every settings page - Logging, Workbench, Time Zone, Secret Masking, SSH Hosts, Certificates, Proxy, MCP Server, the periodic backup schedule - holds every change until Save. Cancel and Save sit at the right end of the page's first heading line (on Backup, the Periodic Backup heading line), drawn by the shared settings header: Cancel, then Save with the disk icon. Both are disabled and faded until something changed and again after Save or Cancel; a successful Save shows no toast; a failed Save shows the save-failure toast with the reason and keeps the page's changes; leaving with unsaved changes shows the Unsaved changes dialog of NET-1 (Cancel, Discard, Save), and on MCP Server its Save goes through MCP-5 / MCP-6 first; Cancel and Save appear once the page's first read has loaded - while it loads, and when it failed, the heading line carries the title alone |
+| SETTINGS-19 | The Logging page has no subtitle and two rows, each a label, a help line and a select: `WAVE Log Level`, "What the WAVE server writes to its own log.", and `Run Log Level`, "What Tests, Suites, Regressions and Functions write when they run." The page shows the levels in force and not where they came from |
+| SETTINGS-20 | The Time Zone page carries one subtitle, "How timestamps are shown in this browser.", and its Time Zone row is a label and a select with no help line |
 | SETTINGS-21 | Periodic Backup: Cancel and Save sit on its heading line and are the only way to save the schedule; there is no save button under the fields; the enable switch is staged; Save Directory shows `~/wave-backups` on a fresh install and carries no help line. |
-| SETTINGS-22 | Settings text is minimal. A section carries one short subtitle that says what the setting is. A page adds no note, warning or help line beyond what a control needs to be understood |
+| SETTINGS-22 | Settings text is minimal. A page or section carries at most one short subtitle that says what the setting is; a row has a help line where its label alone does not say what the control does. A page adds no other note or warning |
 | SETTINGS-23 | Every WAVE has the built-in environment `Local`, listed like any row. Its row menu shows Export and Duplicate as usual and Delete dimmed, with the tooltip `Local is built in and cannot be deleted`; its Mass Action select control is disabled with the same tooltip. The Environments page has no empty state |
 | SETTINGS-24 | Edit Environment for Local: Name is read-only; Description and Tags stay editable |
+| SETTINGS-25 | General is a group like Network: it opens when one of its pages is shown and then stays as the person leaves it. Each page asks before it is left with unsaved changes. `/settings` opens Logging |
+| SETTINGS-26 | The Workbench page has two groups, `Runtime Options` and `Console`, each row with a help line and a switch, Text Size with one joined minus, size and plus control. Its Log Level row shows Run Log Level as text with the link `Change in Logging`. `Manage Defaults` in both menus opens this page |
+| SETTINGS-27 | Save on the Workbench page, or on Logging with a changed Run Log Level, with a Test or Function open asks before anything is saved: `Apply to the Open Test?` or `Apply to the Open Function?`, with `Cancel`, `Save Only` and `Save and Apply`. Apply puts all runtime and console options of the open canvas on the defaults, Log Level included |
 
 ## 4.11 Function View Canvas
 
@@ -947,7 +980,8 @@ Shared modal invoked by Suite Detail (add tests) and Regression Detail (add suit
 | VIEW-7 | Library-View publish = single-outcome confirm (Cancel + Publish); the View switches to the newly published version. In-Test publish keeps the three-option re-pin dialog |
 | VIEW-8 | Palette "Function Lib" button icon = FunctionSquare; its testid is `palette-blocks-library-button` |
 | VIEW-9 | No-backports is per-major: a published target must exceed the latest of the same major line; edit-publish stays in the source's major (patch/minor); any version is editable (source is never gated) |
-| VIEW-10 | The open Function in the View is the workbench's open entity (clean/dirty close + switch reuse); closing the View while an edit-mode draft is active - even with no changes - first shows a notice titled "Function still in edit mode" with the text "Leaving the View drops this Function's unpublished draft."; OK closes the View and drops the draft, Escape or the backdrop keeps the View and its draft. Only Close asks; any other way out of the View keeps the draft |
+| VIEW-10 | The open Function in the View is the workbench's open entity: it closes and switches with the same windows as a Test (CLOSE-1 to CLOSE-5). Unpublished changes ask first; edit mode with nothing changed closes at once. After closing, its console lines, run status and files are gone. Leaving for another WAVE page keeps the View and its draft |
+| VIEW-11 | The View has the Artifacts chip and Reset, and no Test Data chip, to read or to edit (TDATA-3) |
 
 ## 4.12 Execution Reports (Generated Documents)
 
@@ -1005,9 +1039,9 @@ Shared modal invoked by Suite Detail (add tests) and Regression Detail (add suit
 | ARTIF-12 | WAVE-written artifacts are not versioned: they use their plain logical name (report.json, report.html, error.json, `<test>.log`), never name.vN.ext. Regenerating a report is delete-then-regenerate - the Report Viewer regenerates on next open per RVIEW-3 - and there is no version-compare anywhere |
 | ARTIF-13 | The browser shows only the artifact zone: files under the per-execution artifact directories. Persistence-zone records (entity and execution definitions/records) never appear. Ephemeral workbench session runs write to the `sessions/` area and are excluded from the global browser (they are surfaced in the workbench's Session Artifacts sheet, ARTIF-15) |
 | ARTIF-14 | The live workbench session's artifacts surface via an "Artifacts" chip on the right side of the canvas breadcrumb bar, left of Reset, sharing Reset's history-mode gating (hidden on historical/read-only canvases). The chip carries a count badge only when the session holds at least one artifact; with no session or zero artifacts the chip still opens the sheet, whose empty state explains where files come from |
-| ARTIF-15 | The chip opens a floating, draggable Session Artifacts sheet (the DraggableSheet family shared with config sheets, watchers and the Functions Library). Header: archive icon, "Session Artifacts", "N files - total size" meta, refresh and close actions. Rows mirror the drill's file-row idiom: file-type tile, mono filename, folder subtitle when nested, size, download + delete. A footer note states the ephemerality: session artifacts are deleted when the session is reset, replaced, or closed |
+| ARTIF-15 | The chip opens a floating, draggable Session Artifacts sheet (the DraggableSheet family shared with config sheets, watchers and the Functions Library). Header: archive icon, "Session Artifacts", "N files - total size" meta, refresh and close actions. Rows mirror the drill's file-row idiom: file-type tile, mono filename, folder subtitle when nested, size, download + delete. A footer note states the ephemerality: session artifacts are temporary: a reset deletes them unless Files is unticked, a new full run replaces them, and closing the Test or Function deletes them |
 | ARTIF-16 | Session-artifact delete is a hard delete with no tombstone - the `sessions/` area is ephemeral scratch, unlike the audited soft-delete of the permanent store - and is immediate (no per-row confirm), matching the drill's per-row delete behavior |
-| ARTIF-17 | Teardown gestures that would destroy session artifacts confirm first, and only when the session actually holds artifacts: Reset (breadcrumb and canvas) asks a destructive "Reset Session?" confirm; the Close and Switch dialogs (workbench and tests page, including New Test, which carries the same session gate as its siblings) carry a shared amber artifact-loss callout with the count. A fresh full Run replacing the previous session stays silent by design (a re-run replaces outputs); tracked runs never warn because their artifacts persist in the global store |
+| ARTIF-17 | Whatever would delete the open Test's or Function's files asks first, and only when there are files: Reset through its Files choice (RESET-2), a new run through the Reset window or the file window (RESET-5), Close and Switch through their two file rows (CLOSE-4), on the Tests page and for New Test too. Each says how many files in `artifact://` go and that `testdata://` remains intact. A run an assistant starts goes on without asking; tracked runs never warn because their artifacts persist in the global store |
 
 ## 4.15 SSH Session Plugins
 
@@ -1098,7 +1132,7 @@ Shared modal invoked by Suite Detail (add tests) and Regression Detail (add suit
 | SECREV-3 | The credential-field list (SECMASK) is titled "Mask specific fields" - checked (the default) masks a field, unchecking reveals it. The whole list is disabled (grayed, non-interactive, with a hint) whenever the block's effective run output is revealed, whether from the system toggle or the block's own "Always reveal", because per-field masking has no effect once the block reveals everything. |
 | SECREV-4 | A block whose effective run-output state is revealing shows an amber warning triangle in the exact block status-bar slot the red misconfiguration triangle uses. Red and amber are mutually exclusive and red wins; amber returns when the config error clears (the badge shows only when the block has no validation issues). Hover tooltip: the block shows secret values in cleartext in run logs and reports. The collapsed "Secrets" row carries an equivalent amber "Revealing" pill. |
 | SECREV-5 | A run containing revealing block(s) emits a WARN at run start naming them, and a WARN immediately before each revealing block executes. Both are suppressed when run-output masking is revealed system-wide (the warnings would be redundant). The run-start scan includes blocks nested in Function bodies. |
-| SECREV-6 | A "Secret Masking" section in Settings > General holds four system-wide reveal switches, each off by default (masked) and revealing one surface when on: "Reveal secrets in run output" (logs, console, reports, execution history - blocks can override per SECREV-2), "Reveal test variables" (a test's variable values in the workbench Variable Manager panel and its watchers), "Reveal global, regression, and suite variables" (the global, regression, and suite variable editors), and "Unmask plugin credential input fields" (the stored value of a plugin credential input field in the block config). An on switch carries an amber "Revealing" cue. |
+| SECREV-6 | The Secret Masking page of Settings > General holds four system-wide reveal switches, each off by default (masked) and revealing one surface when on: "Reveal secrets in run output" (logs, console, reports, execution history - blocks can override per SECREV-2), "Reveal test variables" (a test's variable values in the workbench Variable Manager panel and its watchers), "Reveal global, regression, and suite variables" (the global, regression, and suite variable editors), and "Unmask plugin credential input fields" (the stored value of a plugin credential input field in the block config). An on switch carries an amber "Revealing" cue. |
 | SECREV-7 | The reveal-toggles govern runtime masking surfaces only. Exports keep their own per-export secret choice (keep encrypted / decrypt / strip) and encryption at rest is untouched - stored secrets stay encrypted; the settings section states both carve-outs. The toggles do not affect import decrypt-failure warnings. |
 
 ## 4.22 Declared Credential Fields
@@ -1189,7 +1223,7 @@ Shared modal invoked by Suite Detail (add tests) and Regression Detail (add suit
 | RUNM-7 | An unattended test run the assistant starts borrows the workbench session for exactly the run's duration and mirrors like any holder's run; it releases on the run's terminal state. Suite and regression runs never borrow the session and never mirror. If the session cannot be borrowed, the run still starts - it simply goes unmirrored. |
 | RUNM-8 | Take Over during an assistant-held run is granted immediately - a run needs nothing finished before handing off the surface. The mirror ends for everyone, the taker holds the draft again, and the tracked run itself continues to completion unaffected; it has no human-holdable controls to seize. |
 | RUNM-9 | Mirroring is broadcast-only. Watchers are pure subscribers of the same streams the holder consumes and write nothing: a run watched by any number of mirrors produces a persisted record - logs, statuses, report, history - identical to the same run watched by none. |
-| RUNM-10 | At the moment a mirrored run starts, the watcher's Console panel resets to that run's stream; entries render in the run's own log order and remain readable after the run ends and the mirror releases, until the watcher opens another Test, which shows a clean canvas and an empty Console (CANVAS-67). Console display settings are a remembered per-browser preference shared by every console surface - live, history, and report - not per-page state. |
+| RUNM-10 | At the moment a mirrored run starts, the watcher's Console panel resets to that run's stream; entries render in the run's own log order and remain readable after the run ends and the mirror releases, until the watcher opens another Test, which shows a clean canvas and an empty Console (CANVAS-67). The console's display options start from the defaults in Settings (CONS-9). |
 | RUNM-11 | When an assistant-held run starts playing in a viewer's tab, the viewport first fits the whole test, the same fit as the canvas's own Fit View, so the run never plays on whatever part of the canvas happened to be in view. |
 ## 4.29 HTTP Plugin
 
@@ -1375,9 +1409,33 @@ Quick Insert offers two halves of one catalog. The built-in half - every plugin,
 | SHELL-7a | Every hover hint in WAVE comes from one shared tooltip component. There is one implementation and one look: no hand-written tooltip, no wrapper over the library, no library parts assembled by hand at a call site, no separate portal tooltip for clipped names and no browser `title` popup, because separate mechanisms each bring their own look and their own speed. |
 | SHELL-7b | The component fixes what a call site must not re-decide: appearance, stacking above other layers, dismissal on Escape, closing when the pointer leaves the trigger, and opening on focus only from the keyboard: focus that the product hands back to a control, such as a window closing, shows no tooltip, whether a key press or a mouse action closed the window, so the next Escape reaches the window behind it. A call site chooses only reveal delay, side and alignment, the wide wrapping variant, and whether there is any content at all - empty content renders the trigger untouched. |
 | SHELL-7c | Opening a tooltip from code is not offered. A capability with no consumer is not a feature in reserve, it is untested code that constrains every future change to the component. Anything a task depends on belongs in the interface, not behind a hover. |
+| SHELL-7e | One tooltip is excepted from SHELL-7b and SHELL-7c: that of Copy logs in the console. It opens on the click to say what was copied, and after a partial copy it holds the link `Download All`, stays while the pointer is on it, and is reached with Tab. Nothing depends on it, because Download logs stands beside it (CONS-4). |
 | SHELL-8 | The navigation sidebar carries no search field. A search box that accepts text, advertises a shortcut, and does nothing teaches a reader that the product is unfinished. The collapsed rail loses its search icon with it; the expand control at the bottom of the rail is the way back. |
 | SHELL-9 | A layout choice the user makes is remembered for the browser session (REQ-5.2.1.50): a section, group, card, panel, view or floating window they open, close, show, hide, resize, move or switch comes back the same when they return to the page and after a page load in the same tab; a new tab starts from the defaults. Until the user chooses, the default and any rule that opens a control on its own still apply. A choice WAVE already keeps longer in the browser (the sidebar, the theme, the columns of the list pages) stays kept that way; the columns of the Suite, Regression and run detail tables last for the browser session. |
 | SHELL-10 | A Save keeps only what the form shows (REQ-4.7.16). A field, row or section hidden by another choice on the form holds nothing after Save: its value goes back to its default and a password stored in it is removed, so nothing comes back when the choice is reversed later. This holds for every form: the Settings pages (the proxy while it is off or follows the WAVE host's settings, the backup schedule while it is off) and the block configuration dialog, which stores nothing for a hidden parameter at save, so it shows its default again when it shows (FIELD-2, FIELD-8). A field shown faded or disabled is still shown and keeps its value. A row that reads another text in place of its value does not show the value and counts as hidden at Save: the HTTP block's Proxy row on a remote host (HTTP-13). |
+
+## Run Console
+
+| ID | Decision |
+|----|----------|
+| CONS-1 | The live Workbench, the Workbench history and the Execution page share one console: Show, Copy logs, Download logs, Display Options and the right-click menu. Each holds its own lines. A report's Logs panel is separate and keeps its own controls (RVIEW-9) |
+| CONS-2 | Scrolling back loads the lines of every run since the Test or Function was opened or its console was last emptied; the newest lines are always ready. No notice speaks about lines the browser let go |
+| CONS-3 | Lines, status, results, files, changed options and both "Don't ask again" choices go when the Test or Function closes, whichever way |
+| CONS-4 | Copy logs: a check for two seconds and a tooltip `Copied <N> lines`; after a partial copy `Copied the last <M> of <N> lines` with the link `Download All`. No toast |
+| CONS-5 | Download logs, an icon right of Copy logs: with nothing filtered a click downloads; with Show raised, Errors only on or System Logs off, a menu offers `Download All` and `Download Visible`, each with its line count |
+| CONS-6 | Downloads are `.log` text files named after the Test, Function or execution and the time, with the lines as Copy Rows gives them |
+| CONS-7 | Ctrl+C copies exactly the selection. The right-click menu has WAVE's menu style with an icon at the left of every item: `Copy Selection`, `Copy Row` or `Copy Rows`, `Download Row` or `Download Rows`; Copy Selection is gray with its icon when nothing is selected. A right-click outside the selection acts on the clicked row |
+| CONS-8 | Display Options has no title: `Columns` (Timestamps, Level, Source), `Lines` (System Logs), Text Size as one joined control, then `Manage Defaults` with `Restore Defaults` at its right end while an option differs. Dividers stand above Lines, Text Size and Manage Defaults; the switches are the small size |
+| CONS-9 | Display options start from the defaults in Settings. A change holds until the Test or Function closes, in history and on the Execution page until the page is left |
+| CONS-10 | Log Level decides what is written and Show what is displayed. Log Level is in the Workbench only |
+| CONS-11 | Show lists only the levels that were written or are being written, and starts at the lowest of them |
+| CONS-12 | The source column is 20 characters wide at first, so a short Block name such as Shell Script shows whole |
+
+## Shared Blocking Window
+
+| ID | Decision |
+|----|----------|
+| WIN-1 | Every window that blocks the page is the shared one: it appears and leaves at once, only the backdrop fades in, it has no resize corner, and on a low screen it scrolls inside. Floating sheets keep their resize corner |
 
 ## Plugin palette groups
 
@@ -1539,14 +1597,14 @@ Quick Insert offers two halves of one catalog. The built-in half - every plugin,
 |----|----------|
 | TDATA-1 | Test data belongs to exactly one test. It lives in a per-test folder in a storage zone beside the artifacts, created on the first upload, removed when the test is deleted, copied when the test is cloned, carried by test export and import (a test with files exports as an archive holding the document and the files, and import accepts that archive as well as the bare document) and by backup and restore inside the existing tests entity. A block references a file as `testdata://folder/name`, relative to the running test's own folder; a suite or regression child resolves against its own test's folder; a Function run without a test has no test data. There is no shared library, no configured root and no page |
 | TDATA-2 | Test data is read-only to blocks, in three layers: a write, move or delete whose target is `testdata://` or whose resolved path lies anywhere inside the test data zone - any test's folder, not only the running test's - is refused however it was addressed (File I/O, Excel, K8s Copy, SFTP Download, HTTP download alike); files are stored without write permission and only WAVE's own upload, rename, delete, folder creation, clone, restore and reset lift it; and while any execution of the test is in progress (alone or inside a suite or regression, tracked or in the workbench) upload, rename, delete and folder creation are refused with a message naming the test. A Shell Script or Shell Exec process that writes into test data is refused by the same file permissions and fails with the operating system's "Permission denied" |
-| TDATA-3 | A "Test Data" chip with a folder icon sits on the canvas breadcrumb bar left of the Artifacts chip, the same size, with no count badge and the same visibility gating; it opens the Test Data sheet |
+| TDATA-3 | A "Test Data" chip with a folder icon sits on the canvas breadcrumb bar left of the Artifacts chip, the same size, with no count badge and the same visibility gating; it opens the Test Data sheet. A Function opened on its own has no chip, since it has no test data (TDATA-1); a Function opened from inside a Test keeps it |
 | TDATA-4 | The Test Data sheet is a floating sheet of the DraggableSheet family, 480 px wide: header with a folder icon, the title "Test Data", Upload and New folder as small text buttons, then Refresh and Close icon buttons; a filter row ("Filter files…" and "N files - size"); the tree directly under it with no section headers - folders collapse and show their aggregate size, file rows show the type tile, a mono name and the size; every row carries Copy path, Download and a kebab; a footer note. Upload and New folder act on the selected folder, or the root when none is selected; files dropped on the tree upload to the root, dropped on a folder row upload into it |
 | TDATA-5 | Row actions: the kebab of a file and of a folder offers Rename and Delete; Delete asks a simple confirmation; an upload over an existing name asks Replace or Cancel; New folder and Rename share one Name field; a refusal because the test is running shows the server's message inline. Artifact rows offer Download, Delete and Copy path |
 | TDATA-6 | Empty state: "No test data yet" over "Upload the files this test reads. Reference them as testdata:// paths where a block reads a file." with an "Upload files" button. The footer reads "Reference a file as testdata://folder/name. Blocks read test data; they never change it." An unsaved new test shows "Save the test first to add files." with Upload and New folder disabled |
 | TDATA-7 | Copy path is an inline copy button placed before Download on every file row and folder row in the Artifacts drill, the Session Artifacts sheet and Test Data. It copies `artifact://path` or `testdata://path`, swaps to a check icon for two seconds with a screen-reader announcement, and never toasts, matching the app's copy idiom |
 | TDATA-8 | A parameter descriptor marks a value as a file reference in one of four modes fixed per field: file, file-or-folder, folder, save-as. The row gains a Browse icon button between the value field and the expression toggle, hidden in expression mode and on read-only canvases. Inside a Remote Execution body Browse is hidden only for a block that runs on the execution host; a block that runs on WAVE inside a body (the L badge) keeps it, because its paths are WAVE paths. Browse opens one floating picker sheet of the config sheet's sub-editor family (the value editor and cipher picker shell, 520 px), whose primary button reads Select in every mode: file is titled "Choose a file" and selects files; file-or-folder is titled "Choose a file or folder" and selects whichever of the two is picked; folder is titled "Choose a folder" and shows files muted, selecting folders; save-as is titled "Save as" and lists the session's artifacts only under the hint "Folders and files in this session's artifacts" |
 | TDATA-9 | Picker body: tabs Test Data and Artifacts (save-as has no Test Data tab; a field marked artifacts-only drops it too); the Test Data tab lists this test's files with a filter and Upload; single click selects, double click chooses, Enter confirms; save-as has a Name field under the tree - picking a folder keeps the Name, picking a file takes its name, and for Copy and Move the Name is preset to the source's file or folder name; every mode ends with a Reference line showing the exact value that will be written - the scheme of the tab in front, fixed (`testdata://` on Test Data, `artifact://` on Artifacts, the only tab of save-as and of an artifacts-only field), then the path under it, which can be typed - and Cancel; each tab keeps its own path, the picker opens on the tab of the scheme the field holds, a field value under neither scheme opens with an empty path and stays until Select, and a path outside both schemes is typed in the field itself, not through Browse. The Artifacts tab states that a block reads only what an earlier block in the same run wrote; its empty state reads "Files this session wrote appear here. Type a path an earlier block writes." |
-| TDATA-10 | Fields with Browse: File I/O Read Path (file); Write Path, Copy and Move Destination, Create folder Path (save-as); Copy Source, Delete Path, Stats Path (file-or-folder); Move Source (file-or-folder, artifacts only); List Path (folder); HTTP File Source and multipart file parts (file) and File Path, the download target, with no separate file-name setting (save-as; empty keeps the automatic name and location, an explicit path replaces an existing file, an automatic name keeps its numbered suffix); Excel Workbook on Read (file) and on Write (save-as); K8s Copy's path outside the pod, Source when To Pod (file-or-folder) and Target when From Pod (save-as); Helm Install and Upgrade Chart (file-or-folder; a WAVE-side file or folder is resolved before helm is invoked when the block runs on WAVE, and helm's single-argument model of name, path or OCI reference is kept); Shell Script's Script File (file); Python Script File (file); Netcat File (file); SFTP Upload Source (file-or-folder) and Download Destination (save-as); Shell Script and Shell Exec Working Directory (folder). Not Browse: SSH Script working directory, SFTP server-side paths, pod-side paths, certificates and keys, K8s Apply manifest, CSV and Excel schema source |
+| TDATA-10 | Fields with Browse: File I/O Read Path (file); Write Path, Copy and Move Destination, Create folder Path (save-as); Copy Source, Delete Path, Stats Path (file-or-folder); Move Source (file-or-folder, artifacts only); List Path (folder); HTTP File Source and multipart file parts (file) and File Path, the download target, with no separate file-name setting (save-as; empty keeps the automatic name and location, an explicit path replaces an existing file, an automatic name keeps its numbered suffix); Excel Workbook on Read (file) and on Write (save-as); K8s Copy's path outside the pod, Source when To Pod (file-or-folder) and Target when From Pod (save-as); Helm Install and Upgrade Chart (file-or-folder; a WAVE-side file or folder is resolved before helm is invoked when the block runs on WAVE, and helm's single-argument model of name, path or OCI reference is kept); Shell Script's Script File (file); Python Script File (file); Netcat File (file); SFTP Upload Source (file-or-folder) and Download Destination (save-as); Shell Script and Shell Exec Working Directory (folder). Not Browse: SSH Script working directory, SFTP server-side paths, pod-side paths, certificates and keys (the CA Certificate, Client Certificate and Client Key rows of the HTTP, SQL and OpenSearch blocks still take a typed `testdata://` or `artifact://` reference, REQ-4.5.16), K8s Apply manifest, CSV and Excel schema source |
 | TDATA-11 | File-type tiles cover spreadsheet (csv, xlsx, xlsm, xls), code (xml, yaml, yml, py, sh, js, ts), text (txt, log, md), image (png, jpg, jpeg, gif, svg) and archive (zip, tar, gz, tgz) in addition to json, html and the error summary; anything else is the document tile |
 | TDATA-12 | The MCP surface lists a test's files, writes a file (text or base64), creates a folder, renames and deletes through the same service with the same messages and the same running-test refusal; recipe validation, creation and amendment warn when a `testdata://` literal names no file in the target test (creation warns for every literal, since files come after the test); the recipe guide documents the file forms with a worked example |
 | TDATA-13 | Changing a test's files requires holding that test in the workbench, the same rule that governs the canvas and the variable manager. A session that follows the holder reads the files and cannot change them: it keeps Copy path and Download, loses Upload, New folder, drag and drop and the row menu, and carries a line saying only the session holding the test can change its files |

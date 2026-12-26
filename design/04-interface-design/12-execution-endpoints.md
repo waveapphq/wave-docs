@@ -20,7 +20,7 @@ Execution control and monitoring endpoints provide lifecycle operations for test
 
 **Runtime Variable Snapshot**: Execution-specific variable endpoints return the current runtime state of variables within an active execution context. Unlike static variable management endpoints that operate on entity definitions, runtime snapshots reflect values as modified during execution including plugin outputs and computed results. Secret variables return masked placeholders preserving security while indicating presence. Runtime snapshots support debugging scenarios where current state inspection guides troubleshooting decisions.
 
-**Log Retrieval**: Log endpoints provide access to execution output captured during processing. Log responses include timestamped entries with severity levels spanning debug, info, warning, and error classifications. Log filtering by level enables focused retrieval of significant events. Log entries include source attribution identifying the originating block or plugin. Log retention follows artifact lifecycle policies.
+**Log Retrieval**: Log endpoints provide access to execution output captured during processing. Log responses include timestamped entries with severity levels spanning debug, info, warning, and error classifications. Filtering by level, by errors only and without system lines enables focused retrieval of significant events; the filter applies before a page is cut, and each response carries the counts of all, visible and error lines. Log entries include source attribution identifying the originating block or plugin. Log retention follows artifact lifecycle policies.
 
 **Timeline Analysis**: The report carries the execution timeline (see 4.14).
 

@@ -41,7 +41,7 @@ The configuration management system provides centralized control over applicatio
 **Key Configuration Categories**
 - Server settings: API host, port, timeout configurations
 - Storage settings: artifacts directory path, file storage locations, backup paths
-- Logging settings: log level, format
+- Logging settings: WAVE log level, run log level, format
 - Integration settings: external service endpoints, timeouts, retry policies
 - Security settings: CORS origins, credential storage paths, encryption parameters
 
@@ -176,7 +176,7 @@ The request/response logging middleware provides comprehensive audit trail capab
 - Request/response body size limits to prevent memory exhaustion
 
 **Filtering and Configuration**
-- One log level per WAVE, set in its config file and changed in Settings (REQ-4.7.18)
+- One level for WAVE's own log and one for what runs write, both set in the config file and changed in Settings (REQ-4.7.18)
 
 **Correlation and Tracing**
 - One identifier per request, made once and shared by request logging and error handling

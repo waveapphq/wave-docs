@@ -65,7 +65,7 @@ Light mode is the primary theme for WAVE, providing optimal readability and a cl
 |-------|-----|--------------|-------|
 | Border Default | `#E4E4E7` | `--color-border-default` | Card borders, dividers |
 | Border Subtle | `#F4F4F5` | `--color-border-subtle` | Subtle separators |
-| Border Strong | `#A1A1AA` | `--color-border-strong` | Focus rings, active states |
+| Border Strong | `#A1A1AA` | `--color-border-strong` | Input hover borders, active states |
 
 **Primary Accent (Blue)**
 
@@ -151,7 +151,7 @@ Light mode is the primary theme for WAVE, providing optimal readability and a cl
 |-------|-----|--------------|-------|
 | Border Default | `#27272A` | `--color-border-default` | Card borders, dividers |
 | Border Subtle | `#1F1F23` | `--color-border-subtle` | Subtle separators |
-| Border Strong | `#3F3F46` | `--color-border-strong` | Focus rings, active states |
+| Border Strong | `#3F3F46` | `--color-border-strong` | Input hover borders, active states |
 
 **Primary Accent (Blue)**
 
@@ -473,11 +473,25 @@ transition: all 150ms cubic-bezier(0.4, 0, 0.2, 1);
 |-------|-------|
 | Default | Border: `--color-border-default` |
 | Hover | Border: `--color-border-strong` |
-| Focus | Border: `--color-primary`, Ring: 2px `--color-primary` at 20% opacity |
-| Error | Border: `--color-error-border`, Ring: 2px error at 20% opacity |
+| Focus | Border unchanged, Ring: 1px `--ring`, a neutral gray (REQ-5.2.1.33) |
+| Error | Border: `--color-error-border`; with the focus it keeps that border and gets the same gray ring |
 | Disabled | Background: `--color-bg-muted`, opacity: 0.5, cursor: not-allowed; hover does not change the border |
 
 The Disabled state holds for every disabled text input and search input. Inside a row that is already faded as a whole (opacity 0.5, such as a Settings row whose feature is switched off), a disabled input takes none of the Disabled styles and looks as the row does, so it is never faded twice.
+
+##### REQ-5.2.1.33 One Focus Look for Every Field
+
+A person who clicks into a field, or reaches it with Tab, sees the same thing everywhere: a thin gray ring around the field, 1px in `--ring`, with the border unchanged (FIELD-17).
+
+| Kind of field | Where the ring stands |
+|---------------|-----------------------|
+| Text field, number field, multi-line field | Around the field |
+| Code box, such as an expression, JSON or script editor | Around the editor's frame |
+| Search box, on a page, in a panel or in a dropdown | Around the box, its icon and clear button included |
+| Select and other dropdowns that hold a value | Around the closed control |
+| Field that opens a list of tags | Around the field |
+
+A field with an error keeps its red border and gets the same gray ring, so the error stays in view while it is corrected. Buttons, rows, cards, switches, checkboxes, canvas Blocks and resize handles are not fields and keep their own focus look.
 
 ##### REQ-5.2.1.7 Search Boxes
 
@@ -490,6 +504,8 @@ Every box that searches or filters a list looks and works the same, so a person 
 | Name of the clear button | `Clear search`; in the Variable Manager `Clear filter` |
 
 A click on the clear button, or Enter or Space on it, empties the box, keeps the cursor there and brings the whole list back. It never picks a row of the list below.
+
+**Search inside a dropdown** (FIELD-18): A dropdown with a search opens with a bordered search box at its top, with 8px of space around it, the search icon inside at the left and the cursor in it. The list stands below the box. The box has the focus look of every field, never a bare line under the text.
 
 ##### 15.9.8.2.1 Field Primitives
 
@@ -579,7 +595,7 @@ Any new form that needs a text input adopts the appropriate specialized primitiv
 | Property | Value |
 |----------|-------|
 | Width | `sm`: 400px, `md`: 500px, `lg`: 640px, `xl`: 800px, `full`: 100% - 32px |
-| Max Height | 90vh |
+| Max Height | 85vh; the Run window 90vh |
 | Padding | 24px (`space-6`) |
 | Border Radius | 12px (`rounded-xl`) |
 | Shadow | `shadow-lg` |
@@ -590,6 +606,22 @@ Any new form that needs a text input adopts the appropriate specialized primitiv
 - Header: 24px bottom margin, flex with close button
 - Body: Scrollable if needed, 24px bottom margin
 - Footer: Flex end, button gap 12px
+
+##### REQ-5.2.1.6 Shared Blocking Window
+
+Every window that blocks the page comes from one shared part, the Run window, Edit Profile, Create Profile and Copy Values included. The part owns the backdrop, the height limit, the focus and the way a window appears, so a rule changed there holds everywhere (WIN-1).
+
+| Rule | Behavior |
+|------|----------|
+| Appearing and leaving | The window appears at once and leaves at once, with no fade; only the backdrop fades in (15.9.7). Menus, popovers and tooltips keep their short fades |
+| Size | A blocking window has no resize corner. Floating sheets keep theirs |
+| Low screen | The window is as high as the shared limit and scrolls inside, so its buttons can always be reached |
+| Run window for a Suite or a Regression | 960 by 680px, 90% of a smaller screen, two columns with a line to drag between them (LISTRUN-16, LISTRUN-17) |
+| Run window with one column | Keeps its own width and height rule (ENV-3) |
+| Edit Profile and Create Profile | Scroll as a whole, title and buttons included |
+| Focus | Goes into the window at opening and back to what opened it at closing |
+
+Other pieces that several pages use are shared the same way: one part remembers the columns of the detail tables, one part draws a section that opens and closes, and one check decides whether a name is cut and needs a tooltip.
 
 ##### 15.9.8.6 Toasts/Notifications
 
@@ -649,6 +681,8 @@ The component owns the behavior a call site must not re-decide:
 | Stacking above other layers | A tooltip that can be covered is a bug, not a preference |
 | Escape dismisses | Consistent escape behavior across every overlay in the product |
 | Closes when the pointer leaves the trigger | The popup is a label, not a surface to move onto |
+
+**The one exception** (SHELL-7e): The tooltip of Copy logs in the console opens on the click, to say what was copied. After a partial copy it holds the link `Download All`, so it stays open while the pointer is on it, Tab reaches the link and Escape closes it. The same download is always offered by the Download logs button beside it, so nothing depends on the tooltip.
 
 What a call site may choose:
 
@@ -963,6 +997,7 @@ This design system addresses the following requirements:
 
 | Requirement | Coverage |
 |-------------|----------|
+| REQ-5.2.1.6 | Shared blocking window ✓ |
 | REQ-5.2.1.7 | Modern design system with consistent styling ✓ |
 | REQ-5.2.1.8 | Light and dark theme support ✓ |
 | REQ-5.2.1.9 | Professional color palette with semantic colors ✓ |
@@ -970,6 +1005,7 @@ This design system addresses the following requirements:
 | REQ-5.2.1.11 | Icon library integration (Lucide) ✓ |
 | REQ-5.2.1.12 | Smooth animations and micro-interactions ✓ |
 | REQ-5.2.1.17 | Responsive layout (desktop breakpoints) ✓ |
+| REQ-5.2.1.33 | One focus look for every field ✓ |
 | REQ-5.2.1.34 | Sufficient color contrast ratios |
 
 ---

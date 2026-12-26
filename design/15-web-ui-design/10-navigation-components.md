@@ -99,6 +99,7 @@ A layout choice is a choice about how a page is arranged or which part of it is 
 | Sections, sidebars and views of the Suite, Regression, Execution, Artifact, Report and Function pages, and the Console of the Execution page | The page, the same for every Suite, Regression, run and Function |
 | The columns of the Suite, Regression, Suite run and Regression run tables | The table, the same for every Suite, Regression and run |
 | Entries per page | The table |
+| The width of the Environment column in the Run window | The window, the same for every Suite, Regression and run |
 | An opened Suite of a Regression run | The run and the Suite |
 | A group of versions on the Function page | The Function and the major version |
 | A folder in a file tree | The run for Logs and Files; the Test for Test Data, where the sheet and the File picker share the choice, and for session artifacts |
@@ -109,6 +110,6 @@ A layout choice is a choice about how a page is arranged or which part of it is 
 
 **A choice in the page address**: A list page whose address holds a number of entries per page shows that number, so a shared link looks the same for everyone. With none in the address, the remembered number applies, then the default.
 
-**Choices kept longer**: A choice WAVE already keeps in the browser beyond the session - the sidebar and its sections, the theme, the time zone, the columns of the list pages, the place and size of variable watchers and of the Add and Edit variable windows, the width of the expression editor, console display settings - stays kept that way. The columns of the Suite, Regression and run detail tables last for the browser session. The browser session is the least any layout choice is remembered for.
+**Choices kept longer**: A choice WAVE already keeps in the browser beyond the session - the sidebar and its sections, the theme, the time zone, the columns of the list pages, the place and size of variable watchers and of the Add and Edit variable windows, the width of the expression editor, the width of the console's source column - stays kept that way. The columns of the Suite, Regression and run detail tables last for the browser session. The browser session is the least any layout choice is remembered for.
 
 **Not a layout choice**: Which dialog is open, what a form field holds, what is selected, where a list is scrolled, and list filters are not remembered by this rule. A floating sheet that was open at a page load is not opened again; it keeps its place and size for the next opening. The Mode (Initial, Current, Compare) and the Format of a variable window pick which value is shown and how it is read, so they start over at each opening.

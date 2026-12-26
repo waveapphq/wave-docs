@@ -32,7 +32,7 @@ The canvas page provides a dedicated full-screen workspace for visual workflow e
 |-------|----------|---------------|----------|
 | Navigation | Left edge | 200px expanded, 56px collapsed | Viewport-responsive (see below) |
 | Block Palette | Left of canvas | 260px expanded, 64px collapsed | User-collapsible; its open state is kept for the browser session (REQ-5.2.1.50) |
-| Canvas + Console | Center | Fills remaining | Console expands upward, resizable 100-600px |
+| Canvas + Console | Center | Fills remaining | Console expands upward, resizable from 100px to 60% of the window height |
 | Variable Manager | Right edge | 320px expanded, 64px collapsed | User-collapsible, resizable from 240px to 60% of the area beside the palette |
 
 **Panel Resize Mechanism**: The Console and Variable Manager panels use `react-resizable-panels` (shadcn `resizable` primitive) for drag-to-resize behavior. The canvas area is wrapped in a nested `ResizablePanelGroup` structure: an outer horizontal group (Canvas+Console | Variable Manager) containing an inner vertical group (Canvas | Console). The Block Palette sits outside the resize group - it uses its own expand/collapse toggle (64px ↔ 260px) and does not support drag-to-resize. Resize handles provide keyboard accessibility (Tab, Arrow keys). Individual panel collapse/expand remains controlled by each panel's toggle button.
@@ -72,14 +72,15 @@ The canvas toolbar provides primary actions for workflow editing and execution. 
 | Edit | Left (after Close) | Save | Persist changes |
 | History | Left (after Edit) | Undo, Redo | Undo/redo history |
 | Environment | Right | Environment selector | Runtime context selection |
-| Execution | Right (after Environment) | Debug options, Debug, Run | Test execution controls |
+| Execution | Right (after Environment) | Debug, Runtime Options, Run | Test execution controls |
 
 **Left Side Layout**: Close | Save | Undo Redo (with separators between Close/Save and Save/History groups)
 
 **Close Action**: The close button (×) dismisses the active workflow and returns to the parent list:
 
 - Always visible on all canvas pages (including drafts)
-- Triggers unsaved changes dialog if workflow is dirty
+- Asks first when there are unsaved or unpublished changes or a finished run (REQ-5.2.1.23 in the feedback-patterns design); a Function opened on its own closes the same way as a Test
+- Clears the console, the run status and the files of what was open
 - Navigates back to Tests list (or parent context)
 - Disabled during execution (running/paused states)
 
@@ -108,7 +109,10 @@ The canvas toolbar provides primary actions for workflow editing and execution. 
 | Step Into | Hidden | Hidden | Visible, enabled |
 | Repeat Step | Hidden | Hidden | Visible, enabled |
 | Skip Block | Hidden | Hidden | Visible; disabled on a branching block |
+| Runtime Options | Enabled, between Debug and Run | Visible, enabled, right before Stop | Visible, enabled, right before Stop |
 | Focus Current | Hidden | Visible, enabled | Visible, enabled |
+
+While a run goes or is paused, Save and Edit show as icons only, with their names as tooltips.
 
 **Environment Button**: A button in the toolbar, with no chevron, opens the Environment window (REQ-5.2.1.28 One Environment list in every picker):
 
@@ -125,12 +129,13 @@ The canvas toolbar provides primary actions for workflow editing and execution. 
 
 "Run Scope" targets only the currently-opened scope; "Run All" always targets the outermost parent test from its Start node, regardless of where the user is viewing. Per-element execution (single-element runs and partial-graph "from Here" runs) lives on the right-click context menu, not on this split button - see Execution Monitoring § 15.6.5 for the menu inventory.
 
-**Debug Options**: A gear icon adjacent to Debug opens a popover with execution modifiers:
+**Runtime Options**: One button between Debug and Run opens the options of both (REQ-3.2.1.2 in Execution Monitoring):
 
-- "Pause on first block" checkbox
-- "Pause on errors" checkbox
-- Settings persist per user session
-- Gear icon highlights when options are active
+- `Log Level`, `Reset State on Run` and `Pause on Errors`, for Run and Debug
+- `Pause on First Block`, under the heading `Debug`, for Debug only
+- `Manage Defaults`, which opens the Workbench page of Settings > General, and `Restore Defaults`, shown while an option differs from its default
+- The button is blue while an option is on or Log Level was changed
+- A change holds until the Test or Function is closed
 
 #### 15.4.0.2 Canvas Breadcrumb Bar
 
@@ -224,14 +229,15 @@ The collapse-then-truncate cascade is preferred over per-segment shrinking becau
 
 **Reset Action**: The Reset button is always visible on the right side of the breadcrumb bar:
 
-- Clears all element execution states
-- Returns workflow to Idle status
+- Opens the Reset window, which always asks (REQ-5.2.1.23 in the feedback-patterns design)
+- Clears all element execution states and returns the workflow to Idle status
+- Clears the console lines, the values set by hand and the files as chosen in the window
 - Does not affect workflow structure or connections
 - Positioned left of status indicator
 - **Always visible** but **disabled** when status is idle, running, or paused
 - **Enabled** only after execution completes (passed, failed, stopped, skipped)
 
-**Right Cluster**: The right side of the bar reads, left to right, Test Data chip, Artifacts chip (with a count badge whenever the session holds artifacts), Reset, then the status indicator. Both chips share Reset's gating - present on the live Workbench canvas, absent on historical and read-only canvases (TDATA-3, ARTIF-14); the chips and the sheets they open are described in 15.6.4.4 and 15.6.4.5.
+**Right Cluster**: The right side of the bar reads, left to right, Test Data chip, Artifacts chip (with a count badge whenever the session holds artifacts), Reset, then the status indicator. Both chips share Reset's gating - present on the live Workbench canvas, absent on historical and read-only canvases (TDATA-3, ARTIF-14). A Function opened on its own has no Test Data chip, to read or to edit, because such a Function has no test data; a Function opened from inside a Test keeps it. The chips and the sheets they open are described in 15.6.4.4 and 15.6.4.5.
 
 ##### REQ-5.2.1.25 While a Test Opens
 
@@ -495,6 +501,10 @@ Note: The Function Lib button uses the same indigo color as the Functions nav it
 
 **Usage Tracking**: The palette maintains user-specific usage data to populate Recent and Most Used sections. This data persists across sessions to provide personalized quick access to frequently used elements.
 
+##### REQ-5.2.1.32 Names of the Closed Palette Strip
+
+The buttons of the closed palette strip are icons, so each has an accessible name that a screen reader reads and that equals its tooltip: `Search`, `Recent`, `Most Used`, `Controls`, `Plugins` and `Function Lib`.
+
 #### 15.4.1 React Flow Integration
 
 ##### REQ-3.1.1.1 Drag-and-drop interface for block arrangement
@@ -516,7 +526,7 @@ The drag-and-drop interface enables visual workflow construction through direct 
 
 **Start Point**: Each canvas (a Test's flow, a Function's flow) has an intrinsic start point that appears automatically when the canvas is created. The start point is not draggable - it represents the entry into execution flow and must connect to the first child element.
 
-**Canvas Drop Zone**: The workflow canvas accepts elements from the palette or repositioned from other locations. A dot grid background aids spatial orientation. Drop operations position elements at the cursor release point.
+**Canvas Drop Zone**: The workflow canvas accepts elements from the palette or repositioned from other locations. A dot grid background aids spatial orientation. A dropped element lands with its center at the cursor release point.
 
 **Canvas Navigation**: The canvas supports pan and zoom for navigating larger workflows:
 
@@ -543,7 +553,7 @@ Pan and zoom operate smoothly during all canvas interactions including drag oper
 
 **Follow Changes**: While mirroring another holder's session, a viewer can turn on Follow Changes from the watch banner. The viewport then re-centers automatically on whatever block just changed - the block the assistant places during a live build or adds or changes during a watched change, or any block the holder moves or edits - re-firing on each change, including a repeated change to the same block, and drilling into a function's interior when the changed block is nested there. While it is on, it takes the place of the build framing. The block that changed carries a one-shot highlight ring on each change. Panning does not turn following off; only toggling it off does. Following only moves the viewport and never takes control, so a watcher can track a live build without interrupting it.
 
-**Drag Visual Feedback**: While a Block is dragged from the palette, the canvas draws the Block card as it will land and the browser's own drag image is hidden. The preview is 240 pixels wide at the canvas zoom, its top left corner at the pointer, and follows the pointer; opacity reduction (50%) and subtle scale increase (1.02×) distinguish it from placed elements. Every drag source inside the palette shows this preview: list and grid items, the collapsed rail flyouts and "+ New Function". Drags from the Function Library and Quick Insert keep their own look. The preview is decorative and hidden from screen readers; it appears at 1.02× at once, with no scale animation, and it is gone after the drop or a canceled drag. The cursor changes to grabbing during drags and indicates not-allowed over invalid targets.
+**Drag Visual Feedback**: While a Block is dragged from the palette, the canvas draws the Block card as it will land and the browser's own drag image is hidden. The preview is 240 pixels wide at the canvas zoom, its center at the pointer, and follows the pointer; the Block lands with its center there too, at any zoom; opacity reduction (50%) and subtle scale increase (1.02×) distinguish it from placed elements. Every drag source inside the palette shows this preview: list and grid items, the collapsed rail flyouts and "+ New Function". Drags from the Function Library and Quick Insert keep their own look. The preview is decorative and hidden from screen readers; it appears at 1.02× at once, with no scale animation, and it is gone after the drop or a canceled drag. The cursor changes to grabbing during drags and indicates not-allowed over invalid targets.
 
 **Drop Target Indication**: Drop target feedback includes a highlight zone at the drop position and insertion indicators when dragging near existing elements, showing where new elements will connect.
 
@@ -556,7 +566,7 @@ Pan and zoom operate smoothly during all canvas interactions including drag oper
 **Canvas Drop Handler Flow**: When a user drops an element from the palette onto the canvas:
 
 1. Canvas receives drop event with `application/wave-block` data containing element type and metadata
-2. Drop position is calculated relative to canvas viewport
+2. Drop position is calculated relative to canvas viewport, so the Block's center is at the pointer
 3. New block is created with unique ID, position, and element type data
 4. Block appears on canvas at drop location with default label
 5. If dropped near start node output or another block's output handle, edge auto-connects
@@ -915,7 +925,7 @@ Both states share dashed borders but differ in permanence and opacity. Disable s
 | Failed | Enabled |
 | Stopped | Enabled |
 
-Activating Reset from the context menu shows the same confirmation dialog as the breadcrumb bar Reset. After confirmation, all element execution states clear and the workflow returns to idle status.
+Activating Reset from the context menu opens the same Reset window as the breadcrumb bar Reset (REQ-5.2.1.23 in the feedback-patterns design). After confirmation, all element execution states clear, what is ticked in the window clears with them, and the workflow returns to idle status.
 
 #### 15.4.1.6 Canvas Keyboard Shortcuts and Mouse Interactions
 
@@ -1426,6 +1436,7 @@ When validation needs to surface findings to the user, a single non-dismissible 
 | Save attempt blocked | Cannot Save Test | Close, and Fix All when an issue is an undeclared variable |
 | Run attempt blocked | Cannot Run Test | Close, and Fix All when an issue is an undeclared variable |
 | Debug attempt blocked | Cannot Debug Test | Close, and Fix All when an issue is an undeclared variable |
+| Run or Debug of a Function opened on its own blocked | Cannot Run Function, Cannot Debug Function | As for a Test |
 | Load with fatal error | Cannot Load Test | Close (navigates to the tests list), Delete Test |
 | Load with invisible (auto-fixable) errors | Test Issues Found | Close (keeps the test open), Fix All |
 | Publish attempt blocked | Cannot Publish Function | Close |
@@ -1608,6 +1619,8 @@ Dependency resolution at the library level is what enables the circular-dependen
 The library entry is validated atomically as part of publish. Two validation passes run before the entry is written: a structural pass (inputs and outputs have names and types, names are unique within the Function's parameter namespace, the workflow is well-formed) and a graph pass (the new dependency graph remains acyclic across the entire library). Either pass returning errors aborts the publish. When the errors belong to Blocks inside the Function, the Unified Validation Modal titled "Cannot Publish Function" lists one row per error with its Block and message, over the publish dialog that stays open behind it (§ 15.4.6); this holds for the first publish, the edit-mode publish and the publish from the library View. A refusal with one message and no Block, such as a name already taken or a circular use, stays a one-line error in the publish dialog.
 
 The structural validator is the same one used by the Function-canvas save flow (the REQ-3.1.1.5 path) so a Function that passes Test-level validation does not need to re-prove its body shape at publish time - only the library-level invariants (name uniqueness case-insensitive, version well-formed, dependency graph acyclic across the library) need fresh checks.
+
+**Missing settings while a Function is edited**: While a library Function or a Shared Function is edited, a Block in its body that misses a required setting shows the same alert as on a Test and in a Local Function: the badge `Configuration incomplete` with the list of what is missing (§ 15.4.6). For a Function edited from inside a Test, the Function Block that holds it shows the alert too. Run and Debug of a Function opened on its own are refused while such a Block exists, with the window a Test gets, titled `Cannot Run Function` or `Cannot Debug Function`, naming the Block and the setting.
 
 ##### REQ-5.2.1.38 Function library browser (extension of § 15.4.0.5 Block Palette)
 
