@@ -129,7 +129,9 @@ The global error handling middleware provides consistent, structured error respo
 - Sensitive information filtering from error messages and stack traces
 - Generic error messages for internal server errors in production
 - Detailed error information exposure only in development mode
-- Secure logging of full error context for operational debugging
+- Error context in the server log for operational debugging, without file content or secret values from the request (REQ-6.4.1)
+- A log text of its own for an import file that cannot be read: the answer quotes the broken line to the person who sent the file, and the log names only the line number
+- WAVE's own errors logged by their message, with no traceback
 
 **Integration Points**
 - Centralized exception handling for all FastAPI routes and dependencies

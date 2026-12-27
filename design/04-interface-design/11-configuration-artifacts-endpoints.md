@@ -55,3 +55,15 @@ Test data belongs to one test, so every test data endpoint lives under that test
 **Running-Test Refusal**: While any execution of the test is in progress - alone or as a child of a suite or regression, tracked or in the workbench - upload, folder creation, rename and delete are refused with a conflict status (409) and a message naming the test, carrying the execution identifiers involved in the same shape the test delete guard uses. An unknown test answers not found (404) on every endpoint.
 
 **Lifecycle and Reset**: Deleting a test removes its test data with it and cloning copies it (see 4.6); export, import, backup and restore carry each test's files with the test document (see 4.13). A clone copies what a link inside the folder points at as its content, and leaves out every link whose real location lies outside the test's folder, every link back into a folder the copy is already in, and every link that leads nowhere. Deleting a test whose folder is a link removes only the link and never touches its target. The administrative reset offers a test data scope that empties the whole zone across every test. The MCP test data tools go through the same service as these endpoints, so they answer with the same messages and observe the same refusals.
+
+#### 4.11.4 Settings Endpoints
+
+Two settings of this WAVE have endpoints of their own under `/settings`. Each is read and saved at one address, and Settings > General uses both. They are settings, not admin features, so they work whether or not admin mode is allowed (see 4.17.1).
+
+##### REQ-4.7.18 Log level from the config file
+
+`/settings/log-level` returns the log level in force and saves a new one, which applies at once and is written to the config file.
+
+##### REQ-3.1.3.17 System-wide secret reveal controls
+
+`/settings/secret-masking` returns the four reveal controls and saves them; a saved change applies to every surface at once and is written to the config file.
