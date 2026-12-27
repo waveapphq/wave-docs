@@ -5,7 +5,6 @@
 The assert control evaluates a set of typed assertions against runtime variable values and routes execution based on the result. It operates purely on variables already in scope - upstream plugins (JSON, XML, HTTP, etc.) extract and store values; the assert control validates them.
 
 ##### REQ-3.3.1.1 Exact string matching
-##### REQ-3.3.1.2 Regular expression patterns
 ##### REQ-3.3.1.4 Count-based validations (equal, less, greater)
 
 **Assertion Row Types**: Each assertion row is either literal (variable + type + operator + value) or expression (a single boolean Python expression). A literal row's compare value is a plain value, an expression, or - where it is text - a template whose `{{ }}` parts are filled in each time the row is checked; it is never null. The rows are drawn and checked as the Condition Rows subsection of the Visual Workflow Builder design (15.4.2) describes. Multiple rows are combined using AND/OR logic with optional grouping for precedence. The overall result is a single `passed` boolean.
@@ -24,6 +23,24 @@ The assert control evaluates a set of typed assertions against runtime variable 
 **Typed values**: `length equals` compares the item count as a number, and `contains` and `does not contain` on an array compare typed values, so the integer `3` and the text `'3'` are different items.
 
 Expression rows accept any Python boolean expression referencing in-scope variables, with AST-based validation at design time. The save check reads every row at any group depth as it reads a Block field: an expression row or compare-to expression that reads an undeclared variable or would change data is refused at Save, as the run refuses it.
+
+##### REQ-3.3.1.2 Regular expression patterns
+
+A "matches regex" check compares text with a regular expression in Python's syntax. The matching rules below are the same for every pattern a person writes: the check in Assert, If/Else, Switch, While and Wait Until, the CSV and Excel filters, a table's `matches_regex` in any expression, the pass and fail patterns of Shell Script, Shell Exec and Python, and the File I/O List pattern. A pattern that is not valid is reported by the message of the place it is used in. The proxy's address list is not part of this and keeps its own guard.
+
+**Slow Patterns**: Some patterns take very long on some texts. Such a pattern runs until it finishes and then gives its ordinary result. It is no error, and WAVE shows no message for it. Only the run it belongs to waits, that run's other Parallel lanes included; every other page, run and request is answered at normal speed.
+
+**Time Limit**: WAVE sets no time limit on a match. The only limit is a Timeout set on the Block itself, a script Block's or a Wait Until's: when it passes during a match, the match ends and the Block gives up with its ordinary timeout outcome and message. A Block without a Timeout has no limit, and a setting that is resolved before a Block starts is not under that Block's Timeout.
+
+**Stop**: A Stop during a match ends the run at once, without waiting for the match. Nothing of the stopped Block reaches the run afterwards: no variable, no console line and no failure.
+
+**Pattern Process**: On the WAVE host a pattern is matched in a process of its own, because a match inside WAVE's own process would hold up everything else WAVE does and could not be ended early. The process starts when a Block first needs a pattern, serves all of that Block's patterns and ends with the Block. A container that checks between other Blocks (While, Switch, Wait Until) holds one process from its first pattern until the container ends. An expression evaluated outside a run gets a process for that one evaluation. The process holds only the pattern and the text it is sent, writes nothing to disk, and gets neither on its command line.
+
+**No Process Left Behind**: No pattern process outlives its Block, whichever way the Block ends: a finish, a failure, a Timeout, a Stop, a Parallel lane cut short by another lane or by its time limit, or a round cut short by Wait Until. In each of these WAVE waits until the process is gone. The process runs under the same watchdog as a script Block's, so it also ends when WAVE itself crashes or is killed, even in the middle of a match.
+
+**Results Unchanged by Waiting**: While a match runs, console lines and variable updates keep arriving, and results and their order do not depend on how long a match takes. The expressions of one run are evaluated one at a time and a variable write from another lane waits its turn, so lanes that share variables never disturb each other.
+
+**Remote Host**: On a remote host a Block already runs in a request process of its own, so it matches there and starts no second process. Both places use Python's standard engine, so a pattern gives the same result in both. A Python Block's Timeout ends a match there as well, and a Stop ends the request process.
 
 ##### REQ-3.3.1.5 Configurable failure behavior (stop/continue)
 

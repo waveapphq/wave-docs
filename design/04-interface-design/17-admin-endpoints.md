@@ -26,11 +26,15 @@ Configuration follows the existing WAVE naming convention with the WAVE_ prefix.
 
 The system operates in one of three security states based on the combination of deployment gate and runtime activation:
 
-- State 1 (Fully Disabled): When the deployment gate disallows admin mode, all admin endpoints return HTTP 404 Not Found as if the API does not exist. This conceals the existence of admin capabilities from potential attackers. This is the default state for production deployments.
+- State 1 (Fully Disabled): When the deployment gate disallows admin mode, all admin endpoints return HTTP 404 Not Found as if the API does not exist. This conceals the existence of admin capabilities from potential attackers. This is the default state for production deployments. The answer is exactly that of an unknown address whatever the request holds - a valid body, values of the wrong type, broken JSON or no body - because the gate decides before the body is read.
 
 - State 2 (Allowed but Inactive): When the deployment gate allows admin mode but admin is not currently activated, only the activation endpoint and status endpoint are accessible. State manipulation endpoints return HTTP 403 Forbidden until admin mode is explicitly enabled.
 
 - State 3 (Fully Active): When both the deployment gate allows admin mode and admin has been activated at runtime, all admin endpoints are accessible. This state enables full state manipulation capabilities.
+
+**What Is Not an Admin Feature**
+
+The log level and the secret masking controls are settings of this WAVE, not admin features. Their endpoints live under `/settings` and answer the same whether or not admin mode is allowed (see 4.11.4).
 
 **Runtime Activation Endpoints**
 
@@ -54,7 +58,7 @@ Both endpoints return HTTP 404 Not Found when the deployment gate disallows admi
 
 **Error Handling**
 
-Missing or empty reason on enable requests returns HTTP 400 Bad Request with a clear error message. The reason requirement ensures audit trail completeness and prevents accidental activation without documentation.
+When the deployment gate allows admin mode, a missing or empty reason on an enable request returns HTTP 400 Bad Request with a clear error message. The reason requirement ensures audit trail completeness and prevents accidental activation without documentation.
 
 Requests to state manipulation endpoints when admin is allowed but not enabled return HTTP 403 Forbidden with an error message indicating admin mode must be enabled first. This creates a clear distinction: HTTP 404 means admin is not available in this deployment, while HTTP 403 means admin is available but not currently activated.
 

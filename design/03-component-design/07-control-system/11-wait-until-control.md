@@ -32,7 +32,9 @@ shape for a condition another concurrently executing flow will satisfy.
 **Time limit**: The timeout is required and bounds the entire wait, including a retry
 sub-flow still in progress when the deadline arrives. Blocks left running inside the retry
 sub-flow at that moment are reported as stopped by the wait, the same way a loop reports
-the blocks its own time limit cut short.
+the blocks its own time limit cut short. A slow regular expression in the condition does not
+extend the wait: when the deadline arrives during a match, the match ends and the wait gives
+up with its ordinary outcome and message (see REQ-3.3.1.2).
 
 **Outcome when the limit is reached**: A per-control setting decides what running out of
 time weighs, the same in Retry and Watch mode. It is enabled for every new Wait Until,

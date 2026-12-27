@@ -20,7 +20,7 @@ Reporting endpoints transform a finished execution's append-only record into hum
 
 **Error Handling**: Invalid execution identifiers return bad request with UUID format details; unknown report formats return bad request naming the valid formats. Unknown executions return not found. Generation requests for non-terminal executions return conflict naming the current state. Status retrieval for an execution without a job in the current process lifetime returns not found, signaling the client to request the report again. Session report requests without an active session return not found; requests while the session run is active return conflict.
 
-**Security Considerations**: Reports contain execution data including variable values. Variables marked as secrets are masked at report build time using the same masking applied by execution data endpoints, and log content is persisted post-masking by the execution engine. HTML report responses carry security headers preventing cross-site scripting, and all dynamic content is escaped during rendering.
+**Security Considerations**: Reports contain execution data including variable values. Variables marked as secrets are masked at report build time using the same masking applied by execution data endpoints, and log content is persisted post-masking by the execution engine. Text a run produces never runs as a script in a report. Every value placed in the HTML report is escaped unless it is marked as WAVE's own markup, so escaping is the rule for every value rather than a step at each place. The report file also blocks any script but WAVE's own (REQ-3.7.2.1), and the response that serves it carries security headers that sandbox the page.
 
 #### 4.14.2 Report Content
 
@@ -29,6 +29,8 @@ The canonical report model carries execution identity and outcome, a summary, a 
 ##### REQ-3.7.2.1 HTML report generation
 
 The HTML report is a single self-contained document rendered from the canonical model. All styling and interactive behavior are inlined; the document references no external resources and renders identically from the artifact endpoint, a saved file, or an email attachment. The document presents the execution header, pass/fail summary, timeline, error details, and merged logs in one scrollable page styled consistently with the WAVE design language, including an embedded light/dark theme switch that defaults to the reader's system preference.
+
+The document carries its own content security policy, so the protection stays with the file when it is downloaded or sent by email, where no response header exists. The policy lets the document load nothing, allows inline styles, and runs only WAVE's own inline script, recognized by its hash. HTML or a script that a run printed shows as text, and a script added to a saved file does not run. The theme switch and every other control of the report work in WAVE and in a saved file.
 
 ##### REQ-3.7.2.2 Pass/fail summary
 
