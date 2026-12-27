@@ -52,7 +52,7 @@ The routing architecture provides seamless navigation throughout the WAVE applic
 
 **Client-Side Navigation Model**: The application implements client-side routing where navigation between views occurs entirely within the browser without requiring server round-trips for each page change. When users click navigation links or interact with elements that trigger route changes, the routing system intercepts these interactions and updates the view by rendering the appropriate component tree for the new route. This approach eliminates the latency and visual disruption of traditional page loads, providing instantaneous feedback that meets the performance target of route transitions completing in under 100 milliseconds. The browser's address bar updates to reflect the current route, enabling users to see their location within the application at all times.
 
-**Navigation History Integration**: The routing system integrates fully with the browser's native history API, ensuring that standard navigation patterns work as users expect. The browser's back button returns users to their previous view with restored scroll position and, where appropriate, preserved ephemeral state such as form inputs or filter selections. The forward button reverses this action when available. Users can navigate through their session history using standard keyboard shortcuts, and the history stack accurately reflects the sequence of views visited during the session. This integration extends to programmatic navigation triggered by application logic, such as redirecting after a successful form submission or navigating to a newly created resource.
+**Navigation History Integration**: The routing system integrates fully with the browser's native history API, ensuring that standard navigation patterns work as users expect. Every change on screen that changes the address is one step, and the browser's back button undoes exactly that step: it goes back one page, one filter, one table page or one Function, and never just leaves the page (REQ-5.2.1.5 View State in the Page Address). The forward button takes the step again. Users can navigate through their session history using standard keyboard shortcuts, and the history stack accurately reflects the sequence of views visited during the session. This integration extends to programmatic navigation triggered by application logic, such as redirecting after a successful form submission or navigating to a newly created resource.
 
 **Route Hierarchy and Structure**: Routes are organized in a hierarchical structure that mirrors the application's information architecture. Top-level routes correspond to major application sections such as test management, suite organization, regression runs, and execution monitoring. Child routes represent specific views within these sections, including detail pages for individual entities, editing interfaces, and execution result views. This hierarchy enables intuitive URL structures that users can understand and manipulate directly, supporting workflows where engineers share links to specific tests, execution results, or configuration screens with colleagues.
 
@@ -60,9 +60,41 @@ The routing architecture provides seamless navigation throughout the WAVE applic
 
 **Route-Based Code Organization**: The routing structure aligns with the code splitting strategy defined in the application architecture, with route boundaries serving as natural split points for lazy-loaded code bundles. When users navigate to a route for the first time, the associated component bundle loads on demand, keeping the initial application bundle focused on immediately necessary code.
 
-**Navigation Guards and Transitions**: The routing system supports navigation guards that can intercept route transitions to enforce business rules or prevent data loss. When users attempt to navigate away from a view with unsaved changes, a confirmation mechanism prevents accidental data loss. Authentication guards redirect unauthenticated users to appropriate entry points while preserving their intended destination for post-authentication redirect. Route transitions apply subtle visual feedback consistent with the design system's animation specifications, providing continuity without introducing perceptible delay.
+**Navigation Guards and Transitions**: The routing system supports navigation guards that can intercept route transitions to enforce business rules or prevent data loss. When users attempt to navigate away from a view with unsaved changes, by Back, a link or the menu, a confirmation asks first, so no change is lost by accident. The Settings pages that hold changes until Save and the Suite and Regression pages with an unsaved list ask with one shared window (REQ-5.2.1.36 Leaving With an Unsaved List). The Workbench asks when another Test or Function would replace the open one, and asks nothing when the user only opens another page, because the canvas keeps its work. Authentication guards redirect unauthenticated users to appropriate entry points while preserving their intended destination for post-authentication redirect. Route transitions apply subtle visual feedback consistent with the design system's animation specifications, providing continuity without introducing perceptible delay.
 
-**Error Handling and Fallbacks**: The routing system handles navigation errors gracefully, displaying appropriate feedback when users attempt to access non-existent routes or resources they lack permission to view. A catch-all route provides a consistent experience for unmatched URLs, guiding users back to valid application areas. When route components fail to load due to network issues or other errors, the error boundary system provides recovery options without requiring a full application restart.
+**Error Handling and Fallbacks**: The routing system handles navigation errors gracefully, displaying appropriate feedback when users attempt to access non-existent routes or resources they lack permission to view. A catch-all route shows the Page Not Found page for every unmatched URL, a mistyped Settings address included, guiding users back to valid application areas. When route components fail to load due to network issues or other errors, the error boundary system provides recovery options without requiring a full application restart.
+
+##### REQ-5.2.1.5 View State in the Page Address
+
+The address of a page says what the page shows, so a reload, a bookmark and a shared link open the same view, and the browser's Back and Forward move through what the user did.
+
+**Links**: Every control that only opens another page is a link and keeps the look it has. A plain click opens the page; a click with Ctrl or Cmd, or a middle click, opens it in a new tab; the browser offers its own link menu. A control that also does something else stays a button, such as a Test's name on the Tests list, which can first ask about unsaved work.
+
+**One Action, One Step**: One action of the user is one step in the browser history, however many parts of the address it changes. Back undoes that step on screen, not only in the address bar.
+
+| Change | Step |
+|--------|------|
+| A finished search | One step, once the search takes effect after typing stops, not one per letter |
+| A filter choice, a page, a page size | One step each; Back after the first page size change shows the earlier size again |
+| Entering or leaving a Function in the Workbench | One step, however many levels it passes |
+| An address WAVE fills in or changes by itself | No step; the current entry is replaced |
+
+**Tables** (LIST-31): Every table outside a dialog keeps its search, its filters, its page and its page size in the address. No table keeps its sort there. A table inside a dialog keeps nothing in the address, because a dialog has no address. The rule covers the lists, the Artifacts list, the Settings tables, and the tables on the Suite, Regression, Suite run and Regression run pages.
+
+| Part of the address | Holds |
+|---------------------|-------|
+| `search` | The search text |
+| `status`, `tags`, `type`, `user`, `date` | The filters of the table, each where the table has it |
+| `suiteIds` | The Suites filter of the Tests list |
+| `page`, `pageSize` | The page and the entries per page |
+
+- **Default filter**: No `status` in the address means the table's own default. A run table hides Excluded rows by default, so clearing its Status filter writes `status=all`.
+- **Two tables on one page**: The Certificates page prefixes the names, `builtin-` for Built-in Authorities and `additional-` for Additional Certificates, so neither table changes the other.
+- **Other parts stay**: A table change leaves the rest of the address as it is, such as the Regression a Suite page was opened from.
+
+**Mistyped Settings Address**: An address under Settings that names no page shows the Page Not Found page with the address in its box, and never another Settings page under a wrong address. Its title uses the heading color `--color-text-primary`. `/settings` and the address of a group of pages, such as `/settings/network` and `/settings/network/proxy`, open the first page they hold; an unknown page under a group is mistyped.
+
+**The Workbench**: Its address holds the open Test and the Function the user is inside (REQ-5.2.1.5 Workbench Address in 15.4.0).
 
 #### 15.1.4 Component Library Architecture
 

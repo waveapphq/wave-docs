@@ -141,7 +141,7 @@ The relative style is timezone-agnostic (all arithmetic is in absolute time), so
 
 **Interaction Patterns**: Section navigation updates URL path for bookmarkability and browser history support. Tab changes are instantaneous without loading indicators since content is lightweight. Form submissions in dialogs provide immediate feedback through toast notifications. Delete confirmations protect against accidental data loss.
 
-**Route Configuration**: The Settings page is accessible at `/settings` with the default section being General. Direct links to specific sections use path parameters: `/settings/general`, `/settings/environments`, `/settings/variables`, `/settings/network/ssh-hosts`, `/settings/network/certificates`, `/settings/network/proxy/setup`, `/settings/network/proxy/blocks`, `/settings/mcp`, `/settings/server`, `/settings/backup`, `/settings/about`; `/settings/network` alone opens SSH Hosts, and `/settings/network/proxy` alone opens Proxy Setup.
+**Route Configuration**: The Settings page is accessible at `/settings` with the default section being General. Direct links to specific sections use path parameters: `/settings/general`, `/settings/environments`, `/settings/variables`, `/settings/network/ssh-hosts`, `/settings/network/certificates`, `/settings/network/proxy/setup`, `/settings/network/proxy/blocks`, `/settings/mcp`, `/settings/server`, `/settings/backup`, `/settings/about`; `/settings/network` alone opens SSH Hosts, and `/settings/network/proxy` alone opens Proxy Setup. Any other address under `/settings` shows the Page Not Found page (REQ-5.2.1.5 View State in the Page Address in 15.1.3).
 
 ##### REQ-4.7.19 Time Zone is a browser preference
 

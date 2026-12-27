@@ -309,12 +309,16 @@ A person runs one thing at a time. While a run of theirs is in progress, every o
 
 | Where | What the person sees |
 |-------|----------------------|
-| A Run dialog or Re-run | An error toast, title `Run not started`, description `Another run is in progress. Wait for it to end or stop it, then run again.` The dialog stays open with its choices, so Run can be pressed again once the first run ended (LISTRUN-15) |
-| A start in the Workbench | The same error toast, with the same title and description; nothing starts. A start that fails for any other reason shows the title `Run Error` |
-| MCP `start_execution` | A tool error with the same sentence, `Another run is in progress. Wait for it to end or stop it, then run again.` |
+| A Run dialog of a Test, Suite or Regression, or Re-run | `Another run is in progress.` in the dialog, on the row of the buttons, left of Cancel; no toast. The dialog stays open with its choices, so Run can be pressed again once the first run ended (LISTRUN-15) |
+| A start in the Workbench with no dialog open | An error toast, title `Run not started`, description `Another run is in progress.`; nothing starts. A start that fails for any other reason shows the title `Run Error` |
+| MCP `start_execution` | A tool error with the same sentence, `Another run is in progress.` |
 | The run start endpoint | HTTP 409 with the same sentence |
 
-The message names the two ways forward, waiting and stopping, and reads the same in the UI and over MCP.
+The sentence reads the same in the UI and over MCP.
+
+**The Line in the Run Dialog**: The message is the shared error line of the dialogs: text in `--color-destructive` on a 10 percent tint of the same color. A text too long for the row is cut with an ellipsis and shows whole on hover; its full text is always what a screen reader announces, as an alert, and it takes no focus. Below 640 pixels of browser width the footer stacks, with the message under the buttons. The line goes at the next press of Run, at any change of the choices and when the dialog closes. Any other reason a start fails, such as an invalid Test or a server that does not answer, shows in the same line with its own text.
+
+**Refused Before Any Question**: When another run is in progress, the refusal shows at once, before any question about files, since a refused run deletes nothing. A question asked after Run is pressed opens over the dialog, and Cancel there returns to the dialog with its choices kept.
 
 #### 15.6.1 Real-time Execution Visualization
 
@@ -1323,7 +1327,7 @@ The Report Viewer is the in-app presentation of a generated execution report. It
 
 **Generation Interstitials** (RVIEW-10): while the JSON report is being produced the viewer shows a centered progress card ("N of M runs processed"; indeterminate for single-run test executions). A failed generation shows the failure reason with Try Again and View Execution actions. Opening the viewer for an execution that is still running or paused shows the conflict message with View Execution and Back to Reports actions.
 
-**Reports List** (RVIEW-11, RVIEW-12): execution-centric - one row per execution not currently running or paused, presented with the standard list-page chrome (search, status / type / user / date filters, column visibility, pagination). Columns: Name, Type, Status, Finished, Duration, Report (generated time and size, or "Not generated"), Actions. The row action opens the viewer: View when the JSON report exists, Generate when it does not; the viewer owns generation in both cases.
+**Reports List** (RVIEW-11, RVIEW-12): execution-centric - one row per execution not currently running or paused, presented with the standard list-page chrome (search, status / type / user / date filters, column visibility, pagination). The Status filter offers Passed, Failed, Stopped and Skipped: a run that ended skipped has a report. Columns: Name, Type, Status, Finished, Duration, Report (generated time and size, or "Not generated"), Actions. The row action opens the viewer: View when the JSON report exists, Generate when it does not; the viewer owns generation in both cases.
 
 **Entry Points** (RVIEW-13):
 
@@ -1353,7 +1357,7 @@ The Artifact Browser is the top-level RESULTS surface for inspecting the files a
 
 **Artifact zone vs persistence zone**: The browser shows only the artifact zone - the files written under each execution's artifact directory. The persistence zone (entity and execution definitions and records) is never shown here. Ephemeral Workbench session runs write to a separate transient area and are excluded from the global browser; they are surfaced inside the Workbench itself.
 
-**Landing list** (ARTIF-1, ARTIF-2): execution-centric, one row per execution that has artifacts, with the standard list-page chrome (search, Type / Status filters, Columns selector, pagination, selection mode). Columns: Execution, Type, Status, Finished, Artifacts (count), Size, Actions. A row's chevron opens the drill; its kebab offers Download (.zip) and Delete artifacts. Selection mode adds a toolbar Mass action menu (Download (.zip), Delete artifacts) over the selected executions' artifacts. Delete removes artifacts only - the execution record itself is untouched.
+**Landing list** (ARTIF-1, ARTIF-2): execution-centric, one row per execution that has artifacts, with the standard list-page chrome (search, Type / Status filters, Columns selector, pagination, selection mode). The Status filter offers Passed, Failed, Stopped and Skipped. Columns: Execution, Type, Status, Finished, Artifacts (count), Size, Actions. A row's chevron opens the drill; its kebab offers Download (.zip) and Delete artifacts. Selection mode adds a toolbar Mass action menu (Download (.zip), Delete artifacts) over the selected executions' artifacts. Delete removes artifacts only - the execution record itself is untouched.
 
 **Drill view** (ARTIF-3 through ARTIF-12): a detail page under the shared detail header (back to Artifacts, entity icon, execution name, entity-type chip, status; right-aligned Download all (.zip)), a "Finished - N artifacts - total size" meta line, and a Show removed toggle. Artifacts group into four collapsible sections in fixed order:
 
