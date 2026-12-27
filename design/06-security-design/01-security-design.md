@@ -78,4 +78,10 @@ WAVE executes as a dedicated operating-system user, and that account is the sand
 
 A workflow's outbound TLS is likewise a controllable test capability, not a hardened client posture. The HTTP client plugin uses WAVE's own TLS client, whose handshake and wire decisions WAVE makes itself (bulk encryption runs on the `cryptography` library where it loads, with the same bytes on the wire), so a test can pin any protocol version from TLS 1.0 to 1.3 and offer a specific cipher list - deliberately including legacy versions a hardened client would refuse - in order to exercise and verify how a server-under-test responds. This is scoped to the plugin's outbound test traffic and is independent of WAVE's own control-plane API.
 
+#### Known Vulnerabilities in Shipped Packages
+
+The backend packages WAVE ships, and the wheels it sends to a remote host, are kept at releases that carry no known vulnerability. A dependency audit reads the lock files and names every package that has one.
+
+One package is an accepted risk: `ecdsa`. It has a known timing weakness in signing with a P-256 key and no fixed version. The library under WAVE's own TLS client needs it, so removing it would mean replacing the TLS client, and with it the control over protocol versions and ciphers that tests rely on. The weakness matters most for a connection that presents a client certificate with a P-256 key.
+
 ---

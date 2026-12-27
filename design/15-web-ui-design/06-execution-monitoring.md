@@ -1525,6 +1525,8 @@ Debug Mode introduces three independent triggers that move the engine from Runni
 
 The Paused-state toolbar exposes the same Stop control as the Running-state toolbar, with identical confirmation policy (unconfirmed for ephemeral Workbench runs).
 
+**Stop during a slow pattern**: Stop ends the run at once also while a Block matches a slow regular expression; the run does not wait for the match to finish. While the match runs, its Block shows as running, and every other page and run answers at normal speed (REQ-3.3.1.2).
+
 ##### REQ-3.2.2.5 Real-time progress monitoring
 
 Debug Mode reuses the real-time progress infrastructure described in 15.6.1 (live flow visualization, block highlighting, breadcrumb status). The only Debug-specific addition is the `debug_breakpoint_hit` event, which carries the node id, pause reason, and (on error pauses) the exception class plus message. The event drives the Paused canvas visual transitions enumerated above.
