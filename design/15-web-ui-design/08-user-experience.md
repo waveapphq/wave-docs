@@ -65,7 +65,7 @@ The "New Environment" button in the section header opens a creation dialog. Each
 
 Usage calculation reflects the count of profiles referencing each environment, enabling informed decisions about environment consolidation or cleanup. The subtitle "Manage environment names used across profiles" clarifies the purpose of this section for users.
 
-**General Section** (SETTINGS-14, SETTINGS-25): A collapsible parent in the section navigation, open while one of its pages is shown, with four pages: Logging, Workbench, Time Zone and Secret Masking. Like every settings page, each has its own Cancel and Save on its heading line: every change waits for Save, both buttons are disabled until something changed, and leaving a page with unsaved changes asks first (REQ-4.7.16). `/settings` opens Logging.
+**General Section** (SETTINGS-14, SETTINGS-25): A collapsible parent in the section navigation, with four pages: Logging, Workbench, Time Zone and Secret Masking. The group opens when one of its pages is shown and then stays as the user leaves it, open or closed, across sections, across leaving Settings and across a page load, for the browser session (SHELL-9). Like every settings page, each has its own Cancel and Save on its heading line: every change waits for Save, both buttons are disabled until something changed, and leaving a page with unsaved changes asks first (REQ-4.7.16). `/settings` opens Logging.
 
 **Logging Page** (SETTINGS-19): Two levels with names that say what each one rules (REQ-4.7.18). The page has no subtitle.
 
