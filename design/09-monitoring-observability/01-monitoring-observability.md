@@ -14,7 +14,7 @@
 
 **Lifecycle Events**: Block execution emits start and completion logs with duration. Plugin execution logs initialization, outcome, and cleanup. Parameters and return values are summarized with automatic secret masking. Errors include stack traces and relevant variable context.
 
-**Log Level Control**: Log verbosity is a setting of the config file, overridden at startup by an environment variable, and changed at runtime from Settings > General, where Save applies the new level at once and writes it back to the config file (REQ-4.7.18). Supported levels are DEBUG, INFO, WARN, ERROR, FATAL. Changes apply to all backend loggers including HTTP middleware and uvicorn. WebSocket lifecycle messages are DEBUG level to reduce noise at INFO.
+**Log Level Control**: Two levels rule the two streams, both settings of the config file, changed at runtime in Settings > General > Logging, where Save applies them at once and writes them back to the config file (REQ-4.7.18). WAVE Log Level rules the server's own log and is overridden at startup by an environment variable; a change applies to all backend loggers including HTTP middleware and uvicorn. Run Log Level rules what Tests, Suites, Regressions and Functions write when they run: a line below it is written to neither stream. The Workbench can set another level for the open Test or Function. Supported levels are DEBUG, INFO, WARN, ERROR, FATAL. WebSocket lifecycle messages are DEBUG level to reduce noise at INFO.
 
 **Report Content**: Both persisted streams - framework entries and custom test entries - merge chronologically into generated report content (see section 4.14.2 Report Content).
 
@@ -37,6 +37,6 @@
 
 ### 9.4 Log Streaming Integration
 
-**Real-time Broadcasting**: Backend logs flow through the WebSocket-based streaming service for real-time frontend delivery. The unified format applies to both console output and streamed entries. Context fields enable frontend filtering by block, plugin, or log level. The existing two-layer filtering architecture continues to apply - plugin-level thresholds filter at source, execution-level thresholds filter during streaming.
+**Real-time Broadcasting**: Backend logs flow through the WebSocket-based streaming service for real-time frontend delivery. The unified format applies to both console output and streamed entries. Context fields enable frontend filtering by block, plugin, or log level. Two layers decide which lines reach a viewer: the run's level decides at the source which lines are written, and the viewer's filter picks among the written lines before they are sent (REQ-3.7.2.6, REQ-3.7.2.8).
 
 ---

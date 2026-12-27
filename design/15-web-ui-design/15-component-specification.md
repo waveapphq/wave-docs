@@ -113,19 +113,23 @@ One window adds and edits a variable, a Function local, an input or an output (V
 | Container | `resizable` | 200px default |
 | Header | Custom | Toggle, title, filter controls |
 | Output | `scroll-area` | Auto-scroll |
-| Filter | `dropdown-menu` | Log level |
+| Show | `select` | Minimum level of the lines displayed (CONS-11) |
+| Copy logs, Download logs | `button` + `tooltip` + `dropdown-menu` | CONS-4, CONS-5 |
+| Display Options | `popover` + `switch` | CONS-8 |
+| Rows | `context-menu` | CONS-7 |
 
 ---
 
 #### 15.15.4 Canvas Toolbar
 
-> CANVAS-74 through CANVAS-88, CANVAS-250, RUN-1 through RUN-15
+> CANVAS-74 through CANVAS-88, CANVAS-250, RUN-1 through RUN-18
 
 | Element | Component | Customization |
 |---------|-----------|---------------|
 | Save/Undo/Redo | `button` | Primary/icon, disabled states |
 | Environment | `button` | Shows the chosen Environment and opens the shared Run dialog (ENV-1 through ENV-18) |
 | Run/Debug | `button` + `dropdown-menu` | Split button pattern |
+| Runtime Options | `button` + `popover` | Between Debug and Run, right before Stop during a run (RUN-10 through RUN-12, RUN-16, RUN-17) |
 | Stop | `button` | Destructive variant |
 | Status | `badge` | Idle/Running/Paused/Passed/Failed |
 | Debug controls | `button` + `tooltip` | Step Over, Step Into, Repeat Step, Continue, Skip Block, Stop, Focus Current; all icon-only with tooltips when their labels do not fit one row (CANVAS-250) |
@@ -451,12 +455,12 @@ Table values are presented to the typed editor as named columns and rows and sto
 
 #### 15.15.10 Settings
 
-> SETTINGS-1 through SETTINGS-24, NET-1 through NET-11, BACKUP-1 through BACKUP-9
+> SETTINGS-1 through SETTINGS-27, NET-1 through NET-11, BACKUP-1 through BACKUP-9
 
 | Element | Component | Customization |
 |---------|-----------|---------------|
 | Layout | Custom CSS | Nav + content columns |
-| Nav | `navigation-menu` | Vertical links (General, Environments, Variables, Network as a collapsible group of SSH Hosts / Certificates / Proxy, MCP Server, WAVE Server, Backup, About) |
+| Nav | `navigation-menu` | Vertical links (General as a collapsible group of Logging / Workbench / Time Zone / Secret Masking, Environments, Variables, Network as a collapsible group of SSH Hosts / Certificates / Proxy, MCP Server, WAVE Server, Backup, About) |
 | Fields | `form`, `input`, `select`, `switch` | Various settings |
 | Environments | `table` + `button` + `dialog` | CRUD operations; the built-in Local cannot be deleted or renamed (SETTINGS-23, SETTINGS-24) |
 
@@ -600,7 +604,7 @@ Leaving a Suite page in edit mode with an unsaved list asks first, whether the u
 
 #### 15.15.13 Regression Management
 
-> REQ-5.2.1.37 | REG-1 through REG-22, FORM-31 through FORM-38, LISTRUN-1 through LISTRUN-15
+> REQ-5.2.1.37 | REG-1 through REG-22, FORM-31 through FORM-38, LISTRUN-1 through LISTRUN-17
 
 **List**: DataTable with columns: Name, Version, Suites, Tests (total), Status, Last Run, Tags, Created At, Updated At, Actions. Mass Action: Export, Duplicate, separator, Delete (red). Server-side sorting (REQ-5.2.1.37 Regressions List Sorting below). Column visibility toggle. Default visible: Name, Version, Suites, Tests, Status, Last Run.
 
@@ -639,7 +643,7 @@ The Regressions list opens sorted by Name, ascending, and every header it shows 
 
 ##### Shared Run Dialog
 
-> LISTRUN-1 through LISTRUN-15, ENV-1 through ENV-18, RUN-4
+> LISTRUN-1 through LISTRUN-17, ENV-1 through ENV-18, RUN-4
 
 This dialog is also the Workbench's Environment window.
 
@@ -647,12 +651,13 @@ This dialog is also the Workbench's Environment window.
 |--------|-------------|----------------|
 | Test | 400px wide, 360 to 624px high after its list | None (single test) |
 | Workbench toolbar button | 400px wide, 360 to 566px high after its list | None (starts nothing) |
-| Suite | 800x616 | Flat checkbox list |
-| Regression | 800x616 | Grouped by suite (collapsible) |
+| Suite | 960x680 | Flat checkbox list |
+| Regression | 960x680 | Grouped by suite (collapsible) |
 
 | Element | Component | Customization |
 |---------|-----------|---------------|
-| Container | `dialog` | Resizable, max 90% viewport |
+| Container | `dialog` | The shared blocking window, max 90% viewport, not resizable |
+| Columns | `resizable` | Suite and Regression: Environment 280px at first, at least 200px; Tests at least 320px |
 | Header | dialog built-in | "Run {Entity}", in the Workbench also `Select Environment` and `Debug Test`; entity name subtitle |
 | Test selection | Shared search input, `checkbox`, `collapsible`, `scroll-area` | Search box with search icon and clear button, hidden picks line, Select All ("Select all shown" during a search) + counter, suite groups (REQ-5.2.1.37 Run Dialog Test Selection Search in 15.6.0.2) |
 | Environment | Shared search input, `button` rows, `scroll-area` | Search box and one scrolling list: the chosen Environment, Recent (the last 5, shared by every Environment window, REQ-5.2.1.28), Others; `--color-primary` highlight |

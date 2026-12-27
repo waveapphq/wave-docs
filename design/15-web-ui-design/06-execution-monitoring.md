@@ -63,18 +63,19 @@ This flow ensures first-time users are guided to select an environment while exp
 | Entity type | Always "test" | Workbench operates on test workflows |
 | Entity ID | Current test ID | Target test to execute |
 | Environment ID | Environment chosen in the Workbench | Runtime context for profile resolution |
-| Debug mode | Debug button used | Enables breakpoint support |
+| Runtime options | Runtime Options menu | What the run writes and where it pauses (REQ-3.2.1.2) |
+| Breakpoints | Blocks marked on the canvas, for Debug only | Where a Debug run pauses |
 
 **Canvas State Transitions**: After triggering execution, the canvas transitions through states:
 
 | State | Toolbar Controls | Canvas Behavior |
 |-------|------------------|-----------------|
-| Idle | Environment, Debug, Run | Normal editing mode |
-| Running | Stop, Focus Current | Blocks show execution progress |
-| Paused | Step Over, Step Into, Repeat Step, Continue, Skip Block, Stop, Focus Current | Breakpoint reached |
-| Passed/Failed/Stopped | Environment, Debug, Run, Reset | Results visible |
+| Idle | Environment, Debug, Runtime Options, Run | Normal editing mode |
+| Running | Runtime Options, Stop, Focus Current | Blocks show execution progress |
+| Paused | Step Over, Step Into, Repeat Step, Continue, Skip Block, Runtime Options, Stop, Focus Current | The run waits at a Block |
+| Passed/Failed/Stopped | Environment, Debug, Runtime Options, Run, Reset | Results visible |
 
-**Reset Action**: The Reset link in the breadcrumb bar clears all execution state visuals, returning blocks to idle appearance. This does not affect workflow structure or the selected environment.
+**Reset Action**: The Reset link in the breadcrumb bar opens the Reset window, which clears the run state and lets the person choose what else goes: the console lines, the values set by hand and the files (REQ-5.2.1.23 in the feedback-patterns design). Workflow structure and the chosen environment stay as they are.
 
 **Ephemeral Execution**: Workbench runs do not create Execution entities. The execution state is maintained by the backend in-memory for the duration of the session:
 
@@ -85,7 +86,7 @@ This flow ensures first-time users are guided to select an environment while exp
 | Recovery | Frontend queries backend on mount to recover state |
 | Expiration | Terminal states (passed/failed/stopped/skipped) expire after 1 hour |
 | History | Not recorded in Executions list |
-| Logs | Displayed in Console panel during run, not persisted |
+| Logs | Kept for the console of the open Test or Function until it is closed (REQ-3.4.2.7), not persisted |
 | Variables | Held in the session, shown in the Variable Manager, and back after a page reload while the session is kept; not persisted |
 
 **Session Recovery**: When the frontend mounts the Workbench page (after navigation, refresh, or browser reopen), it queries the backend for the current user's active session:
@@ -168,15 +169,17 @@ The starting button is disabled until an Environment is picked. Cancel, the clos
 
 **Opening**: The window stands in the middle of the screen at its final place and size at once, with no movement and no growing, and the page behind it darkens (ENV-2).
 
-**Sizes** (ENV-3, LISTRUN-2): The height follows the list at opening and does not change during a search; the person can resize the window. No window is higher than 90% of the browser window.
+**Sizes** (ENV-3, LISTRUN-2, LISTRUN-16): The height of a one-column window follows the list at opening and does not change during a search. The window itself does not resize. No window is higher than 90% of the browser window, and on a small screen the window for a Suite or a Regression shrinks to 90% of it.
 
 | Window | Width | Height |
 |--------|-------|--------|
 | From the toolbar button | 400px | 360px to 566px |
 | One Test, with a footer | 400px | 360px to 624px |
-| Suite or Regression | 800px | 616px |
+| Suite or Regression | 960px | 680px |
 
-At the greatest height, a list with a chosen Environment and 5 recent ones still shows the `Others` label, one row and part of the next, so it is plain that the list goes on.
+**Two columns** (LISTRUN-16, LISTRUN-17): The window for a Suite or a Regression has the Environment list at the left and the Tests at the right, with a line between them that the person drags, or moves with the arrow keys, to give either side more room. The Environment column is 280px wide at first and never narrower than 200px; the Tests column is never narrower than 320px. The chosen width is kept for the browser session (REQ-5.2.1.50). Each list scrolls on its own, up and down and sideways, so a long name can be read whole.
+
+At the greatest height, a one-column list with a chosen Environment and 5 recent ones still shows the `Others` label, one row and part of the next, so it is plain that the list goes on.
 
 **Keyboard and focus**: The window opens with the cursor in the search box and gives focus back to what opened it when it closes.
 
@@ -922,7 +925,7 @@ The Console panel displays streaming log output during workflow execution. It oc
 | State | Height | Behavior |
 |-------|--------|----------|
 | Collapsed | 45px | Header bar only with title and toggle |
-| Expanded | 200px (default) | Resizable 100-600px via resize handle |
+| Expanded | 200px (default) | Resizable via resize handle, from 100px to 60% of the window height |
 
 The open state and the height are kept for the browser session, one choice for the Workbench and the run history (REQ-5.2.1.50). An opened Console has the height last dragged, or the default before any drag; in a window too small for it, it is cut on screen only. The Console of the Execution page keeps its own open state and height, and takes 30% of the page before any drag.
 
@@ -940,22 +943,62 @@ The open state and the height are kept for the browser session, one choice for t
 | Collapse toggle | Left | Chevron up/down toggles panel state |
 | Terminal icon | After toggle | Visual identifier |
 | "Console" label | After icon | Panel title |
-| Error badge | After label | Red ⚠ + count, visible only when collapsed and errors exist |
-| Level dropdown | Right | Dropdown to filter by minimum level (default: INFO) |
-| Settings button | After level | ⚙️ icon, opens display options popover |
-| Clear button | Far right | Clears log buffer (available during idle state) |
+| Error badge | After label | Red ⚠ + count, shown while the console's lines hold an error |
+| Show | Right | `Show:` and a dropdown that filters the lines by minimum level (REQ-3.7.2.8) |
+| Copy logs | After Show | Copies the lines the browser holds |
+| Download logs | After Copy logs | Downloads the lines as a file |
+| Display Options button | After Download logs | Gear icon, opens the Display Options menu |
+| Clear button | Far right | Empties the console (available during idle state) |
 
-**Settings Popover** (⚙️ button):
+**Where it is the same** (CONS-1): The live Workbench, the Workbench history and the Execution page share this console, with its header, Show, Download logs and the right-click menu. The Workbench console and the Execution page's console each hold their own lines, so neither ever shows a line of the other. The Logs section of a report is a panel of its own with its own controls (15.6.4.2).
 
-| Option | Default | Behavior |
-|--------|---------|----------|
-| Show Timestamps | ON | Toggle timestamp column visibility |
-| Show Level | ON | Toggle level badge visibility |
-| Show Source | ON | Toggle source column visibility |
-| Show System Logs | ON | Toggle visibility of SYSTEM source logs |
-| Text Size | 12px | Adjustable 10-18px with +/- buttons |
+**Lines of the open Test or Function** (CONS-2): The live console holds the lines of every run since the Test or Function was opened, or since its console was last emptied. Scrolling up loads older lines, over one run after another, and the view stays on the line it was on, until the first line of the first run. Scrolling down again shows every line, and the newest lines are always ready. Clear console empties the console for good: what stood there is gone for scrolling back, for the error count, for Copy logs and for Download All. In the Workbench this holds until the Test or Function is closed, on the Execution page until the page is left. At a run's end the last lines stand in the order WAVE wrote them.
 
-Display settings are a remembered per-browser preference shared by every console surface - the live workbench console, the Execution History console, and the report log panel - so a choice made once holds across pages and reloads.
+**When the lines go** (CONS-3): The lines, the run status and results, the run's files, its SSH sessions, the options changed in the Workbench and both "Don't ask again" choices belong to the open Test or Function. All of them go when it is closed or another one takes its place, whichever way that happens, so a Test never opens with the lines, the status or the warnings of what was open before. A visit to another WAVE page and a page load in the same tab do not close it. WAVE also frees them when it shuts down.
+
+**Copy logs** (CONS-4): A click copies the lines the browser holds under the current filter, the newest 10,000 at most. For two seconds the icon is a check and a tooltip under the button says what was copied; there is no toast.
+
+| Result | Tooltip |
+|--------|---------|
+| Every line was copied | `Copied <N> lines` |
+| Only part of the lines was copied | `Copied the last <M> of <N> lines`, with the link `Download All`; it stays open while the pointer is on it |
+
+Tab reaches the link while the tooltip is open, and Escape closes it. Every count has thousands separators, and a single line reads `1 line`.
+
+**Download logs** (CONS-5): With nothing filtered, a click downloads the file at once. With Show above the lowest level written, Errors only on, or System Logs off, a click opens a menu of two items, each with its line count at the right:
+
+| Item | What the file holds |
+|------|---------------------|
+| `Download All` | Every line that was written |
+| `Download Visible` | The lines the filter lets through, those not scrolled to included |
+
+The number of lines in a file has no limit. The tooltip of the button is `Download logs`.
+
+**The file** (CONS-6): Every console download is a plain text file with the extension `.log`, and its lines read as Copy Rows gives them, with the shown columns and the console's time zone. Its name is the name of the Test, Function or execution, with dashes for spaces, then the date and the time of the click, as in `Collect-orders-2026-12-22-063850.log`; when nothing usable is left of the name it starts with `console`.
+
+**Copying part of the console** (CONS-7): Ctrl+C copies exactly the selected text, the rows that are not on screen included. A right-click on a row opens a menu whose items follow the selection, each with an icon at its left:
+
+| Selection | Items |
+|-----------|-------|
+| Text in one row | `Copy Selection`, `Copy Row`, `Download Row` |
+| Text over several rows | `Copy Selection`, `Copy Rows`, `Download Rows` |
+| None | `Copy Selection` disabled, `Copy Row`, `Download Row` |
+
+A right-click outside the selection drops the selection and acts on the clicked row. Shift+F10 opens the menu on the selection; with no selection it stays closed. The menu is only about rows; the downloads of the whole log are in the header.
+
+**Display Options** (CONS-8), the menu of the gear button:
+
+| Group | Option | Default | Behavior |
+|-------|--------|---------|----------|
+| `Columns` | `Timestamps` | On | Shows the time column |
+| `Columns` | `Level` | On | Shows the level column |
+| `Columns` | `Source` | On | Shows the source column |
+| `Lines` | `System Logs` | On | Shows the lines whose source is SYSTEM |
+| - | `Text Size` | 12px | 10 to 18px, one joined control with a minus button, the size and a plus button |
+
+The menu has no title. A divider stands above Lines, above Text Size and above the last row. The switches are the small size, 28 by 16px. The last row is `Manage Defaults`, which opens Settings > General > Workbench. At its right end an arrow button, `Restore Defaults`, shows only while an option differs from its default, and puts the menu's options back.
+
+**How long a display choice lasts** (CONS-9): The defaults are settings of this WAVE (REQ-4.7.17). A change in the live Workbench holds for the open Test or Function until it is closed; a change in the Workbench history or on the Execution page holds until the page is left. No change made in a console changes the settings. The width of the source column is the one exception: it stays in the browser.
 
 **Message Bound**: The console renders a message exactly as it was recorded and shortens nothing of its own. The engine bounds a message once, where the log entry is created, so a single block can never flood the stream: past that bound the message ends with a line stating how many characters were left out. Every shortening the engine applies - to a message, to a rendered table's rows, columns, cells or column widths - says so in the text it produces, so the console never shows a value cut without notice.
 
@@ -963,23 +1006,15 @@ Display settings are a remembered per-browser preference shared by every console
 
 **Source Column Resizing**: A subtle vertical drag handle at the right edge of the source column allows users to resize the column width. Min: 10ch, Max: 50ch, Default: 20ch. With the handle focused, the Left and Right arrow keys change the width by one character, and the handle shows the same highlight as on hover. The column keeps its width at every console width, and the message takes the rest. Long source names are truncated with ellipsis and show full name on hover tooltip.
 
-**Level Dropdown**: Selecting a level shows entries at that level and above. Options: DEBUG, INFO (default), WARN, ERROR, FATAL. Standard log hierarchy - "INFO" shows INFO + WARN + ERROR + FATAL.
+**Error Badge**: While the console's lines hold an error, the header shows a red triangle with exclamation mark (⚠) and the error count, whether the panel is collapsed or expanded. The count comes from the server and covers every line, also those the browser does not hold.
 
-**Error Badge (Collapsed State)**: When the panel is collapsed and errors exist in the log buffer, display a red triangle with exclamation mark (⚠) and error count in the header. This alerts users to errors without requiring the panel to be expanded.
-
-| Panel State | Errors Present | Badge Display |
-|-------------|----------------|---------------|
-| Collapsed | No | No badge |
-| Collapsed | Yes | Red ⚠ triangle + count (e.g., "⚠ 2") |
-| Expanded | Any | No badge (errors visible in stream) |
-
-**Error Badge Click Behavior**: Clicking the error badge expands the panel and activates a temporary "errors only" filter. This is a client-side filter (WebSocket still sends all logs at the subscribed level) that shows only ERROR and FATAL entries.
+**Error Badge Click Behavior**: Clicking the error badge expands the panel and activates a temporary "errors only" filter that shows only ERROR and FATAL entries. It covers every line of the console: the server finds the errors, so one far back is found without scrolling to it.
 
 **Temporary Error Filter UI**: A dismissible chip appears in the header:
 
 ```
 ┌─────────────────────────────────────────────────────────────────────┐
-│ ▼ Console   [Errors only ✕]      [Level: INFO ▼]  [⚙️]  [Clear]    │
+│ ▼ Console ⚠ 1 [Errors only ✕]  Show: [INFO ▼] [Copy] [⭳] [⚙️] [🗑]  │
 └─────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -987,9 +1022,9 @@ Display settings are a remembered per-browser preference shared by every console
 |---------|----------|
 | Chip | Appears in header after console label when error filter is active |
 | "✕" button | Dismisses chip, returns to normal view with current level |
-| Level dropdown | Remains unchanged, filter is additive |
+| Show | Remains unchanged, filter is additive |
 
-**Filter behavior**: When active, only ERROR and FATAL entries display regardless of the level dropdown setting. New logs continue arriving via WebSocket; non-error logs are buffered but hidden. Dismissing the filter reveals all buffered logs at the current level.
+**Filter behavior**: When active, only ERROR and FATAL entries display regardless of what Show is set to. New lines keep arriving; the others are kept but hidden. Dismissing the filter shows every line at the current level again.
 
 ##### REQ-3.7.2.5 Custom logging from tests/blocks
 
@@ -1014,7 +1049,21 @@ Log entries originate from multiple sources during execution:
 
 ##### REQ-3.7.2.6 Log levels (DEBUG, INFO, WARN, ERROR, FATAL)
 
-Log entries are categorized by severity level, following the standard hierarchy from least to most severe:
+Log entries are categorized by severity level, following the standard hierarchy from least to most severe: DEBUG, INFO, WARN, ERROR, FATAL.
+
+**What is written and what is shown** (CONS-10): Two separate elements decide what a person sees. The level in force decides what a run writes: a line below it is written nowhere, not to the console, the stored run, a report or WAVE's own log. Show, in the console header, only filters what is displayed (REQ-3.7.2.8).
+
+| Element | Place | What it decides |
+|---------|-------|-----------------|
+| `Run Log Level` | Settings > General > Logging | What Tests, Suites, Regressions and Functions write when they run; INFO at first (REQ-4.7.18) |
+| `Log Level` | Runtime Options in the Workbench | What the open Test or Function writes (REQ-3.2.1.2) |
+| `Show` | The console header | Which of the written lines are displayed |
+
+**Log Level in the Workbench**: It starts at Run Log Level and may be set higher or lower. A change counts from the next line on, also during a run and while it is paused, and lasts until the Test or Function is closed. Lines that were not written before the change cannot be brought back.
+
+**Runs started outside the Workbench**: A run from a list or detail page, a Re-run and a run an assistant starts write at Run Log Level, and each keeps the level it started with to its end. Their consoles offer Show only.
+
+**Results at every level**: The start, the end and the error text of each Block are kept with the run itself, so a report's times, a failure report and a report's errors are complete at any level.
 
 **Row Coloring by Level** (entire row, regardless of which columns are visible):
 
@@ -1039,14 +1088,14 @@ Log entries are categorized by severity level, following the standard hierarchy 
 
 ##### REQ-3.7.2.8 Filter logs by level in report viewer
 
-The Console header provides a level dropdown for filtering visible log entries:
+The Console header provides the dropdown `Show` for filtering visible log entries (CONS-11):
 
-**Level Dropdown**:
+**Show**:
 
 | Selection | Entries Shown |
 |-----------|---------------|
 | DEBUG | DEBUG + INFO + WARN + ERROR + FATAL (all) |
-| INFO (default) | INFO + WARN + ERROR + FATAL |
+| INFO | INFO + WARN + ERROR + FATAL |
 | WARN | WARN + ERROR + FATAL |
 | ERROR | ERROR + FATAL |
 | FATAL | FATAL only |
@@ -1054,9 +1103,10 @@ The Console header provides a level dropdown for filtering visible log entries:
 **Filter Behavior**:
 
 - Selecting a level shows entries at that level and above (standard log hierarchy)
-- Default selection is INFO (hides verbose DEBUG output)
-- Filter state persists within the session
-- Changing filter does not clear the log buffer, only visibility
+- The list holds only the levels the console's lines were written at or are being written at now; a level the run does not write is not listed
+- Show starts at the lowest of them, so everything written is visible. While it stands there it follows it: after Log Level goes to DEBUG, the DEBUG lines show at once
+- A change filters at once, past lines too, and the current level is checked in the list
+- A change of the filter hides or shows lines and never drops one
 
 **Log Entry Rendering**:
 
@@ -1084,27 +1134,28 @@ Each log entry renders as a single row in the log area:
 
 | Aspect | Specification |
 |--------|---------------|
-| Maximum entries | 10,000 entries (default) |
-| Overflow behavior | Remove oldest entries (FIFO) |
-| Clear button | Manually clears buffer (available during idle state) |
-| Execution Reset | Clears buffer automatically |
+| Maximum entries | 10,000 entries held in the browser: always the newest 5,000, and the lines around the view |
+| Overflow behavior | The browser lets go of the lines farthest from the view and loads them again when the person scrolls to them |
+| Clear button | Empties the console (available during idle state) |
+| Reset | Empties the console while Console Logs is ticked in the Reset window (REQ-5.2.1.23) |
+| Closing the Test or Function | Empties the console |
 
-The buffer size is fixed; it is not a user setting.
+The size is fixed; it is not a user setting. It limits what the browser holds, never what can be read or downloaded.
 
 **Virtualization**: The log area uses virtualized rendering to maintain performance with large log volumes. Only visible rows plus a small buffer are rendered to the DOM. This is essential for 10K entries with variable-height multiline messages. Implementation uses a virtualization library (e.g., `@tanstack/react-virtual`).
 
 **Log Persistence Architecture**:
 
-Tracked executions persist their logs to storage for the execution's lifetime (subject to the retention policy). Ephemeral Workbench runs do not persist: they stream and render live, but their log stream is released when the session ends or the backend restarts.
+Tracked executions persist their logs to storage for the execution's lifetime (subject to the retention policy). Ephemeral Workbench runs do not persist: the server keeps the lines of all their runs in memory for the open Test or Function, and frees them when it is closed or WAVE stops.
 
 | Layer | Responsibility |
 |-------|----------------|
-| Backend storage | Persist all logs (all levels) for tracked-execution lifetime. Ephemeral workbench sessions are not persisted. |
-| WebSocket | Push new logs at subscribed level (real-time stream) |
-| REST/WS query | Fetch historical logs on-demand (paginated) |
-| Frontend | Display up to 10K entries, virtual scroll, request more as needed |
+| Backend storage | Persist every line the run wrote for the tracked execution's lifetime. Ephemeral workbench sessions are not persisted. |
+| WebSocket | Push new logs at subscribed level (real-time stream), with the error count |
+| REST/WS query | Fetch historical logs on-demand, filtered before a page is cut, with the counts of all, visible and error lines |
+| Frontend | Hold up to 10K entries, virtual scroll, request more as needed |
 
-**Key principle**: For tracked executions, storage is the source of truth - not in-memory buffers. The 10K limit is a frontend display cap, not a storage cap.
+**Key principle**: For tracked executions, storage is the source of truth - not in-memory buffers. The 10K limit is what the browser holds at once, not a storage cap.
 
 **Every tracked run reads back the same way**: The merged-console reader serves any tracked execution, whether it dispatched child runs or is a single test run of its own. A suite or regression walks its recorded scope chronology; a single test run has none to walk, so the reader falls back to the run recorded on the execution itself. Both the paged history read and the history a client receives when it subscribes mid-run go through that one reader, so a viewer joining a run already in progress always receives the lines produced before it arrived.
 
@@ -1133,36 +1184,31 @@ The Console subscribes to log events via the WebSocket infrastructure:
 }
 ```
 
-**Server-Side Level Filtering**:
+**Server-Side Filtering**:
 
-To optimize bandwidth, the backend filters logs at the subscribed level before sending. The client specifies the minimum level when subscribing. Only logs at that level and above are pushed via WebSocket.
+The backend applies the filter - the level of Show, errors only and hidden system lines - before it sends lines. A page of older lines is filtered first and cut afterwards, so a page is never empty while more matching lines exist, however long the run is.
 
-**Level Switch Flow** (e.g., WARN → INFO):
+**Show Change Flow** (e.g., WARN to INFO):
 
 | Step | Actor | Action |
 |------|-------|--------|
-| 1 | FE | Sends level change request via WebSocket |
-| 2 | BE | Acknowledges, switches to pushing INFO+ logs |
-| 3 | FE | Clears console display |
-| 4 | BE | Continues pushing new real-time logs (no gap) |
-| 5 | BE | Simultaneously queries storage backwards for historical INFO+ logs |
-| 6 | BE | Pushes historical page (newest first, working backwards) |
-| 7 | FE | Renders: real-time logs at bottom + historical logs above |
-| 8 | User | Scrolls up to see more history |
-| 9 | FE | Requests next page of historical logs |
-| 10 | BE | Queries more history from storage, returns page |
-| 11 | - | Continue until 10K display limit or beginning of execution |
+| 1 | FE | Asks for the new filter |
+| 2 | BE | Sends the newest page of lines that pass it, and goes on with the new lines without a gap |
+| 3 | FE | Renders the older lines above and the new lines at the bottom |
+| 4 | User | Scrolls up to see more |
+| 5 | FE | Requests the next older page, over earlier runs of the open Test or Function too |
+| 6 | - | Continues to the first line |
 
-**Critical guarantee**: No logs are lost during level switch. Backend buffers briefly if needed to ensure continuity between the switch acknowledgment and new level streaming.
+**Critical guarantee**: No logs are lost during a change. Backend buffers briefly if needed to ensure continuity between history and the live stream.
 
 **Pagination Strategy**:
 
 | Aspect | Specification |
 |--------|---------------|
 | Page size | ~100 entries per request |
-| Direction | Backwards from current position (older logs) |
-| Trigger | User scrolls near top of loaded content |
-| Limit | Stop at 10K total displayed entries or execution start |
+| Direction | Backwards from current position (older logs), and forwards again through a part the browser let go |
+| Trigger | User scrolls near the end of loaded content |
+| Limit | The first line written; the browser holds 10K entries at once |
 | Deduplication | Use log sequence numbers to prevent duplicates |
 
 **Accessibility**:
@@ -1289,7 +1335,7 @@ The Historical Test Canvas is the per-test drill-in page reached from the Execut
 |--------|---------|----------------|
 | Canvas | The test's snapshotted workflow painted with per-block status (passed / failed / skipped / stopped / pending) from the execution's stored timeline | No palette, no drag, no connect, no block-drop, no context menu, block inspection dialogs are view-only |
 | Variable Manager | The test's declared variables (type, initial value, `isExpression` / secret flags) overlaid with the execution's end-of-run runtime values (secrets masked). Same flat list, sort, filter, and per-row eye toggle as the live panel. | `+ Add` hidden; edit (pencil) and delete (trash) disabled (read-only mode); eye toggle remains usable - eye-ON renders the snapshot's runtime value (the evaluated outcome for expressions), eye-OFF renders the test's declared definition (the initial value for plain variables, the expression source text for `isExpression`). When the source test was deleted after the run the panel falls back to the runtime snapshot only and the toggle becomes a no-op for that case; the snapshot names the variables the run held secret, so only those carry the `SECRET` flag badge, and a copy the run stored masked reads `********` without it. |
-| Console | The slice of log entries belonging to this test within the execution | Clear button visible but disabled, all other controls (level dropdown, auto-scroll, settings popover) remain functional; the "Jump to bottom" affordance still works |
+| Console | The slice of log entries belonging to this test within the execution | Clear button visible but disabled, all other controls (Show, Copy logs, Download logs, Display Options, the right-click menu, auto-scroll) remain functional; a changed display option holds until the page is left; the "Jump to bottom" affordance still works |
 
 **Painting Source**: The canvas shape is the workflow snapshot persisted on the execution record at dispatch time (see 15.6.4 "Workflow Snapshot"). Per-block status is sourced from the stored timeline. The Variable Manager carries two views: declared definitions resolved from the source test entity (type, initial value, `isExpression` / secret flags) drive the eye-OFF surface, while the execution's end-of-run variable store drives the eye-ON surface. Logs are the subset of the execution's persisted logs whose `test_id` matches this test. Because the snapshot is authoritative and immutable, the historical canvas is stable across any subsequent edits to the source test - no drift, no banner, no reconciliation. If the source test has been deleted, the definitions resolve to empty and the panel renders the runtime snapshot only, marking secret the variables the run held secret, which the snapshot records with its values.
 
@@ -1386,9 +1432,9 @@ The Workbench surfaces the live session's artifacts in place, so a test engineer
 
 **Chip** (ARTIF-14): an "Artifacts" affordance sits on the right side of the canvas breadcrumb bar, beside Reset, sharing Reset's visibility rules (absent on historical and read-only canvases). It carries a count badge whenever the session holds at least one artifact, doubling as the ambient signal that the session owns files worth protecting.
 
-**Session Artifacts sheet** (ARTIF-15, ARTIF-16): the chip opens a floating, draggable sheet in the Workbench's floating-surface family. Its header names the surface and summarizes count and total size, with refresh and close actions. Rows reuse the Artifact Browser drill's file-row vocabulary - file-type tile, monospaced name, folder subtitle for nested paths, size, and per-file copy path, download and delete - so the two surfaces read as one system. Copy path copies the row's artifact:// reference and confirms with a check icon for two seconds, matching the app's copy idiom (TDATA-7). A footer note states the lifecycle contract: session artifacts are temporary and are deleted when the session is reset, replaced, or closed. Before any run has written files, the sheet presents an empty state explaining that plugin-written files appear here. While a run is executing with the sheet open, the listing tracks new files as plugins write them.
+**Session Artifacts sheet** (ARTIF-15, ARTIF-16): the chip opens a floating, draggable sheet in the Workbench's floating-surface family. Its header names the surface and summarizes count and total size, with refresh and close actions. Rows reuse the Artifact Browser drill's file-row vocabulary - file-type tile, monospaced name, folder subtitle for nested paths, size, and per-file copy path, download and delete - so the two surfaces read as one system. Copy path copies the row's artifact:// reference and confirms with a check icon for two seconds, matching the app's copy idiom (TDATA-7). A footer note states the lifecycle contract: session artifacts are temporary. A reset deletes them unless Files is unticked in its window, a new full run replaces them, and closing the Test or Function deletes them. Before any run has written files, the sheet presents an empty state explaining that plugin-written files appear here. While a run is executing with the sheet open, the listing tracks new files as plugins write them.
 
-**Lifecycle and deletion semantics**: The session area is scratch space. Deleting a session artifact confirms first and then removes the file permanently - no tombstone, no removal history - in contrast to the audited soft-delete of the permanent artifact zone. The confirmation is the same one every other file surface uses, because the file is gone for good either way. A session that tracks a stored execution resolves its artifacts to that execution's permanent directory instead; there the sheet is a read-and-download window, and per-file deletion is refused because those files are governed by the Artifact Browser's soft-delete model. Destroying a session (reset, replacement, close, or switch) destroys its artifacts with it; the confirmation behavior for those gestures is part of the destructive-action dialog design (REQ-5.2.1.23 in the feedback-patterns design).
+**Lifecycle and deletion semantics**: The session area is scratch space. Deleting a session artifact confirms first and then removes the file permanently - no tombstone, no removal history - in contrast to the audited soft-delete of the permanent artifact zone. The confirmation is the same one every other file surface uses, because the file is gone for good either way. A session that tracks a stored execution resolves its artifacts to that execution's permanent directory instead; there the sheet is a read-and-download window, and per-file deletion is refused because those files are governed by the Artifact Browser's soft-delete model. The files belong to the open Test or Function: files kept through a reset are there for the next run, and closing or switching deletes them. A reset, a run that replaces them, a close and a switch ask first; the confirmation behavior for those gestures is part of the destructive-action dialog design (REQ-5.2.1.23 in the feedback-patterns design).
 
 ##### REQ-5.2.1.41 Artifact browser (workbench session surface)
 
@@ -1430,22 +1476,40 @@ Every warning about leaving a test reads the same live count of the open test's 
 
 #### 15.6.5 Debug Mode (Ephemeral Workbench)
 
-Debug Mode is the Workbench-only interactive execution mode that lets a test engineer observe a running test at block granularity: pausing on breakpoints, pausing on errors, pausing at the first block, and continuing or skipping from a paused state. Debug Mode is strictly a Workbench capability - it is never offered on tracked executions (Entity List / Entity Detail runs), so the Executions list, Execution Detail view, Historical Test Canvas, and Workbench Tracked Execution Viewer never render Debug affordances.
+Debug Mode is the Workbench-only interactive execution mode that lets a test engineer observe a running test at block granularity: pausing on breakpoints, pausing on errors, pausing at the first block, and continuing or skipping from a paused state. Pausing on errors is also available to a plain Run in the Workbench. Debug Mode is strictly a Workbench capability - it is never offered on tracked executions (Entity List / Entity Detail runs), so the Executions list, Execution Detail view, Historical Test Canvas, and Workbench Tracked Execution Viewer never render Debug affordances.
 
 ##### REQ-3.2.1.2 Debug mode with breakpoint support
 
-**Entry Points**: The Workbench canvas toolbar exposes a Debug split button alongside Run (per RUN-5/6). Primary click launches a debug run on the currently-opened scope; the dropdown chevron shows scope options matching the Run button pattern (Debug Scope, Debug All). A gear icon to the left of the Debug button opens the Debug Options popover (DEBUG-4/5). The canvas right-click context menu on a block contributes per-element entries: Debug Current, Run Current, Debug from Here, Run from Here. The canvas right-click context menu (on the empty canvas) contributes Clear Breakpoints plus Pause on Error and Pause on First Block toggles that mirror the Debug Options popover.
+**Entry Points**: The Workbench canvas toolbar exposes a Debug split button alongside Run (per RUN-5/6). Primary click launches a debug run on the currently-opened scope; the dropdown chevron shows scope options matching the Run button pattern (Debug Scope, Debug All). The Runtime Options button between Debug and Run opens the options of both (RUN-10). The canvas right-click context menu on a block contributes per-element entries: Debug Current, Run Current, Debug from Here, Run from Here. The canvas right-click context menu (on the empty canvas) contributes Clear Breakpoints plus Pause on Errors and Pause on First Block toggles that mirror Runtime Options.
 
-**Ephemeral-Only**: Debug Mode applies only to ephemeral Workbench execution. The tracked-execution path (RunDialog, POST /executions, Execution Detail) has no Debug affordance and no Debug Options. A tracked execution cannot be paused by a breakpoint, cannot honor a Pause-on-first-block option, and will not pause on an error - it either runs to its terminal status or is Stopped by the user. This separation keeps the execution-history surface deterministic and the ephemeral surface deeply introspectable.
+**Ephemeral-Only**: Debug Mode applies only to ephemeral Workbench execution. The tracked-execution path (RunDialog, POST /executions, Execution Detail) has no Debug affordance and no Runtime Options. A tracked execution cannot be paused by a breakpoint, cannot honor a Pause-on-first-block option, and will not pause on an error, whatever the defaults in Settings say - it either runs to its terminal status or is Stopped by the user. When such a run shows in the Workbench, its canvas menu cannot pause it either: the server refuses the change with `This run was started outside the Workbench, so it cannot be paused`. This separation keeps the execution-history surface deterministic and the ephemeral surface deeply introspectable.
 
-**Debug Options Popover** (DEBUG-4 through DEBUG-8, RUN-10 through RUN-12):
+**Runtime Options** (RUN-10 through RUN-12, RUN-16 through RUN-18, DEBUG-4 through DEBUG-8): One menu holds the options of Run and Debug, titled `Runtime Options`:
 
-| Option | Default | Effect |
-|--------|---------|--------|
-| Pause on first block | Off | Engine pauses BEFORE the first executable block is run. Applies only to Debug runs. |
-| Pause on errors | Off | Engine pauses at the failing block the moment it fails, a container that fails for its own reason included, BEFORE any try-catch handler in scope runs. One failure causes one pause: a container or Function instance that fails because of it does not pause again. Applies only to Debug runs. |
+| Group | Option | Default | Effect |
+|-------|--------|---------|--------|
+| Run and Debug | `Log Level` | Run Log Level | The lowest level the open Test or Function writes (REQ-3.7.2.6) |
+| Run and Debug | `Reset State on Run` | Off | A Run or Debug from the toolbar, its Scope and All choices included, first clears what the last run left, through the Reset window (REQ-5.2.1.23) |
+| Run and Debug | `Pause on Errors` | Off | Engine pauses at the failing block the moment it fails, a container that fails for its own reason included, BEFORE any try-catch handler in scope runs. One failure causes one pause: a container or Function instance that fails because of it does not pause again. |
+| `Debug` | `Pause on First Block` | Off | Engine pauses BEFORE the first executable block is run. Applies only to Debug runs. |
 
-Both options persist per user per browser in localStorage. The popover is right-aligned below the gear, and the gear itself renders with the debug-blue accent when either option is active (DEBUG-4).
+The button stands between Debug and Run and is blue while an option is on or Log Level was changed. The menu's last row, under a divider, is `Manage Defaults`, which opens Settings > General > Workbench; at its right end the arrow button `Restore Defaults` shows only while an option differs from its default, and puts the menu's options back.
+
+**Defaults and changes** (RUN-12): The defaults are settings of this WAVE (REQ-4.7.17). A change made in the menu holds for the open Test or Function, over a visit to another page and a page load in the same tab, until it is closed; it never changes the settings.
+
+**During a run** (RUN-17): The button stays while a run goes and while it is paused, right before Stop, with every option usable. Log Level and Pause on Errors count at once, for that run. Reset State on Run and Pause on First Block count from the next run.
+
+**Which runs pause on errors** (RUN-18):
+
+| Started with | Pause on Errors | Pause on First Block and breakpoints |
+|--------------|-----------------|--------------------------------------|
+| Run, Run Scope, Run All, Run from Here | Yes | No |
+| Run Current on a Block that holds others, a container or a Function | Yes | No |
+| Run Current on a plain Block, Run in a Block's editor | No | No |
+| Debug, Debug Scope, Debug All, Debug from Here, Debug Current | Yes | Yes |
+| Any run started outside the Workbench | No | No |
+
+The options hold for a Test and for a Function opened on its own alike. A Run that pauses on an error shows the same paused toolbar as Debug.
 
 **Pause on errors and containers**: A container counts for Pause on errors like any block, with one failure causing one pause:
 
@@ -1456,18 +1520,21 @@ Both options persist per user per browser in localStorage. The popover is right-
 | A container or Function instance fails because of the failure that paused the run | No second pause |
 | A container run by Repeat Step | No pause inside it or at it (REQ-3.2.1.4 One pause) |
 
-**Debug Request**: When a Debug run is initiated, the Workbench submits the same run request shape as a Run, with two additional fields:
+**Run Request**: A Run and a Debug submit the same request shape, with these additional fields:
 
 | Field | Source | Purpose |
 |-------|--------|---------|
 | `breakpoints` | Frontend workflow store (set of node ids with breakpoints) | The list of blocks on which the engine pauses BEFORE execution |
-| `debug_options` | Debug Options popover state | `pause_on_first_block`, `pause_on_errors` |
+| `debug_options` | Runtime Options | `pause_on_first_block`, `pause_on_errors` |
+| `debugs_run` | The button or menu entry that started the run | True for Debug only. The session read returns it, so a page that takes the run over knows whether the run takes breakpoints (REQ-3.2.2.3) |
+| `log_level` | Runtime Options | The level the run writes at |
+| `reset` | The Reset window | What to clear before the run starts |
 
-There is no separate "debug mode" flag on the wire. Run and Debug share the same endpoint; the distinction is carried by the payload itself: a regular Run sends neither `breakpoints` nor `debug_options`, and the engine runs to completion without any pause machinery; a Debug Run sends both (the breakpoint list may be empty if the user is using only the pause-on-first-block or pause-on-errors options), and the engine runs the pause-point evaluator against every block. Neither field is persisted on disk; both live only in the active Workbench session's in-memory state for the lifetime of the run.
+Run and Debug share the same endpoint. What pauses a run comes from `breakpoints` and `debug_options` alone; `debugs_run` only records that the run was started as Debug. A Run sends no breakpoints or an empty list, and only a Debug run may set `pause_on_first_block`. With no breakpoint and no pause option the engine runs to completion without pausing. The clearing and the start are one request, so a start that is refused clears nothing. None of these fields is persisted on disk; they live only in memory for the open Test or Function.
 
 ##### REQ-3.2.2.1 Set breakpoints before/during execution
 
-**Breakpoint Ownership**: Breakpoints are owned by the frontend. They are a per-open-test in-memory set on the Workbench workflow store (the existing `breakpoints: Set<string>` already in the store). The set persists for as long as the test is open in the Workbench - across panning, zooming, editing, running, and pausing. It clears when the user closes the test (navigates away to a different test, a different surface, or explicitly discards the draft). Breakpoints are not persisted to the test definition or to localStorage - they are an ephemeral debugging artifact that belongs to the person debugging, not to the test asset. While a Debug run is live, its backend session holds the breakpoint set it runs with, and the session read returns it, so a page reload during a live Debug run brings the red dots back from the session (REQ-3.2.2.3 Reload While Paused). A reload with no live run starts with no breakpoints.
+**Breakpoint Ownership**: Breakpoints are owned by the frontend. They are a per-open-test in-memory set on the Workbench workflow store (the existing `breakpoints: Set<string>` already in the store). Breakpoints act on Debug runs only: one set during a plain Run never pauses it. The set persists for as long as the test is open in the Workbench - across panning, zooming, editing, running, and pausing. It clears when the user closes the test (navigates away to a different test, a different surface, or explicitly discards the draft). Breakpoints are not persisted to the test definition or to localStorage - they are an ephemeral debugging artifact that belongs to the person debugging, not to the test asset. While a Debug run is live, its backend session holds the breakpoint set it runs with, and the session read returns it, so a page reload during a live Debug run brings the red dots back from the session (REQ-3.2.2.3 Reload While Paused). A reload with no live run starts with no breakpoints.
 
 **Setting a Breakpoint (pre-run)**: The user opens the block's context menu or action row (CANVAS-143) and picks "Toggle Breakpoint". A red dot renders at the top-right corner of the block (CANVAS-82). Toggling again removes the breakpoint.
 
@@ -1495,7 +1562,7 @@ Debug Mode introduces three independent triggers that move the engine from Runni
 |---------|------|
 | Breakpoint hit | Engine reaches a block whose id is in the live breakpoints set. It pauses BEFORE the block starts executing, before any of the block's plugin code runs and before any output bindings are resolved. |
 | Pause on first block | If the `pause_on_first_block` option was set at Debug start, the engine pauses BEFORE the first executable (non-Start) block of the workflow, regardless of whether that block has a breakpoint. |
-| Pause on errors | If the `pause_on_errors` option was set at Debug start, the engine pauses at any block that fails, a container that fails for its own reason included. The pause happens AFTER the failure but BEFORE any try-catch handler in the enclosing scope runs. The failed block already has its result, so Continue and Step Over do not run it again: they follow failure routing (REQ-3.2.1.4 Commit semantics) and never pause again on that failure, including at an enclosing container or Function instance that fails because of it. |
+| Pause on errors | While `pause_on_errors` is on, for a Run or a Debug, the engine pauses at any block that fails, a container that fails for its own reason included. The pause happens AFTER the failure but BEFORE any try-catch handler in the enclosing scope runs. The failed block already has its result, so Continue and Step Over do not run it again: they follow failure routing (REQ-3.2.1.4 Commit semantics) and never pause again on that failure, including at an enclosing container or Function instance that fails because of it. |
 
 **Paused-state Contract**: While paused, the engine holds its asyncio run task in a wait state on a resumption signal. No further blocks execute. Variable values last written by completed blocks remain in the in-memory variable store and are visible in the Variable Manager. Log entries continue to appear on the Console for any events that happened just before the pause. The WebSocket emits a `debug_breakpoint_hit` event carrying `node_id`, pause reason (`breakpoint` / `first_block` / `error`), and (for errors) the exception class and message.
 
@@ -1539,7 +1606,7 @@ The Paused Toolbar exposes Step Over and Step Into using standard debugger seman
 
 **Step Into**: On a parent with an inner body (loops, try-catch, parallel), pauses before the first body block. On a parent that only evaluates and routes (If-Else, Assert-Split, Switch), pauses on the first block of the selected egress. On a leaf, collapses to Step Over. On a control-flow parent whose body is empty at runtime (For-count=0, ForEach over empty, while-false-on-first), also collapses to Step Over. On a container or a Function instance, Step Into always enters and runs the body step by step, even when the block already has a result from Repeat Step or an error pause; the outcome of that stepped run replaces the earlier result. On a leaf that already has a result, Step Into behaves as Step Over and does not run the block again.
 
-**Paused toolbar on one row** (CANVAS-250): The canvas toolbar stays one row, 48 pixels high, at a 1280-pixel window and wider, in every run state, so the canvas height is the same idle, running and paused. When the seven paused buttons - Step Over, Step Into, Repeat Step, Continue, Skip Block, Stop and Focus Current - fit with their labels, each shows its icon and label. When the labels do not fit, all seven show icon-only, never some labeled and some not; each icon-only button keeps its label as its tooltip, shown below the button, and as its accessible name. Stop keeps its options caret, and the existing shortcuts, focus order and enabled states do not change.
+**Paused toolbar on one row** (CANVAS-250): The canvas toolbar stays one row, 48 pixels high, at a 1280-pixel window and wider, in every run state, so the canvas height is the same idle, running and paused. When the seven paused buttons - Step Over, Step Into, Repeat Step, Continue, Skip Block, Stop and Focus Current - fit with their labels, as they do at a 1440-pixel window, each shows its icon and label. When the labels do not fit, all seven show icon-only, never some labeled and some not; each icon-only button keeps its label as its tooltip, shown below the button, and as its accessible name. The Runtime Options button stands right before Stop as an icon in every state. While a run goes or is paused, Save and Edit show as icons only, each with its name as its tooltip and accessible name. Stop keeps its options caret, and the existing shortcuts, focus order and enabled states do not change.
 
 **View kept while stepping**: A pause, Step Over and Continue keep the zoom and pan the person set, also inside a Function body. The canvas moves to another level only when the run pauses in a different Function than the one in view, and then shows that Function's remembered view (REQ-3.1.1.1 When the View Changes by Itself).
 
@@ -1569,7 +1636,7 @@ While a Workbench debug session is paused or stopped - any state other than acti
 
 **What changes**: A literal variable takes a new typed value. An expression variable's source is changed and re-armed, so it re-evaluates the next time the run references it; the variable never stops being an expression. Until a run evaluates the new source, the Variable Manager shows no result for the variable: the result of the source it replaced is dropped. The current-value edit never alters the saved definition - editing the definition (the Initial value) is the separate, persisted change.
 
-**Lifetime**: An override behaves like any other runtime value. It persists across a Stop and across subsequent partial executions (run-from-here, single-block) that inherit the session's variable state. A full run discards it by re-seeding every variable from its definition. Reset clears it. An expression or template source set by a current-value edit is carried the same way, whether or not a run has evaluated it yet: it stays the variable's source for the ad-hoc runs that follow, and its result is evaluated again when a variable it reads is edited. A current-value edit of a variable makes the next ad-hoc run evaluate again every computed variable that reads it; in a paused run, the results that run already holds stay as they are until it ends.
+**Lifetime**: An override behaves like any other runtime value. It persists across a Stop and across subsequent partial executions (run-from-here, single-block) that inherit the session's variable state. A full run discards it by re-seeding every variable from its definition. Reset clears it while Variable Values is ticked in its window (REQ-5.2.1.23). An expression or template source set by a current-value edit is carried the same way, whether or not a run has evaluated it yet: it stays the variable's source for the ad-hoc runs that follow, and its result is evaluated again when a variable it reads is edited. A current-value edit of a variable makes the next ad-hoc run evaluate again every computed variable that reads it; in a paused run, the results that run already holds stay as they are until it ends.
 
 **Pre-run staging**: Before any run exists, the same Current edit in the window stages a transient value that the next run - including a single-block or partial run - starts from, without modifying the saved definition, so an engineer can seed a value for an isolated block run. The variable's row in the Variable Manager shows the staged value - for an expression or a template, the staged source - because that is what the next run uses. For a staged value, the row's definition view still shows the saved definition. A value staged for a Function's own input, output or local is kept in that Function's scope.
 
@@ -1589,7 +1656,7 @@ A reload after the session expired, or with no session, shows the definitions. N
 
 ##### REQ-3.2.1.5 Ad-hoc block execution
 
-The right-click context menu on a canvas block exposes a single-element execution affordance under two variants: **Run Current** (no pauses) and **Debug Current** (honors breakpoints and the Debug Options pause flags). Both execute the right-clicked element in isolation from the rest of the workflow, sharing the same ephemeral Workbench session machinery as a full debug run, and producing the same `block_status_changed` / `execution_completed` / `variables_updated` / `debug_breakpoint_hit` event surface so the canvas, Console, and Variable Manager update without any new event wiring.
+The right-click context menu on a canvas block exposes a single-element execution affordance under two variants: **Run Current** (pauses only on errors, with Pause on Errors on and only on a Block that holds others) and **Debug Current** (honors breakpoints and both pause options). Both execute the right-clicked element in isolation from the rest of the workflow, sharing the same ephemeral Workbench session machinery as a full debug run, and producing the same `block_status_changed` / `execution_completed` / `variables_updated` / `debug_breakpoint_hit` event surface so the canvas, Console, and Variable Manager update without any new event wiring.
 
 **Sub-tree boundary**: A single-element run executes the chosen block's structurally self-contained sub-tree and stops at that sub-tree's after-egress. Three block shapes determine the boundary:
 
@@ -1605,7 +1672,7 @@ The boundary is enumerated structurally, not by execution outcome - the engine k
 
 **Inside a Function body**: Run Current and Debug Current are offered on a block inside an opened Function body at any depth, including the read-only inspect view of a Published Function. The run identifies the block by the path of Function instances from the Test canvas plus the block's id, and runs the block's sub-tree inside that Function instance.
 
-**Variable bootstrap**: Every ad-hoc run - Run Current and Run from Here at any level, Run Scope inside a Function body, and their Debug variants - starts from what the Workbench session holds now: the Test's variable values, the block states and the open SSH sessions as the most recent run left them, and for a Function body the instance's inputs and outputs as its most recent run left them, with the values the session gave its local variables. The session holds a value for a Test variable once something in the session gave it one: a block wrote it, an expression or a template was evaluated, or a current-value edit set it. It holds a value for a Function's input, output or local variable once a block in that Function wrote it or a current-value edit set it in that Function's scope. An evaluated result is held only while what it was computed from stays as it was: when the engineer edits the variable's source, or a variable it reads - in the definition or with a current-value edit, directly or through another computed variable - the next ad-hoc run evaluates it again, and the Variable Manager drops the old result at the edit. A result nothing touched is not evaluated again, so a time or a random value stays the same from one block run to the next. A value a block wrote into the variable itself, and a current-value edit of its value, still win. Nothing is evaluated again inside one run: a result the run already holds stays as it is when a block of that run writes a variable it reads. A Test variable, or a Function's local variable, the session gave no value has none of its own and follows its definition as it stands when the ad-hoc run starts, so a value edited after the last run is used by the next ad-hoc run, and a variable with no value holds null until it is given one. The Variable Manager shows a live value only for a variable the session gave one, so the row of a variable that follows its definition shows that definition. A variable an earlier run of the session marked secret as it ran stays secret, with the value it carries, in the ad-hoc runs that follow. Starting an ad-hoc run resets nothing, and what it produces is where the next ad-hoc run starts. Reset is the way to start clean: after Reset, or before any run in the session, the Test's variables start from their definitions and a Function body's inputs and local variables start from their declared defaults, with the advisory note that prior-run state is unavailable. Because WAVE's Variable Manager validates every input-parameter and expression-field reference at design time, a runtime "undefined variable" cannot arise from a saved test. Variable values may be defaults or stale relative to what an upstream block would have produced in a real run; that is the user's call to make at the moment of triggering the run.
+**Variable bootstrap**: Every ad-hoc run - Run Current and Run from Here at any level, Run Scope inside a Function body, and their Debug variants - starts from what the Workbench session holds now: the Test's variable values, the block states and the open SSH sessions as the most recent run left them, and for a Function body the instance's inputs and outputs as its most recent run left them, with the values the session gave its local variables. The session holds a value for a Test variable once something in the session gave it one: a block wrote it, an expression or a template was evaluated, or a current-value edit set it. It holds a value for a Function's input, output or local variable once a block in that Function wrote it or a current-value edit set it in that Function's scope. An evaluated result is held only while what it was computed from stays as it was: when the engineer edits the variable's source, or a variable it reads - in the definition or with a current-value edit, directly or through another computed variable - the next ad-hoc run evaluates it again, and the Variable Manager drops the old result at the edit. A result nothing touched is not evaluated again, so a time or a random value stays the same from one block run to the next. A value a block wrote into the variable itself, and a current-value edit of its value, still win. Nothing is evaluated again inside one run: a result the run already holds stays as it is when a block of that run writes a variable it reads. A Test variable, or a Function's local variable, the session gave no value has none of its own and follows its definition as it stands when the ad-hoc run starts, so a value edited after the last run is used by the next ad-hoc run, and a variable with no value holds null until it is given one. The Variable Manager shows a live value only for a variable the session gave one, so the row of a variable that follows its definition shows that definition. A variable an earlier run of the session marked secret as it ran stays secret, with the value it carries, in the ad-hoc runs that follow. Starting an ad-hoc run resets nothing, and what it produces is where the next ad-hoc run starts. Reset is the way to start clean: after a Reset with Variable Values ticked, or before any run in the session, the Test's variables start from their definitions and a Function body's inputs and local variables start from their declared defaults, with the advisory note that prior-run state is unavailable. Because WAVE's Variable Manager validates every input-parameter and expression-field reference at design time, a runtime "undefined variable" cannot arise from a saved test. Variable values may be defaults or stale relative to what an upstream block would have produced in a real run; that is the user's call to make at the moment of triggering the run.
 
 **Result surface**: A single-element run does not navigate or open a modal. The canvas pulses on the touched block (running glow, then completed/failed border state) via the same `block_status_changed` events; the Console panel receives any logs the plugin emits; the Variable Manager updates any variables the plugin writes; on terminal status, a toast surfaces "Block <name> ran successfully" or "Block <name> failed: <one-line error>". The session is ephemeral - no Execution record is created and no entry appears in Execution History.
 
@@ -1613,13 +1680,13 @@ The boundary is enumerated structurally, not by execution outcome - the engine k
 
 ##### Partial-graph execution: Run from Here and Debug from Here
 
-The right-click context menu on a canvas block also offers **Run from Here** (no pauses) and **Debug from Here** (honors breakpoints and Debug Options). These are the partial-graph variants: the engine starts traversal at the chosen block and continues forward through every reachable downstream block until the test would naturally terminate. Blocks upstream of the chosen start block never execute.
+The right-click context menu on a canvas block also offers **Run from Here** (pauses on errors with Pause on Errors on) and **Debug from Here** (honors breakpoints and both pause options). These are the partial-graph variants: the engine starts traversal at the chosen block and continues forward through every reachable downstream block until the test would naturally terminate. Blocks upstream of the chosen start block never execute.
 
 **Differences from single-element execution**: Where Run/Debug Current is bounded by the chosen block's own sub-tree and stops at its after-egress, Run/Debug from Here continues PAST the after-egress and follows every outgoing edge to the end of the workflow. Same eligibility rules (Break / Continue / Note disabled), same ephemeral session model, same state carried in from the session (see Variable bootstrap above), same WS event surface, same toast-on-terminal pattern.
 
 **Inside a Function body**: Run/Debug from Here on a block inside an opened Function body, at any depth, starts at that block inside that Function instance and runs through the rest of that Function body; it does not continue into the flow the Function Block sits in.
 
-**Pause semantics for Debug from Here**: Existing breakpoints on any reachable downstream block still trigger pauses normally. When the Debug Options popover's Pause-on-first-block flag is enabled, the engine pauses AT the chosen start block (the first block of THIS run, not the workflow's actual Start node). When Pause-on-errors is enabled, error pauses fire normally throughout the run. Run from Here ignores all pause flags by definition - it is the no-pauses variant.
+**Pause semantics**: In Debug from Here, existing breakpoints on any reachable downstream block trigger pauses normally, and with Pause on First Block on the engine pauses AT the chosen start block (the first block of THIS run, not the workflow's actual Start node). With Pause on Errors on, error pauses fire throughout the run in both variants. Run from Here ignores breakpoints and Pause on First Block.
 
 **Skipped and disabled blocks encountered during traversal**: Existing canvas-state semantics carry over. A `disabled` block downstream of the chosen start is bypassed (no-op pass-through). A block already marked `skipped` from a prior session has no special meaning at the start of a new ephemeral session.
 
@@ -1630,7 +1697,7 @@ Right-clicking on the empty canvas (not on a block) exposes three new debug-rela
 | Item | Type | Behavior |
 |------|------|----------|
 | Clear Breakpoints | Action | Empties the workflow's breakpoint set. Disabled when no breakpoints are set. If a Workbench session is currently active, the change is also pushed to the running engine via the existing PATCH `/workbench/{session_id}/breakpoints` endpoint with an empty list, so already-armed breakpoints stop pausing the engine on subsequent blocks. |
-| Pause on Error | Toggle | Mirrors the `pause_on_errors` flag from the Debug Options popover. Showing check-state in the menu makes the current value scannable without opening the popover. If a Workbench session is currently active, the change is also pushed via the existing PATCH `/workbench/{session_id}/debug-options` endpoint so the running engine picks up the new value for subsequent error events. |
-| Pause on First Block | Toggle | Mirrors the `pause_on_first_block` flag from the Debug Options popover; same check-state behavior and same live-session push pattern as Pause on Error. Note that toggling this during a live run only affects future runs; the engine has already passed (or paused at) the first block by the time the toggle is reached during an active session. |
+| Pause on Errors | Toggle | Mirrors Pause on Errors of Runtime Options for the open Test or Function, with its check-state in the menu. During a run the change also reaches the running engine and counts for the next failure. When it could not reach the run, a toast titled `Pause on Errors Not Applied` says so. |
+| Pause on First Block | Toggle | Mirrors Pause on First Block of Runtime Options, with the same check-state. A change during a run counts from the next Debug run. |
 
 These items remain enabled at all times (even during a running or paused session) because they are pure preference toggles - the Clear Breakpoints item is the only one of the three that is conditionally disabled (when the breakpoint set is empty). They are appended to the bottom of the existing canvas context menu with a separator above so they group cleanly with each other and remain visually distinct from any pre-existing canvas menu items.

@@ -258,7 +258,50 @@ Error boundaries provide graceful degradation when JavaScript errors occur withi
 
 Confirmation dialogs protect users from unintended consequences of destructive actions by requiring explicit acknowledgment before proceeding. These modal interruptions appear when users initiate operations that cannot be easily undone, such as deletions, overwrites, or data resets. By introducing a deliberate pause and requiring conscious confirmation, the dialog pattern prevents accidental data loss while respecting user intent when actions are deliberate.
 
-**Session artifact protection**: Workbench session teardown is one such destructive family (ARTIF-17). Gestures that destroy the live session - resetting it, closing the test, or switching to another test - also destroy the session's artifact files, so whenever the session actually holds artifacts these gestures confirm first. Resetting raises a dedicated destructive confirmation; the existing close and switch dialogs gain a shared warning callout stating how many session artifacts will be permanently deleted and pointing at the Artifacts panel for last-chance downloads. The warning appears only when files would really be lost: a session without artifacts resets instantly, a re-run replacing the previous run's outputs proceeds silently as the expected refresh of results, and sessions tracking a stored execution never warn because their files persist in the permanent artifact zone.
+**Clearing a run and its files** (ARTIF-17): Resetting, starting a new run, closing and switching can all remove what the last run left, its files included. None of them deletes a file without a word. The windows below serve a Test and a Function opened on its own alike; where they name one of the two, the text names what is open. A run that is stored as an execution never warns, because its files stay in the permanent artifact zone. A count of one reads `1 file`.
+
+**Reset window** (RESET-1 to RESET-4): The Reset button and Reset in the canvas menu always open it. A Run or Debug from the toolbar, its Scope and All choices included, opens it too while Reset State on Run is on, after validation passed. A run from the right-click menu or a Block's editor never does.
+
+| Element | Text or behavior |
+|---------|------------------|
+| Title | `Reset Session?` |
+| `Run State` | `Block results, statuses and runtime values.` Ticked and locked |
+| `Console Logs` | `All lines in the console.` Ticked at first |
+| `Variable Values` | `Values set in the Variable Manager go back to Initial.` Ticked at first |
+| `Input Values` | `Values typed for this Function's inputs.` Not ticked at first; only for a Function opened on its own |
+| `Files` | `<N> files in artifact:// will be permanently deleted. testdata:// remains intact.` Ticked at first; only when there are files |
+| Box, before a run only | `Don't ask again until this Test is closed`, for a Function `Don't ask again until this Function is closed` |
+| Buttons | `Cancel`, then `Reset`, before a run `Reset and Run` or `Reset and Debug` |
+
+What is not ticked stays: kept lines stay in the console, kept values go into the next run and kept files are there for it. Cancel clears nothing and starts nothing. A run that is refused clears nothing either. With the box ticked, the choices made hold for the next runs until the Test or Function is closed; the Reset button asks every time. With nothing to reset, on the first run and on a run after a reset, while the Reset button is disabled, the run starts at once with no window.
+
+**File window** (RESET-5 to RESET-7): A run that would delete the last run's files asks first. It shows for a Run or Debug in the Workbench with Reset State on Run off. It also shows for a run a person starts outside the Workbench, from a list or detail page or with Re-run, whatever that option says, after Run is pressed in the Run window; "this Test" is then the Test open in the Workbench. With no files the run starts at once, and a run an assistant starts goes on without asking.
+
+| Element | Text or behavior |
+|---------|------------------|
+| Title | `Delete the Last Run's Files?` |
+| `artifact://` row, trash icon | `<N> files will be permanently deleted` |
+| `testdata://` row, check icon | `Remains intact` |
+| Box | The same as in the Reset window. It is kept apart from that one: ticking one never silences the other |
+| Buttons | `Cancel`, then `Run` or `Debug` |
+
+**Close window** (CLOSE-1 to CLOSE-4): Closing a Test and closing a Function opened on its own use the same window and rules. With nothing changed and no finished run the canvas closes at once, for a Function in edit mode too. Changes in an open settings window count as unsaved, or unpublished, changes.
+
+| State | Title | Text | Buttons |
+|-------|-------|------|---------|
+| Test, changes | `Unsaved Changes` | `"<name>" has unsaved changes.` | `Cancel`, `Discard and Stay`, `Discard and Close`, `Save and Close` |
+| Test, changes and a finished run | `Unsaved Changes & Execution State` | `"<name>" has unsaved changes. Closing also clears the results of its last run.` | The same |
+| Function, changes | `Unpublished Changes` | `"<name>" has unpublished changes.` | `Cancel`, `Discard and Stay`, `Discard and Close`, `Publish and Close` |
+| Function, changes and a finished run | `Unpublished Changes & Execution State` | `"<name>" has unpublished changes. Closing also clears the results of its last run.` | The same |
+| Either, a finished run only | `Active Execution State` | `Closing clears the results of the last run of "<name>".` | `Cancel`, `Reset and Close` |
+
+A Test never saved reads `This Test` in place of the quoted name. When files go with the run, the window shows the two rows of the file window, `artifact://` and `testdata://`. Publish and Close opens the publish window first; Cancel there returns to the Function with its changes. Escape is Cancel, and a click outside does nothing.
+
+**Switch window** (CLOSE-5): Opening another Test or Function, or New Test, while the open one has changes or a finished run asks the same way, with the two file rows when files go. For a Function with unpublished changes the titles are `Unpublished Changes in Workbench` and `Unpublished Changes & Execution State`, the first sentence says "unpublished changes", and the second reads `To open a different workflow, publish or discard the pending changes.` or, for New Test, `To create a new test, publish or discard the pending changes.`; for a Test both read `save or discard` in place of `publish or discard`, and after a run ` The execution results will be reset.` follows. Where a Test offers `Save & Open New` or `Save & Create Test`, a Function offers `Publish & Open New` or `Publish & Create Test`, which opens the publish window first.
+
+**After closing**: Whichever way the canvas closes, the console, the run status and results and the files of what was open are gone, so the next one starts empty (REQ-3.4.2.7).
+
+**Wording**: These windows name the Test or Function and never address the reader.
 
 **Component Architecture**: The confirmation dialog system consists of a modal overlay component that presents a focused decision point. The dialog captures user attention by dimming the background content and centering the confirmation prompt. This modal pattern blocks interaction with the underlying interface until the user makes an explicit choice, ensuring the destructive action receives appropriate consideration.
 
@@ -316,7 +359,7 @@ Confirmation dialogs protect users from unintended consequences of destructive a
 | Cancel button | Neutral escape | "Cancel" |
 | Confirm button | Active verb matching action | "Delete" |
 
-**Animation Behavior**: Every window, a confirmation dialog included, appears at once at its final place and size, with no movement, no growing and no fading of the window itself. The page behind a window that blocks it darkens over 200 milliseconds, which signals the interruption. On dismissal, the page behind most windows brightens again with a short fade; behind a Run dialog and the Environment window it does so at once. Focus transfers to the dialog on open and returns to the triggering element on close.
+**Animation Behavior**: Every window, a confirmation dialog included, appears at once at its final place and size, with no movement, no growing and no fading of the window itself. The page behind a window that blocks it darkens over 200 milliseconds, which signals the interruption. On dismissal, the window and the darkening go at once. Focus transfers to the dialog on open and returns to the triggering element on close.
 
 **Confirmation Policy**: Not all destructive actions require confirmation dialogs. The decision depends on whether the operation supports undo functionality and the significance of the data being affected.
 
@@ -479,7 +522,7 @@ These shortcuts function globally within the editing context, regardless of whic
 | During save operation | Disabled | Disabled |
 | Execution running or paused | Disabled | Disabled |
 
-**Running with unsaved changes**: Triggering Run or Debug while the canvas has unsaved changes does not open a dialog. The platform executes the exact in-memory working state - the unsaved Test, a drilled-in Function body, or an active edit-mode draft - so unsaved edits are never silently excluded from a run. To run the last-saved version instead, the author first discards the unsaved changes (see Close with Unsaved Changes below), which reverts the canvas to the saved state. There is no save-and-run or discard-and-run prompt; saving is an explicit, separate action.
+**Running with unsaved changes**: Triggering Run or Debug while the canvas has unsaved changes does not ask about them. The platform executes the exact in-memory working state - the unsaved Test, a drilled-in Function body, or an active edit-mode draft - so unsaved edits are never silently excluded from a run. To run the last-saved version instead, the author first discards the unsaved changes (see Close with Unsaved Changes below), which reverts the canvas to the saved state. There is no save-and-run or discard-and-run prompt; saving is an explicit, separate action.
 
 | Aspect | Behavior |
 |--------|----------|
@@ -508,7 +551,7 @@ These shortcuts function globally within the editing context, regardless of whic
 | Confirm button | Variant | Danger |
 | Confirm button | Label | "Discard Changes" |
 
-**Close with Unsaved Changes**: When a user attempts to close a workflow while unsaved changes exist, a dialog prompts for how to proceed. It offers four actions: Cancel (keep editing), Discard and Stay (revert the canvas to the last-saved state but keep the workflow open), Discard and Close (revert and close), and Save and Close. Discard and Stay is the path to running the last-saved version - it returns the canvas to the saved state without leaving the editor.
+**Close with Unsaved Changes**: When a user attempts to close a workflow while unsaved changes exist, a dialog prompts for how to proceed. It offers four actions: Cancel (keep editing), Discard and Stay (revert the canvas to the last-saved state but keep the workflow open), Discard and Close (revert and close), and Save and Close. A Function opened on its own gets the same window with Publish and Close in place of Save and Close; the full texts are in Close window under REQ-5.2.1.23. Discard and Stay is the path to running the last-saved version - it returns the canvas to the saved state without leaving the editor.
 
 | Element | Property | Value |
 |---------|----------|-------|

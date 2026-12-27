@@ -34,7 +34,7 @@ The system operates in one of three security states based on the combination of 
 
 **What Is Not an Admin Feature**
 
-The log level and the secret masking controls are settings of this WAVE, not admin features. Their endpoints live under `/settings` and answer the same whether or not admin mode is allowed (see 4.11.4).
+The log levels, the Workbench defaults and the secret masking controls are settings of this WAVE, not admin features. Their endpoints live under `/settings` and answer the same whether or not admin mode is allowed (see 4.11.4).
 
 **Runtime Activation Endpoints**
 

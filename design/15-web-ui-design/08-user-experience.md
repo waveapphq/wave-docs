@@ -46,11 +46,11 @@ The Settings screen provides centralized access to user preferences and system c
 
 **Layout Architecture**: The page divides into a fixed-width navigation column approximately 240 pixels wide and a flexible content area consuming remaining horizontal space. A subtle vertical divider separates the two regions. The "Settings" title appears above the navigation list, establishing the page context. Section items display as vertical navigation links with the active section highlighted using the primary accent color background with contrasting text.
 
-**Section Organization**: Eight sections organize related settings logically, in this order in the navigation; Network is a collapsible group: it holds SSH Hosts, Certificates and Proxy, which is itself a group of two pages (SETTINGS-2, NET-10):
+**Section Organization**: Eight sections organize related settings logically, in this order in the navigation; General and Network are collapsible groups: General holds Logging, Workbench, Time Zone and Secret Masking, and Network holds SSH Hosts, Certificates and Proxy, which is itself a group of two pages (SETTINGS-2, NET-10):
 
 | Section | Purpose | Content |
 |---------|---------|---------|
-| General | System preferences | Log Level; Time Zone, a preference of this browser; Secret Masking. Cancel and Save on the Logging heading line |
+| General | System preferences | Logging: WAVE Log Level and Run Log Level; Workbench: the defaults of the runtime and console options; Time Zone, a preference of this browser; Secret Masking. Each page has its own Cancel and Save |
 | Environments | Environment definitions | Environment management table with CRUD operations |
 | Variables | System-wide variables | Variables table with inline authoring, export and import |
 | Network | How WAVE trusts and reaches other systems | SSH Hosts: Host Key Policy and the Trusted SSH Hosts table; Certificates: the Public Certificate Authorities source, the Built-in Authorities table or the WAVE Host's Store summary, and the Additional Certificates table; Proxy Setup: Use a proxy, its source, the custom proxy and its address list; Proxy Blocks: which blocks use the proxy |
@@ -65,25 +65,50 @@ The "New Environment" button in the section header opens a creation dialog. Each
 
 Usage calculation reflects the count of profiles referencing each environment, enabling informed decisions about environment consolidation or cleanup. The subtitle "Manage environment names used across profiles" clarifies the purpose of this section for users.
 
-**General Section**: Holds this WAVE's logging and secret masking settings and this browser's time zone. Like every settings page it has Cancel and Save, on the header of its first section: every change waits for Save, and both buttons are disabled until something changed (REQ-4.7.16). Save writes the log level first, then the secret masking controls, then the time zone into the browser. When a write fails, the ones before it stay saved and the page keeps the changes not yet written.
+**General Section** (SETTINGS-14, SETTINGS-25): A collapsible parent in the section navigation, with four pages: Logging, Workbench, Time Zone and Secret Masking. The group opens when one of its pages is shown and then stays as the user leaves it, open or closed, across sections, across leaving Settings and across a page load, for the browser session (SHELL-9). Like every settings page, each has its own Cancel and Save on its heading line: every change waits for Save, both buttons are disabled until something changed, and leaving a page with unsaved changes asks first (REQ-4.7.16). `/settings` opens Logging.
 
-**Log Level Control**: The first row of the General section sets how much the WAVE server writes to its own log; block output in runs is not affected (REQ-4.7.18).
+**Logging Page** (SETTINGS-19): Two levels with names that say what each one rules (REQ-4.7.18). The page has no subtitle.
+
+| Row | Help line | Control |
+|-----|-----------|---------|
+| `WAVE Log Level` | `What the WAVE server writes to its own log.` | A select of DEBUG, INFO, WARN, ERROR, FATAL |
+| `Run Log Level` | `What Tests, Suites, Regressions and Functions write when they run.` | A select of the same levels |
+
+Both values are read from the backend when the page opens. Save writes both in one step, and each applies at once; a running Suite keeps the level it started with.
+
+The page shows a loading skeleton during the first read; a failed first read replaces the page with the shared section error and its Try Again. A failed Save shows the save-failure toast with the reason, and the page keeps its changes. The Workbench page follows the same rules.
+
+**Workbench Page** (SETTINGS-26): The defaults every Test or Function starts with, shared by everyone who uses this WAVE (REQ-4.7.17). Its subtitle is `What each Test or Function starts with. Changes made in the Workbench last until it is closed.`
+
+| Group | Row | Help line | Control |
+|-------|-----|-----------|---------|
+| `Runtime Options` | `Log Level` | `Follows Run Log Level, which all runs share.` | The level as text and the link `Change in Logging`, which opens the Logging page |
+| `Runtime Options` | `Reset State on Run` | `Clears what the last run left before each Run or Debug from the toolbar.` | Switch, off by default |
+| `Runtime Options` | `Pause on Errors` | `Stops at the failed Block until the run is continued.` | Switch, off by default |
+| `Runtime Options` | `Pause on First Block` | `Stops before the first Block runs. Applies to Debug only.` | Switch, off by default |
+| `Console` | `Timestamps` | `Column with the time of each line.` | Switch, on by default |
+| `Console` | `Level` | `Column with the log level of each line.` | Switch, on by default |
+| `Console` | `Source` | `Column with the Block that wrote each line.` | Switch, on by default |
+| `Console` | `System Logs` | `Lines WAVE writes itself, such as the start and end of a run.` | Switch, on by default |
+| `Console` | `Text Size` | `Size of the console text in pixels, 10 to 18.` | One joined control: minus, the size, plus; 12 by default |
+
+`Manage Defaults` in the Runtime Options menu and in the console's Display Options opens this page.
+
+**Applying Saved Defaults** (SETTINGS-27): With a Test or Function open in the Workbench, Save on the Workbench page, and Save on the Logging page when Run Log Level changed, first opens a window, before anything is saved. An empty canvas is no open Test, and with nothing open the page simply saves.
+
+| Element | Text or behavior |
+|---------|------------------|
+| Title | `Apply to the Open Test?`, for a Function opened on its own `Apply to the Open Function?` |
+| Text | `"<name>" is open in the Workbench. Applying replaces its current runtime and console options with the new defaults.` A Test never saved reads `This Test is open in the Workbench.` and the same second sentence |
+| `Cancel` | Saves nothing and keeps the page's changes; Escape does the same |
+| `Save Only` | Saves the defaults; the open Test or Function keeps its options |
+| `Save and Apply` | Saves the defaults and puts all runtime and console options of the open Test or Function on them, Log Level included |
+
+**Time Zone Preference**: The Time Zone page selects how this browser renders timestamps (REQ-4.7.19). It is a preference of the browser with no backend interaction - the backend stores and returns UTC ISO-8601 exclusively and the frontend formats on read. The page carries one subtitle saying how timestamps are shown in this browser, and its row is a label and a select with no help line. The page reads nothing from the backend, so it shows no loading state.
 
 | Element | Description |
 |---------|-------------|
-| Section Header | "Logging", carrying the page's Cancel and Save |
-| Row | "Log Level" with a select of DEBUG, INFO, WARN, ERROR, FATAL |
-| Subtitle | One line under the Logging heading: "Verbosity of the WAVE server's own log. Block output in runs is not affected." |
-| Current Value | Read from the backend when the page opens |
-| Behavior | A selection is held until Save; Save applies it at once and writes it to the config file |
-
-The control shows a loading skeleton during the first read; a failed first read replaces the page with the shared section error and its Try Again. A failed Save shows the save-failure toast with the reason, and the page keeps its changes.
-
-**Time Zone Preference**: The second row selects how this browser renders timestamps (REQ-4.7.19). It is a preference of the browser with no backend interaction - the backend stores and returns UTC ISO-8601 exclusively and the frontend formats on read. Its section carries one subtitle saying how timestamps are shown in this browser, and the row is a label and a select with no help line. The select is disabled until the page's first read has answered, so nothing is staged before Cancel and Save are on the page.
-
-| Element | Description |
-|---------|-------------|
-| Section Header | "Time Zone" with subtitle "How timestamps are shown in this browser." |
+| Page Header | "Time Zone" with subtitle "How timestamps are shown in this browser." |
 | Dropdown Label | "Time Zone" |
 | Options | Browser local (default), UTC |
 | Persistence | localStorage key `wave.timezone`; per-browser, survives reload and navigation |
@@ -116,14 +141,14 @@ The relative style is timezone-agnostic (all arithmetic is in absolute time), so
 
 **Default**: Browser local, because most users want timestamps to read naturally in their own day/time. UTC is the operator/cross-team-coordination choice and must be picked explicitly.
 
-**Network Section**: Network is a collapsible parent in the section navigation, between Variables and MCP Server, with three children: SSH Hosts, Certificates and Proxy, and Proxy is itself a parent with two pages, Setup and Blocks (NET-1, NET-10). The group opens when a Network page is shown and then stays as the user leaves it, open or closed, across sections, across leaving Settings and across a page load, for the browser session (SHELL-9). Each page that holds settings carries Cancel and Save in its header; Proxy Blocks holds none. Every change on a page is held on the page - a switch, a choice, rows added from a dialog, a row's trash icon, Mass Action Delete: Save and Cancel are disabled until something changed, Save writes everything in one step, and Cancel restores the saved state. Leaving a page with unsaved changes asks first: Cancel stays, Discard drops the changes and leaves, Save saves and leaves once the save succeeds. A staged removal therefore asks for no confirmation, since Cancel is the undo, and an addition shows no toast: the new rows appear in the table and Save enables. Save sends only the changes, so entries added elsewhere while the page is open are kept, and a conflict found at Save is shown with the usual save-failure toast while the page keeps its changes. Every table is the shared data table with search, sortable headers and pagination; editable tables carry Mass Action with Delete. Section headers are Title Case, with no subtitle that repeats the title. A row with a help line centers its control against the label and the help line; this is a rule of the shared settings row, so the Secret Masking rows in General and the MCP Server rows follow it too (NET-11). The network settings are managed only here; the MCP tools do not expose them.
+**Network Section**: Network is a collapsible parent in the section navigation, between Variables and MCP Server, with three children: SSH Hosts, Certificates and Proxy, and Proxy is itself a parent with two pages, Setup and Blocks (NET-1, NET-10). The group opens when a Network page is shown and then stays as the user leaves it, open or closed, across sections, across leaving Settings and across a page load, for the browser session (SHELL-9). Each page that holds settings carries Cancel and Save in its header; Proxy Blocks holds none. Every change on a page is held on the page - a switch, a choice, rows added from a dialog, a row's trash icon, Mass Action Delete: Save and Cancel are disabled until something changed, Save writes everything in one step, and Cancel restores the saved state. Leaving a page with unsaved changes asks first: Cancel stays, Discard drops the changes and leaves, Save saves and leaves once the save succeeds. A staged removal therefore asks for no confirmation, since Cancel is the undo, and an addition shows no toast: the new rows appear in the table and Save enables. Save sends only the changes, so entries added elsewhere while the page is open are kept, and a conflict found at Save is shown with the usual save-failure toast while the page keeps its changes. Every table is the shared data table with search, sortable headers and pagination; editable tables carry Mass Action with Delete. Section headers are Title Case, with no subtitle that repeats the title. A row with a help line centers its control against the label and the help line; this is a rule of the shared settings row, so the rows of the General pages and the MCP Server rows follow it too (NET-11). The network settings are managed only here; the MCP tools do not expose them.
 
 - **SSH Hosts** (NET-2 to NET-4): Host Key Policy holds Lock trusted hosts and Default block action (REQ-4.5.14), then the Trusted SSH Hosts table lists Host, Port, Key type, Fingerprint and Added. Add hosts opens a dialog that either detects a host's keys or reads pasted lines in an editor with line numbers, previews what it found with a checkbox per row, marks keys already trusted or changed, and lists each bad line by its number.
 - **Certificates** (NET-5 to NET-9): Public Certificate Authorities offers two option cards, WAVE's built-in list and this WAVE host's store (REQ-4.5.16). Under the built-in list, the Built-in Authorities table lists the bundled authorities read-only; under the host store, a read-only summary describes the WAVE Host's Store. The Additional Certificates table (Name, Type, Expires) always follows. Add certificate takes pasted PEM text or a dropped file and previews every certificate found. An eye icon on any certificate row opens the certificate's details.
 - **Proxy Setup** (NET-10): One line under the title says what the proxy is for: "For web requests (HTTP and HTTPS) made from the WAVE host. Your browser and blocks on a remote host do not use it." The card holds Use a proxy, then Source - the WAVE host's settings, shown read-only with passwords masked, or Custom with IP or Hostname, Port, Username, a Password in the masked field every protected value uses, Use the proxy for with its two modes ("All addresses except the list" and "Only the addresses in the list"), the address list of Exact and Regex rows, and Use the proxy for local addresses too (REQ-4.7.14); the page validates while the user types and disables Save until everything is valid. With the proxy off the card holds only Use a proxy.
 - **Proxy Blocks** (NET-10): Three sections that open and close, "Blocks that use this proxy", "Blocks that do not use this proxy" and "Not applicable", the last one closed at first, each listing its blocks in their palette groups and colors (REQ-3.4.2.10). The page holds nothing to save, so it carries its title alone, with no Cancel and no Save.
 
-**Saving settings**: General, the Network pages, MCP Server and the periodic backup schedule follow one rule (REQ-4.7.16, NET-1): every change waits for the page's Save, Cancel and Save are disabled until something changed, a successful Save shows no toast and leaves both disabled, and a failed Save shows the save-failure toast with the reason while the page keeps its changes. Leaving such a page with unsaved changes shows the Unsaved changes dialog: Cancel stays, Discard drops the changes and leaves, Save saves and leaves once the save succeeds; on MCP Server that Save first asks the page's restart or exposure confirmation. What a page saves goes to this WAVE's config file, or to the data folder when it is shared work (REQ-4.7.17).
+**Saving settings**: The General pages, the Network pages, MCP Server and the periodic backup schedule follow one rule (REQ-4.7.16, NET-1): every change waits for the page's Save, Cancel and Save are disabled until something changed, a successful Save shows no toast and leaves both disabled, and a failed Save shows the save-failure toast with the reason while the page keeps its changes. Leaving such a page with unsaved changes shows the Unsaved changes dialog: Cancel stays, Discard drops the changes and leaves, Save saves and leaves once the save succeeds; on MCP Server that Save first asks the page's restart or exposure confirmation. What a page saves goes to this WAVE's config file, or to the data folder when it is shared work (REQ-4.7.17).
 
 **About Section**: Displays read-only system information including application version number, build identifier or timestamp, and support contact information or documentation links. This section provides operators and users with the information needed for troubleshooting and support requests.
 
@@ -141,11 +166,11 @@ The relative style is timezone-agnostic (all arithmetic is in absolute time), so
 
 **Interaction Patterns**: Section navigation updates URL path for bookmarkability and browser history support. Tab changes are instantaneous without loading indicators since content is lightweight. Form submissions in dialogs provide immediate feedback through toast notifications. Delete confirmations protect against accidental data loss.
 
-**Route Configuration**: The Settings page is accessible at `/settings` with the default section being General. Direct links to specific sections use path parameters: `/settings/general`, `/settings/environments`, `/settings/variables`, `/settings/network/ssh-hosts`, `/settings/network/certificates`, `/settings/network/proxy/setup`, `/settings/network/proxy/blocks`, `/settings/mcp`, `/settings/server`, `/settings/backup`, `/settings/about`; `/settings/network` alone opens SSH Hosts, and `/settings/network/proxy` alone opens Proxy Setup. Any other address under `/settings` shows the Page Not Found page (REQ-5.2.1.5 View State in the Page Address in 15.1.3).
+**Route Configuration**: The Settings page is accessible at `/settings` with Logging, the first page of General, as the default. Direct links to specific sections use path parameters: `/settings/general`, `/settings/environments`, `/settings/variables`, `/settings/network/ssh-hosts`, `/settings/network/certificates`, `/settings/network/proxy/setup`, `/settings/network/proxy/blocks`, `/settings/mcp`, `/settings/server`, `/settings/backup`, `/settings/about`; each General page has a path of its own under `/settings/general`, which alone opens Logging; `/settings/network` alone opens SSH Hosts, and `/settings/network/proxy` alone opens Proxy Setup. Any other address under `/settings` shows the Page Not Found page (REQ-5.2.1.5 View State in the Page Address in 15.1.3).
 
 ##### REQ-4.7.19 Time Zone is a browser preference
 
-The Time Zone in Settings > General is a preference of the browser it is chosen in: it changes how that browser shows every timestamp and nothing else. Its section says so in one subtitle, how timestamps are shown in this browser. The WAVE server is not affected and records and sends all its times in UTC: log lines, stored timestamps, API payloads, backup and artifact file names and report times are UTC on every WAVE host, and the periodic backup schedule runs on UTC. Like the page's other settings, a new choice applies when the page is saved; it is kept in the browser's own storage and never reaches the server.
+The Time Zone in Settings > General is a preference of the browser it is chosen in: it changes how that browser shows every timestamp and nothing else. Its page says so in one subtitle, how timestamps are shown in this browser. The WAVE server is not affected and records and sends all its times in UTC: log lines, stored timestamps, API payloads, backup and artifact file names and report times are UTC on every WAVE host, and the periodic backup schedule runs on UTC. Like every setting, a new choice applies when the page is saved; it is kept in the browser's own storage and never reaches the server.
 
 #### 15.8.3 Profile Management
 
@@ -167,7 +192,7 @@ The page header contains the title "Profiles" and a "New Profile" button that op
 
 **Usage Constraints**: When a profile has non-zero usage count (referenced by tests), existing configuration fields become locked to prevent breaking changes. Users may still add new parameters. Delete action is blocked for profiles in use, with the menu item disabled and tooltip explaining the constraint. Duplicate action creates a new profile with Usage = 0, enabling full edit freedom on the copy.
 
-**Profile Create/Edit Modal**: The configuration modal provides a compact form layout approximately 460 pixels wide. The header displays "Create Profile" or "Edit Profile" with a close button. The body organizes configuration into metadata and configuration sections. A form taller than the viewport scrolls within the modal, so the footer actions stay reachable for every profile type.
+**Profile Create/Edit Modal**: The configuration modal provides a compact form layout approximately 460 pixels wide. The header displays "Create Profile" or "Edit Profile" with a close button. The body organizes configuration into metadata and configuration sections. The modal uses the shared blocking window (REQ-5.2.1.6 Shared Blocking Window in the design system): a form taller than its height limit scrolls inside it as a whole, the footer with it, so Save is reached by scrolling on a low screen. The Copy Values window uses the same shared window.
 
 **Metadata Section**: The top section captures profile identity:
 - Name and Description inputs displayed side-by-side

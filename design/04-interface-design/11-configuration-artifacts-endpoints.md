@@ -58,11 +58,15 @@ Test data belongs to one test, so every test data endpoint lives under that test
 
 #### 4.11.4 Settings Endpoints
 
-Two settings of this WAVE have endpoints of their own under `/settings`. Each is read and saved at one address, and Settings > General uses both. They are settings, not admin features, so they work whether or not admin mode is allowed (see 4.17.1).
+Three settings of this WAVE have endpoints of their own under `/settings`. Each is read and saved at one address, and Settings > General uses all of them. They are settings, not admin features, so they work whether or not admin mode is allowed (see 4.17.1).
 
 ##### REQ-4.7.18 Log level from the config file
 
-`/settings/log-level` returns the log level in force and saves a new one, which applies at once and is written to the config file.
+`/settings/log-level` returns the WAVE Log Level and the Run Log Level and saves either one or both in one write. A saved level applies at once and is written to the config file; a run in progress outside the Workbench keeps the Run Log Level it started with. An invalid level refuses the whole save.
+
+##### REQ-4.7.17 Shared work and this WAVE's own settings
+
+`/settings/workbench-defaults` returns the defaults of the runtime options and of the console options and saves any part of them in one write, to the config file. Every Test or Function opened after that starts with them.
 
 ##### REQ-3.1.3.17 System-wide secret reveal controls
 
