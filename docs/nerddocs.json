@@ -1,0 +1,15 @@
+{
+  "levels": [
+    { "id": "basics", "name": "Basics", "icon": "eye" },
+    { "id": "details", "name": "Details", "icon": "list" },
+    { "id": "design", "name": "Design", "icon": "cpu" }
+  ],
+  "defaultLevel": "basics",
+  "dimensions": [
+    { "folder": "guide", "name": "Guide" },
+    { "folder": "blocks", "name": "Blocks" },
+    { "folder": "architecture", "name": "Architecture" },
+    { "folder": "ui-design", "name": "UI design" },
+    { "folder": "requirements", "name": "Requirements" }
+  ]
+}
