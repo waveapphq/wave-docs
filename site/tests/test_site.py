@@ -182,6 +182,17 @@ class Heads(unittest.TestCase):
         self.assertLessEqual(len(about), 200)
         self.assertTrue(about.endswith('.'))
 
+    def test_the_header_of_the_website_stands_above_the_page(self):
+        page = build.with_header('<html><head><link rel="stylesheet" href="app.css"></head>\n<body>\n<div id="app"></div></body></html>')
+        self.assertLess(page.index('app.css'), page.index('id="site-chrome"'))
+        self.assertLess(page.index('id="site-chrome"'), page.index('</head>'))
+        self.assertLess(page.index('<header class="snav">'), page.index('<div id="app">'))
+        self.assertIn('<a href="/docs/"', page)
+
+    def test_a_page_with_no_place_for_the_header(self):
+        with self.assertRaises(build.BuildError):
+            build.with_header('<html><body class="x"></body></html>')
+
     def test_the_address_of_a_page_has_no_order_prefix(self):
         self.assertEqual(build.address_of('blocks/02-controls/07-parallel.md'), 'blocks/controls/parallel.html')
         self.assertEqual(build.address_of('guide/05-workbench/index.md'), 'guide/workbench/index.html')

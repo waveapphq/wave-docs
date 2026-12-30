@@ -10,7 +10,8 @@ It stops on the first check that fails, so a broken link never goes online. The 
      such as REQ-3.1.3.14 or CANVAS-72, into a link to the place that defines it.
   3. Runs `nerddocs export` on the copy.
   4. Gives each page what a public page needs in its head: a description, its own address, an icon, a card for links in
-     chats, and a content policy with the hash of each of its scripts.
+     chats, and a content policy with the hash of each of its scripts. It also puts the header of waveapp.dev on top,
+     from site/header.html.
   5. Adds .htaccess, sitemap.xml, llms.txt and files.json, the list of all files with their hashes.
 
 Only the repo shows a line that holds the mark <!-- repo-only -->. The mark in a heading leaves out its whole section.
@@ -190,6 +191,14 @@ def with_head(page, address, title, about):
     return page.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n' + '\n'.join(head), 1)
 
 
+def with_header(page):
+    """The page below the header of waveapp.dev. Its styles go last in the head, so they win over the ones of nerDDocs."""
+    styles, header = re.fullmatch(r'(.*</style>\n)(<header .*</header>\n)', ids.read(os.path.join(ROOT, 'site', 'header.html')), re.S).groups()
+    if page.count('</head>') != 1 or page.count('<body>') != 1:
+        raise BuildError('A page of the export has no single </head> and <body>, so the header has no place')
+    return page.replace('</head>', styles + '</head>').replace('<body>', '<body>\n' + header.rstrip('\n'))
+
+
 def address_of(path):
     """The address of the page of a Markdown file, as nerDDocs gives it: the path with no order prefixes."""
     parts = [re.sub(r'^\d{1,3}[-_. ]+(?=.)', '', part) for part in path[:-len('.md')].split('/')]
@@ -212,11 +221,13 @@ def finish(out, copy):
             raise BuildError(f'The export has no page {address} for docs/{path}')
         title, about = title_of(source), description(source)
         page = ids.read(target)
-        ids.write(target, with_head(page, ADDRESS + address, title, about))
+        ids.write(target, with_header(with_head(page, ADDRESS + address, title, about)))
         listed.append((path, address, title, about))
     for extra in ('index.html', '__nerddocs/theme-preview.html'):
         target = os.path.join(out, extra)
         page = ids.read(target)
+        if extra == 'index.html':
+            page = with_header(page)
         first = ADDRESS + listed[0][1] if extra == 'index.html' else ADDRESS + extra
         ids.write(target, with_head(page, first, SITE, ABOUT))
     folder_pages(out, [address for _, address, _, _ in listed])
