@@ -111,7 +111,7 @@ It lists each section that you changed at Design alone, and each section that li
 
 ## How the docs go online
 
-`site/build.py` builds the site into `.out/site`. It stops on the first check that fails:
+`site/build.py` builds the site into `.out/site`. It stops on the first check that fails. It puts the header of waveapp.dev on each page, from `site/header.html`, a copy of the one in the website repo:
 
 ```sh
 python3 site/build.py
