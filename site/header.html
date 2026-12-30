@@ -1,4 +1,8 @@
+<link rel="preload" href="/fonts/jetbrains-mono-header-400.woff2" as="font" type="font/woff2" crossorigin media="(min-width:761px)">
+<link rel="preload" href="/fonts/jetbrains-mono-header-700.woff2" as="font" type="font/woff2" crossorigin>
 <style id="site-chrome">
+@font-face { font-family:'Site Mono'; font-style:normal; font-weight:400; font-display:swap; src:url(/fonts/jetbrains-mono-header-400.woff2) format('woff2'); }
+@font-face { font-family:'Site Mono'; font-style:normal; font-weight:700; font-display:swap; src:url(/fonts/jetbrains-mono-header-700.woff2) format('woff2'); }
 .sc-skip, .snav, .foot { font-family:system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', 'Liberation Sans', Arial, 'Noto Sans', sans-serif; font-size:16px; font-weight:400; font-style:normal; line-height:24px; letter-spacing:normal; word-spacing:normal; text-align:left; text-transform:none; text-shadow:none; -webkit-font-smoothing:antialiased; }
 .sc-skip, .snav, .snav *, .foot, .foot * { box-sizing:border-box; }
 .sc-wrap { max-width:1200px; margin:0 auto; padding:0 clamp(20px,4.5vw,48px); }
@@ -8,11 +12,11 @@
 .snav-brand { display:inline-flex; align-items:center; justify-content:flex-start; gap:17px; flex-shrink:0; min-width:44px; min-height:44px; margin-right:auto; color:#DCE4F2; text-decoration:none; }
 .snav-brand:hover { color:#DCE4F2; }
 .snav-mark { display:block; flex-shrink:0; }
-.snav-w { font-family:ui-monospace, 'JetBrains Mono', 'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, 'Liberation Mono', monospace; font-size:16px; font-weight:600; line-height:21px; letter-spacing:.22em; color:#DCE4F2; }
-.snav-cl { display:inline-flex; align-items:center; min-height:44px; padding:0 4px; font-family:ui-monospace, 'JetBrains Mono', 'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, 'Liberation Mono', monospace; font-size:12.5px; line-height:16px; letter-spacing:.05em; color:#A6B0C3; text-decoration:none; white-space:nowrap; transition:color .16s ease; }
+.snav-w { font-family:'Site Mono', ui-monospace, 'JetBrains Mono', 'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, 'Liberation Mono', monospace; font-size:16px; font-weight:600; line-height:21px; letter-spacing:.22em; color:#DCE4F2; }
+.snav-cl { display:inline-flex; align-items:center; min-height:44px; padding:0 4px; font-family:'Site Mono', ui-monospace, 'JetBrains Mono', 'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, 'Liberation Mono', monospace; font-size:12.5px; line-height:16px; letter-spacing:.05em; color:#A6B0C3; text-decoration:none; white-space:nowrap; transition:color .16s ease; }
 .snav-cl:hover { color:#DFF6FE; }
 .snav-cl:not(:has(~ .snav-src)) { visibility:hidden; }
-.snav-src { display:inline-flex; align-items:center; gap:8px; flex-shrink:0; min-width:calc(36px + 11ch + .55em); min-height:44px; padding:0 4px; border:0; border-radius:4px; background:none; color:#DCE4F2; font-family:ui-monospace, 'JetBrains Mono', 'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, 'Liberation Mono', monospace; font-size:12.5px; font-weight:600; line-height:16px; letter-spacing:.05em; text-decoration:none; white-space:nowrap; transition:color .3s cubic-bezier(.4,0,.2,1), opacity .3s cubic-bezier(.4,0,.2,1); }
+.snav-src { display:inline-flex; align-items:center; gap:8px; flex-shrink:0; min-width:calc(36px + 11ch + .55em); min-height:44px; padding:0 4px; border:0; border-radius:4px; background:none; color:#DCE4F2; font-family:'Site Mono', ui-monospace, 'JetBrains Mono', 'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, 'Liberation Mono', monospace; font-size:12.5px; font-weight:600; line-height:16px; letter-spacing:.05em; text-decoration:none; white-space:nowrap; transition:color .3s cubic-bezier(.4,0,.2,1), opacity .3s cubic-bezier(.4,0,.2,1); }
 .snav-src:hover { color:#DCE4F2; opacity:.8; }
 .snav-gh { display:block; flex-shrink:0; }
 @media (max-width:760px) {
