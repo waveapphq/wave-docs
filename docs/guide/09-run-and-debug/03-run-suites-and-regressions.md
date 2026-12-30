@@ -23,7 +23,7 @@ Running tests, suites, or regressions creates tracked Execution entities for his
 ## Start a run
 
 ::: basics
-Click 'Run' in the row of the Suite or the Regression, or on its own page. Pick an [environment](02-environments.md), and click 'Run' in the window that opens.
+Click 'Run' in the row of the Suite or the Regression, or on its own page. Pick an [environment](02-environments.md), and click 'Run' in the window that opens. While 'Run' is off, a line at the bottom says why.
 
 ::: details
 1. Open the list 'Suites' or 'Regressions', and click 'Run' in the row. You can also open the Suite or the Regression and click 'Run' at the top of its page.
@@ -31,7 +31,16 @@ Click 'Run' in the row of the Suite or the Regression, or on its own page. Pick 
 3. Pick the Tests to run. At first, all Tests are picked.
 4. Click 'Run'. WAVE starts the run and opens its page.
 
-The title of the window is 'Run Suite' or 'Run Regression', with the name of the Suite or the Regression below it. The 'Run' button stays disabled until you pick an environment and at least one Test.
+The title of the window is 'Run Suite' or 'Run Regression', with the name of the Suite or the Regression below it. While 'Run' is off, a line at the bottom left of the window says why:
+
+| Line | Color | What to do |
+|---|---|---|
+| `Another run is in progress.` | Red | Wait until that run ends. The line then goes by itself. |
+| `Select an Environment and at least one Test.` | Amber | Pick both. |
+| `Select an Environment.` | Amber | Pick one. |
+| `Select at least one Test.` | Amber | Pick one or more. |
+
+You see one line at a time, the first one that fits. The window of a single Test and the windows of the Workbench show these lines too, but they ask for no Tests.
 
 The environments are on the left and the Tests on the right. Drag the line between them to give one side more room. You can also select the line and press the arrow keys. WAVE keeps the width for the session of the browser tab. Each list scrolls on its own, also sideways, so you can read a long name whole.
 
@@ -39,7 +48,7 @@ Each run is for one Suite or one Regression. For a single Test, the same window 
 
 The Test that is open in the Workbench can have [files from its last run](../11-results/03-artifacts.md#see-the-files-of-a-run-in-the-workbench). A new run deletes them, so WAVE first asks `Delete the Last Run's Files?` and shows how many files go. The [data files](../11-results/04-test-data.md) of the Test stay. Click 'Run' to go on. Tick `Don't ask again until this Test is closed` to start the next runs without this question.
 
-WAVE does [one run at a time](04-watch-a-run.md#one-run-at-a-time), for everybody who uses it. While another run goes on, WAVE refuses the new one and shows `Another run is in progress.` beside the buttons. The window stays open, so you can click 'Run' again later. Any other reason why the run cannot start shows in the same place.
+WAVE does [one run at a time](04-watch-a-run.md#one-run-at-a-time), for everybody who uses it. When a run cannot start for another reason, that reason shows in red in the same place after you click 'Run'. 'Run' stays on, so you can try again.
 
 ::: design
 **Run Entry Points**: A Run affordance exists on both the list and detail surfaces for every entity type. On list pages it appears as a row action. On detail pages it appears as a primary-styled Run button in the DetailHeader, rendered before Export and Delete. Both entry points open the same RunDialog component and flow through the same tracked-execution path.
@@ -63,7 +72,19 @@ WAVE does [one run at a time](04-watch-a-run.md#one-run-at-a-time), for everybod
 | Suite | Flat list of the suite's tests with per-test checkboxes and a Select-All control. Default: all selected |
 | Regression | Suites rendered as collapsible groups, each containing its tests. Selection is per-(suite, test) pair so the same test appearing in multiple suites of the regression can be independently included or excluded per context. Default: all selected |
 
-The Run button remains disabled until an environment is chosen and at least one test is selected.
+**REQ-5.2.1.28** Why Run is off
+
+**Reason Strip** (LISTRUN-15): While Run cannot start, the dialog says why from the moment it opens, in one strip at the bottom left, and Run is off while a reason holds. One strip shows at a time, the first of this order that holds:
+
+| Order | Holds | Look | Text | Run |
+|-------|-------|------|------|-----|
+| 1 | Another run is in progress | Red | `Another run is in progress.` | Off |
+| 2 | No Environment and no Test picked | Amber | `Select an Environment and at least one Test.` | Off |
+| 3 | No Environment picked | Amber | `Select an Environment.` | Off |
+| 4 | No Test picked, for a suite or a regression | Amber | `Select at least one Test.` | Off |
+| 5 | A pressed Run was refused for another reason | Red | The server's text | On |
+
+The first reason comes and goes by itself while the dialog is open ([One run at a time](04-watch-a-run.md#one-run-at-a-time)). Every dialog that starts a run has the strip, the Workbench's Run and Debug window, the script editors and Re-run included. Text is `text-sm` on a 10 percent tint of its own color, `--color-warning` for amber and `--color-destructive` for red, with 16 pixels to Cancel. A text too long for the row ends in an ellipsis and shows whole on hover; below 640 pixels of browser width the strip stands under the buttons. Amber is announced politely as a status, red as an alert; the strip takes no focus.
 
 > LISTRUN-1 through LISTRUN-17, ENV-1 through ENV-18, RUN-4
 
@@ -84,7 +105,7 @@ This dialog is also the Workbench's Environment window.
 | Test selection | Shared search input, `checkbox`, `collapsible`, `scroll-area` | Search box with search icon and clear button, hidden picks line, Select All ("Select all shown" during a search) + counter, suite groups (REQ-5.2.1.37 Run Dialog Test Selection Search in [Choose which Tests run](#choose-which-tests-run)) |
 | Environment | Shared search input, `button` rows, `scroll-area` | Search box and one scrolling list: the chosen Environment, Recent (the last 5, shared by every Environment window, REQ-5.2.1.28), Others; `--color-primary` highlight |
 | Manage Environments | `button` | Gear icon, at the foot of the environment pane, outside the scrolling list (LISTRUN-13) |
-| Footer | dialog built-in | Cancel and Run or Debug, disabled with no Environment or no tests; a start that failed shows its reason left of Cancel (LISTRUN-15); no footer in the window of the toolbar button |
+| Footer | dialog built-in | Cancel and Run or Debug, disabled with no Environment or no tests; the reason strip left of Cancel (LISTRUN-15); no footer in the window of the toolbar button |
 
 **Execution Request**: When the user confirms the run, the system submits a tracked execution request:
 
@@ -153,9 +174,71 @@ flowchart TD
 | Decision | Trigger | Options |
 |----------|---------|---------|
 | **Customize run?** | User wants a subset | Search suites or tests, select Suites or tests |
-| **Choose environment** | Every run: Run stays disabled until an environment is chosen | Select from environment list |
+| **Choose environment** | Every run: Run stays disabled until an environment is chosen, and the reason strip says so | Select from environment list |
 | **Pre-flight blockers** | Invalid config | Fix and retry |
 | **Investigate failure?** | Test fails during execution | Inspect Failure or continue monitoring |
+:::
+
+## When something that you picked was deleted
+
+::: basics
+Somebody can delete an environment or a Test while your window is open. When you then click 'Run', WAVE starts nothing and tells you what is gone. Click 'Select New' to pick again.
+
+::: details
+The window `No Longer Available` names everything that is gone at once, such as `Environment "QA" and 3 Tests were deleted.` When more than one Test is gone, a list shows their names. For a Regression, they stand under their Suites. The window has two buttons:
+
+| Button | What it does |
+|---|---|
+| 'Cancel' | Closes this window and the run window. |
+| 'Select New' | Takes you back to the run window. The deleted items are gone from it, and your other choices are still there. |
+
+WAVE never runs the Tests that are left without asking you. It also deletes no [files of the last run](../11-results/03-artifacts.md#see-the-files-of-a-run-in-the-workbench) before you have seen this window.
+
+Three cases look a little different:
+
+- **The Suite, the Regression or the Test that you want to run is itself deleted**: The window says only that, and has one button back to the list, such as 'Back to Suites'. With 'Re-run' of a deleted Suite or Regression, the window opens at once.
+- **A Test or a Suite still exists, but somebody took it out**: The line says so, such as `Test "Sign in" is no longer in Suite "Smoke".`
+- **You start in the Workbench**: Only the environment can be missing here. 'Select New' opens the window with the environments. When the open Test itself was deleted, you see [another window](../05-workbench/01-open-a-test.md#when-the-test-was-deleted).
+
+::: design
+**REQ-5.2.1.28**
+
+A picked Environment, Test or Suite can be deleted elsewhere while a Run dialog is open. Pressing Run then starts nothing and opens a warning window that names everything that is gone at once (LISTRUN-18). It holds for every way to start a run: the dialogs of Tests, Suites and Regressions, Re-run, and every start in the Workbench, a Function opened on its own included.
+
+**The Window**: It stands over the Run dialog, with an amber triangle in a tinted circle, the title, one line, the list and the buttons.
+
+| Part | Content |
+|------|---------|
+| Title | `No Longer Available` |
+| Line | `Environment "x" was deleted.`; `Test "x" was deleted.`; `<N> Tests were deleted.`; `Environment "x" and Test "y" were deleted.`; `Environment "x" and <N> Tests were deleted.` |
+| List | Only when more than one Test is gone, so nothing is said twice. Suite: plain bullets. Regression: the tests under the icon and name of each suite. At most 256 pixels high, then it scrolls; a long name ends in an ellipsis and shows whole on hover |
+| `Cancel` | Closes the window and the Run dialog |
+| `Select New` | Back to the Run dialog without the deleted items, every other pick kept; the reason strip says what is still missing |
+
+`<N>` counts different tests: one picked in two suites counts once and is listed under each. No button runs the tests that are left. The window is an alert dialog: Select New, or the one button, has the focus at opening, the list can be reached with Tab and scrolled, and Escape and a click outside do nothing.
+
+**The Started Thing Is Gone** (LISTRUN-19): When the regression, suite or test the run was started from was deleted, the window shows only that, with one button that closes the window and the dialog and opens the list:
+
+| Line | Button |
+|------|--------|
+| `Regression "x" was deleted.` | `Back to Regressions` |
+| `Suite "x" was deleted.` | `Back to Suites` |
+| `Test "x" was deleted.` | `Back to Tests` |
+
+Re-run of a deleted suite or regression shows this window alone, at once on the click, with the name stored with the run.
+
+**Taken Out, Not Deleted** (LISTRUN-20): A test or suite that still exists and only left its suite or regression is never called deleted. The window, the list and the buttons are the same, with one sentence for what was deleted, then one for what was taken out:
+
+| Case | Line |
+|------|------|
+| A picked suite of a regression was deleted | `Suite "x" was deleted.`; `<N> Suites were deleted.`, with the list naming the suites |
+| Tests taken out | `Test "x" is no longer in Suite "y".`; `<N> Tests are no longer in their Suites.` |
+| Suites taken out | `Suite "x" is no longer in this Regression.`; `<N> Suites are no longer in this Regression.` |
+| Mixed | For example `Environment "x" was deleted. 3 Tests are no longer in their Suites.` |
+
+**Before Any File Question**: The warning comes before the Reset and file windows (RESET-1, RESET-5), so a person loses no file to a run that cannot start. From a list, a detail page and Re-run, the server is asked whether the start would be refused when the file window would open, before that window. In the Workbench the Environment list is read before a Reset or file window opens. A start that is refused all the same answers with everything that is gone, and leads to the same window.
+
+**In the Workbench**: Only the Environment can be missing. Cancel closes the window and Select New opens the Environment window; after either, the deleted Environment is no longer chosen. The open test itself deleted has its own window (REQ-5.2.1.22 in [Open a Test](../05-workbench/01-open-a-test.md#when-the-test-was-deleted)).
 :::
 
 ## Choose which Tests run
@@ -299,12 +382,12 @@ flowchart LR
 Click 'Re-run' on the page of a run that is done. The window opens with the same environment and the same Tests. Change them if you want, and click 'Run'.
 
 ::: details
-'Re-run' opens the window with the environment and the Tests of that run already picked. You can change both before you click 'Run'. For example, clear all Tests and pick only the ones that failed the last time.
+'Re-run' opens the window with the environment and the Tests of that run already picked. When that environment was deleted since, none is picked. You can change both before you click 'Run'. For example, clear all Tests and pick only the ones that failed the last time.
 
-WAVE makes a new run and opens its page. The old run stays as it is.
+WAVE makes a new run and opens its page. The old run stays as it is. When the Suite or the Regression was deleted, WAVE [says so](#when-something-that-you-picked-was-deleted) and starts nothing.
 
 ::: design
-**Re-run Pre-population**: The Re-run action on the Execution Detail toolbar opens the same RunDialog pre-populated with the original environment and the original selected subset. The user can customize any field (environment, which tests to include) before confirming. Confirming creates a new tracked execution and navigates to its detail view.
+**Re-run Pre-population**: The Re-run action on the Execution Detail toolbar opens the same RunDialog pre-populated with the original environment and the original selected subset. An original environment that no longer exists is not picked. The user can customize any field (environment, which tests to include) before confirming. Confirming creates a new tracked execution and navigates to its detail view.
 :::
 
 ::: design
@@ -321,13 +404,16 @@ WAVE makes a new run and opens its page. The old run stays as it is.
 | LISTRUN-7 | Selected row as ENV-7 |
 | LISTRUN-8 | Others as ENV-10 and ENV-11 |
 | LISTRUN-10 | Footer divider |
-| LISTRUN-11 | Cancel + Run, right-aligned. In the Workbench, Cancel and Run or Debug when the window starts something; opened from the toolbar button, it has no footer |
+| LISTRUN-11 | Cancel + Run, right-aligned, with the reason strip at the bottom left while Run cannot start (LISTRUN-15). In the Workbench, Cancel and Run or Debug when the window starts something; opened from the toolbar button, it has no footer |
 | LISTRUN-12 | Same pattern for Tests/Suites/Regressions and the Workbench |
 | LISTRUN-13 | `Manage Environments` row (ENV-17) at the foot of the environment pane, outside the scrolling list, in every Run dialog and in Re-run |
 | LISTRUN-14 | Recent shows in every Run dialog and in Re-run: the same last 5 Environments as in the Workbench (ENV-18) |
-| LISTRUN-15 | A run started while another run of the same user is in progress is refused and nothing is created. In a Run dialog of a Test, Suite or Regression and in Re-run, `Another run is in progress.` shows on the row of the buttons, left of Cancel, cut with an ellipsis when it does not fit and whole on hover, with no toast; the dialog stays open with its choices. It goes at the next press of Run, at a change of the choices and when the dialog closes; any other failed start shows its reason in the same line. A start in the Workbench with no dialog shows the toast `Run not started` / `Another run is in progress.` |
+| LISTRUN-15 | A run started while another run of the same user is in progress is refused and nothing is created. Every Run dialog says at once why Run cannot start, in one strip on the row of the buttons, left of Cancel, and Run is off while a reason holds: `Another run is in progress.` in red, then, in amber, `Select an Environment and at least one Test.`, `Select an Environment.` or `Select at least one Test.` The first that holds shows, cut with an ellipsis when it does not fit and whole on hover, with no toast, and goes by itself when it no longer holds. A start refused for any other reason shows the server's text in the same strip in red, with Run on; it goes at the next press of Run, at a change of the choices and when the dialog closes. A start in the Workbench with no dialog shows the toast `Run not started` / `Another run is in progress.` |
 | LISTRUN-16 | Suites and Regressions: the Environment column is 280px wide at first and at least 200px, the Tests column at least 320px; each list scrolls on its own, up and down and sideways, and a long name is not cut |
 | LISTRUN-17 | The line between the two columns is dragged, or moved with the arrow keys, to resize them; its name is `Resize Environment column`. The width is kept for the browser session |
+| LISTRUN-18 | Run pressed with a deleted Environment, deleted Tests or both opens the window `No Longer Available` over the Run dialog: an amber triangle, one line that says what was deleted, the Tests by Suite when more than one is gone, `Cancel`, which closes both windows, and `Select New`, which goes back without the deleted items. No button runs the Tests that are left |
+| LISTRUN-19 | When the Regression, Suite or Test the run was started from was deleted, the window shows only that, with the one button `Back to Regressions`, `Back to Suites` or `Back to Tests` |
+| LISTRUN-20 | A Test or a Suite that was only taken out of its Suite or Regression is said to be `no longer in` it, never deleted |
 
 **Reset and File Windows**
 
@@ -340,6 +426,7 @@ WAVE makes a new run and opens its page. The old run stays as it is.
 | RESET-5 | `Delete the Last Run's Files?` opens before a run that would delete files with Reset State on Run off, and before a run a person starts outside the Workbench whatever the option says. Two rows: `artifact://` with a trash icon and the count in amber, `testdata://` with a green check and `Remains intact` |
 | RESET-6 | It has a `Don't ask again` box of its own, kept apart from the Reset window's, and the red button `Run` or `Debug` |
 | RESET-7 | With no files the run starts at once; a run an assistant starts goes on without asking |
+| RESET-8 | Reset is on while the canvas or the Console holds run state and no run is going there. In a tab that only watches, the window has the rows Run State, locked on, and Console Logs only, with no `Don't ask again` box, and Reset clears that tab alone: the holder's session, files and values stay |
 
 **Close and Switch Windows**
 

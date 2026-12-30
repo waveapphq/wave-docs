@@ -346,7 +346,7 @@ An environment has an ID and a name that no other environment has. Its tags are 
 | List names | Returns the ID, name and tags of every environment in one answer, in alphabetical order. Use it for a menu. |
 | List tags | Returns every tag in use once, in alphabetical order. The list is empty when there are no tags. |
 
-A client can keep the names and the tags for up to 60 seconds.
+A client can keep the names and the tags for up to 60 seconds. The app does not: it reads the names again each time a list of environments opens.
 
 ::: design
 **REQ-4.7.10**
@@ -385,7 +385,7 @@ A dedicated lightweight endpoint supports environment selection UI components ac
 
 **Caching**: Responses cache briefly (60 seconds) with automatic invalidation on environment create, update, or delete operations. This balances responsiveness to changes with efficient repeated queries for selector population.
 
-**Use Cases**: The endpoint serves components that need environment selection including the workbench environment selector, test/suite/regression run dialogs, and profile management forms. These components call the names endpoint once on mount rather than the full list endpoint with pagination parameters.
+**Use Cases**: The endpoint serves components that need environment selection including the workbench environment selector, test/suite/regression run dialogs, and profile management forms. These components call the names endpoint rather than the full list endpoint with pagination parameters, and call it again each time the window or menu that holds the list opens, past any cached answer. The list they have shows until the answer comes, and a failed read keeps it.
 
 **REQ-9.5.3.4** Environment tags aggregation endpoint
 

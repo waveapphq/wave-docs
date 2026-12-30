@@ -484,14 +484,14 @@ WAVE does not store the lines of a run in the Workbench. They stay when you visi
 - You click 'Reset' and leave 'Console Logs' ticked in the window.
 - You click the trash icon in the header of the Console.
 
-They also go when WAVE stops.
+WAVE itself forgets them when it stops. A tab that is open keeps the lines that it has until you load the page again. When a run was going on, the tab gets [one more line about the restart](01-run-a-test.md#when-wave-restarts-during-a-run).
 
 ::: design
 **REQ-3.7.2.8**
 
 **Log Persistence Architecture**:
 
-Tracked executions persist their logs to storage for the execution's lifetime (subject to the retention policy). Ephemeral Workbench runs do not persist: the server keeps the lines of all their runs in memory for the open Test or Function, and frees them when it is closed or WAVE stops.
+Tracked executions persist their logs to storage for the execution's lifetime (subject to the retention policy). Ephemeral Workbench runs do not persist: the server keeps the lines of all their runs in memory for the open Test or Function, and frees them when it is closed or WAVE stops. A tab that is open over a restart keeps the lines it holds until the page is loaded again (RUN-19).
 
 | Layer | Responsibility |
 |-------|----------------|

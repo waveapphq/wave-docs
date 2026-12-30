@@ -152,7 +152,7 @@ You can select a Block to see its state, but you cannot move it or change its se
 
 The states and the lines in the [Console](../09-run-and-debug/07-console.md) stay on the Test that you ran last, for as long as it is open. When you open another Test, its canvas is clean and its Console is empty.
 
-'Reset' clears the states. It is above the canvas, beside the state of the whole Test, and in the right-click menu of the canvas. Both open the window 'Reset Session?', where you pick what else to clear. [Status and Reset](index.md#status-and-reset) tells more.
+'Reset' clears the states. It is above the canvas, beside the state of the whole Test, and in the right-click menu of the canvas. Both open the window 'Reset Session?', where you pick what else to clear. Both are off while a run goes on, and when nothing of a run is left. [Status and Reset](index.md#status-and-reset) tells more.
 
 ::: design
 **Test-Level**: Idle=`--color-text-muted`, Running=`--color-primary`, Passed=`--color-success-text`, Failed=`--color-error-text`, Stopped=`--color-text-muted`, Paused=`--color-warning-text`
@@ -169,12 +169,15 @@ During a run, a drop from the palette adds no Block.
 
 | Execution Status | Reset Availability |
 |-----------------|-------------------|
-| Idle | Disabled |
+| Idle | Enabled only while the canvas or the Console still holds run state |
 | Running | Disabled |
 | Paused | Disabled |
 | Passed | Enabled |
 | Failed | Enabled |
 | Stopped | Enabled |
+| Skipped | Enabled |
+
+In a tab that only watches, Reset clears that tab alone (RESET-8).
 
 Activating Reset from the context menu opens the same Reset window as the breadcrumb bar Reset (REQ-5.2.1.23 in [Errors and confirmations](../../ui-design/04-feedback/03-errors-and-confirmations.md)). After confirmation, all element execution states clear, what is ticked in the window clears with them, and the workflow returns to idle status.
 :::
@@ -372,7 +375,7 @@ Right-click the Block and pick 'Disable' or 'Skip'. A run does not execute a dis
 | How long it lasts | WAVE saves it with the Test. | It ends when a run ends, or when you open the Test again. WAVE never saves it. |
 | How the Block looks | The whole card is gray and faded, with the badge `DISABLED`. | Only the icon and the name are gray. The card is not faded, and it has the badge `SKIP`. |
 
-A page reload during a run in the Workbench keeps the skip marks.
+A page reload while a run goes on or is paused in the Workbench keeps the skip marks. With no run, a reload clears them.
 
 To undo it, open the menu of the Block again and pick 'Enable' or 'Unskip'. To undo many at once, right-click the empty canvas and pick 'Enable All' or 'Unskip All'. A disabled Block cannot be skipped too.
 
@@ -386,7 +389,7 @@ To undo it, open the menu of the Block again and pick 'Enable' or 'Unskip'. To u
 | Opacity | 55%, in grayscale |
 | Border | Same as idle |
 
-**Element Skip State**: Skipping is a runtime, transient modifier. Skipped elements are bypassed during execution but remain structurally active. Skip state does not persist - it clears when a run ends or when the test is opened again. A page reload during a live run keeps it.
+**Element Skip State**: Skipping is a runtime, transient modifier. Skipped elements are bypassed during execution but remain structurally active. Skip state does not persist - it clears when a run ends or when the test is opened again. A page reload keeps it while a run is running or paused, because the mark is then part of that run, and clears it when there is no run.
 
 | Visual Property | Value |
 |-----------------|-------|
@@ -469,7 +472,7 @@ The user's resized width and the description text are part of the block's persis
 | CANVAS-52-58 | Test states: Idle, Running, Passed, Failed, Stopped, Paused with the colors in [Run states](#run-states) |
 | CANVAS-59 | Element states indicated by a ring outside the card and a badge in the status bar |
 | CANVAS-60-66 | Element ring: Idle=none, Pending=`--color-border-strong`, Running=`--color-primary`+glow, Passed=`--color-success-text`, Failed=`--color-error-text`, Skipped=`--color-text-muted`, Disabled=no ring, 55% opacity in grayscale |
-| CANVAS-67 | Element states persist after execution, on one Test only: the Test that was last run in the Workbench and is still open keeps its painted run states and its Console lines. Opening another Test shows a clean canvas and an empty Console. A mirrored run follows the same rule (RUNM-10). No agent or MCP call leaves the UI in a state a person cannot reach by hand |
+| CANVAS-67 | Element states persist after execution, on one Test only: the Test that was last run in the Workbench and is still open keeps its painted run states and its Console lines. Opening another Test shows a clean canvas and an empty Console. In every tab, a watching one included, a run's states and lines show only on the Test that ran, and never on another one. A mirrored run follows the same rule (RUNM-10). No agent or MCP call leaves the UI in a state a person cannot reach by hand |
 | CANVAS-68 | "Reset" link clears all states to Idle |
 | CANVAS-69 | Reset positioned left of status |
 | CANVAS-70 | Stopped: elements that already finished keep their own result, and any element still in flight when the run ends reads Stopped rather than reverting to Idle. This covers a run the user stopped, a section whose sibling branch failed, a race join's losing branch and an expired section time limit; in every case the element was cut off rather than skipped, and Stopped says so |

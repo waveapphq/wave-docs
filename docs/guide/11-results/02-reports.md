@@ -39,7 +39,7 @@ Open a finished run and click 'Report'. WAVE makes the report the first time, an
 ::: details
 | Where you are | What to click |
 |---|---|
-| The page of a run of a Suite or a Regression | 'Report', between 'Re-run' and 'Export'. It does not work while the run goes on. |
+| The page of a run of a Suite or a Regression | 'Report', between 'Re-run' and 'Export'. It does not work while the run goes on. The page of a Test that runs has the button only after the end. |
 | The canvas of a past run of a Test | 'Report', at the top. |
 | 'Reports' in the sidebar | The button at the end of the row. |
 
@@ -56,6 +56,7 @@ After that, WAVE opens the same report each time and never makes it again. To ge
 |---------|-----------|
 | Reports list row | View / Generate action opens `/reports/{execution_id}` |
 | Suite / regression Execution Detail header | Report button between Re-run and Export; disabled while the execution is running |
+| Execution page of a Test | Report button between Re-run and Export once the run ended; no button while it runs |
 | Test execution Historical Canvas action bar | Report button before Open in Workbench |
 :::
 
@@ -348,5 +349,5 @@ A refresh of the browser opens a finished report again. When WAVE restarts while
 | RVIEW-10 | Generation interstitials are centered cards: generating (spinner, progress bar, "N of M runs processed"), failed (backend message + Try Again + View Execution), execution-still-running 409 (backend message + View Execution + Back to Reports) |
 | RVIEW-11 | The /reports list is execution-centric: one row per non-running execution, Executions-list chrome (search, status (LIST-32)/type/user/date filters, columns selector, pagination); columns Name, Type, Status, Finished, Duration, Report ("Generated <relative> - <size>" or italic "Not generated"), Actions |
 | RVIEW-12 | List row action: eye (View report) when the JSON report exists, file-plus (Generate report) when not; both navigate to the viewer, which owns generation |
-| RVIEW-13 | Entry points: the suite/regression execution detail toolbar gets a Report button between Re-run and Export (disabled while the execution runs); the test execution historical canvas action bar gets a Report button before Open in Workbench |
+| RVIEW-13 | Entry points: the suite/regression execution detail toolbar gets a Report button between Re-run and Export (disabled while the execution runs); the page of a Test execution gets it only once the run ended; the test execution historical canvas action bar gets a Report button before Open in Workbench, which is always on (EXEC-29) |
 :::

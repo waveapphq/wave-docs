@@ -270,7 +270,7 @@ A run leaves its results on the canvas, lines in the Console, and [files](../../
 
 WAVE does not warn about a run that it keeps as an [execution](../../guide/11-results/01-past-runs.md), because the files stay with that run.
 
-**Reset**: The 'Reset' button, and 'Reset' in the menu of the canvas, always open the window `Reset Session?`. With the option 'Reset State on Run' on, a Run or a Debug from the toolbar opens it too. A run from the right-click menu or from the window of a Block does not. You pick what to clear:
+**Reset**: The 'Reset' button, and 'Reset' in the menu of the canvas, always open the window `Reset Session?`. In a tab that only watches, the window has only 'Run State' and 'Console Logs', and the reset clears that tab alone. With the option 'Reset State on Run' on, a Run or a Debug from the toolbar opens it too. A run from the right-click menu or from the window of a Block does not. You pick what to clear:
 
 | Choice | What it clears | At first |
 |---|---|---|
@@ -320,6 +320,8 @@ After the close, the Console, the results and the files are gone, and the next T
 | `Files` | `<N> files in artifact:// will be permanently deleted. testdata:// remains intact.` Ticked at first; only when there are files |
 | Box, before a run only | `Don't ask again until this Test is closed`, for a Function `Don't ask again until this Function is closed` |
 | Buttons | `Cancel`, then `Reset`, before a run `Reset and Run` or `Reset and Debug` |
+
+In a tab that only watches another holder's session, the window has the rows Run State and Console Logs only, and no box. Reset then clears that tab alone, with nothing sent to the server (RESET-8).
 
 What is not ticked stays: kept lines stay in the console, kept values go into the next run and kept files are there for it. Cancel clears nothing and starts nothing. A run that is refused clears nothing either. With the box ticked, the choices made hold for the next runs until the Test or Function is closed; the Reset button asks every time. With nothing to reset, on the first run and on a run after a reset, while the Reset button is disabled, the run starts at once with no window.
 

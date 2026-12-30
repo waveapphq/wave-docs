@@ -502,7 +502,7 @@ The right end of the bar shows the status of the run, such as 'Running' or 'Fail
 ::: details
 The status is 'Idle' when nothing has run. During a run it is 'Running' or 'Paused', and after a run it is 'Passed', 'Failed', 'Stopped' or 'Skipped'. Each one has a color. [Watch a run](../09-run-and-debug/04-watch-a-run.md#status-of-the-whole-run) lists them.
 
-'Reset' works only after a run ends. It always opens the window 'Reset Session?' first. A reset clears the states of all Blocks and sets the status back to 'Idle'. In the window, you choose whether these go too: the lines in the Console, the values that you set by hand, and the [files](../11-results/03-artifacts.md) of the run. A reset does not change the Test, its Blocks or their connections.
+'Reset' works while the canvas or the Console holds something of a run, and no run goes on there. It always opens the window 'Reset Session?' first. A reset clears the states of all Blocks and sets the status back to 'Idle'. In the window, you choose whether these go too: the lines in the Console, the values that you set by hand, and the [files](../11-results/03-artifacts.md) of the run. A reset does not change the Test, its Blocks or their connections. In a tab that only watches, it clears [that tab alone](../09-run-and-debug/04-watch-a-run.md#when-a-run-ends).
 
 Two more buttons are beside 'Reset', and each one opens the files of your work:
 
@@ -518,7 +518,7 @@ These two and 'Reset' are not there when you look at a past run. A Function that
 
 | State | Display | Color | Additional Elements |
 |-------|---------|-------|---------------------|
-| Idle | "Idle" | Muted gray | None |
+| Idle | "Idle" | Muted gray | "Reset" action link, on only while the canvas or the Console still holds run state |
 | Running | "● Running" | Blue | Pulsing dot animation |
 | Paused | "● Paused" | Amber | Static dot |
 | Passed | "● Passed" | Green | "Reset" action link |
@@ -533,8 +533,9 @@ These two and 'Reset' are not there when you look at a past run. A Function that
 - Clears the console lines, the values set by hand and the files as chosen in the window
 - Does not affect workflow structure or connections
 - Positioned left of status indicator
-- **Always visible** but **disabled** when status is idle, running, or paused
-- **Enabled** only after execution completes (passed, failed, stopped, skipped)
+- **Always visible** but **disabled** while a run is running or paused there, and when neither the canvas nor the Console holds run state
+- **Enabled** otherwise: after execution completes (passed, failed, stopped, skipped), and while anything a run left is still there
+- In a tab that only watches, clears that tab alone and never the holder's session (RESET-8)
 
 **Right Cluster**: The right side of the bar reads, left to right, Test Data chip, Artifacts chip (with a count badge whenever the session holds artifacts), Reset, then the status indicator. Both chips share Reset's gating - present on the live Workbench canvas, absent on historical and read-only canvases (TDATA-3, ARTIF-14). A Function opened on its own has no Test Data chip, to read or to edit, because such a Function has no test data; a Function opened from inside a Test keeps it. The chips and the sheets they open are described in [Artifacts](../11-results/03-artifacts.md) and [Test Data and file paths](../11-results/04-test-data.md).
 :::

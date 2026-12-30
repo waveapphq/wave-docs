@@ -174,30 +174,30 @@ Every [way to open a Test that runs](#ways-to-open-a-test) works the same. The c
 A Test can use variables of its Suites. When WAVE cannot load them, it shows a card with the button 'Try Again'.
 
 ::: details
-WAVE reads the Suites of the open Test again each time you come back to the Workbench. It also reads the variables of these Suites and of their Regressions, as it does when you open the Test. The same happens in a tab that [watches another session](../13-ai-assistants/03-work-in-the-same-test.md), when that session moves to another Test.
+WAVE reads the Suites of the open Test again each time you come back to the Workbench. It also reads the variables of these Suites and of their Regressions, as it does when you open the Test. The same happens in a tab that [watches another session](../13-ai-assistants/03-work-in-the-same-test.md), when you come back to it or when that session moves to another Test.
 
-When this fails, a card says `Could not load suite variables`. Click 'Try Again', and WAVE uses the Suites when they load. When the Test itself is gone, you see the window 'Test not found' instead. A tab that watches another session drops the Suites and variables of that Test instead, and goes on showing the session.
+When this fails, a card says `Could not load suite variables`. Click 'Try Again', and WAVE uses the Suites when they load. When the Test itself is gone, you see the window 'No Longer Available' instead. A tab that watches another session drops the Suites and variables of that Test instead, and goes on showing the session.
 
 ::: design
 **REQ-3.1.1.12**
 
-**Suites of the Open Test**: When a person returns to the Workbench with a saved test open, and when a frame switches a watching tab to another test, the Workbench reads that test's suites and its suite and regression variables again, as opening the test does. A failed read shows the shared retry card over that data, "Could not load suite variables", never a toast ([Blocked pages](../../ui-design/04-feedback/04-blocked-pages.md)), and Try Again applies the suites once they load. A read that finds the test gone leads to the deleted-test handling, as every read or write of the open test does ([When the Test was deleted](#when-the-test-was-deleted)): the Test not found dialog, or, in a watching tab, dropping that test's suites and variables while it goes on mirroring (REQ-5.2.7.15).
+**Suites of the Open Test**: When a person returns to the Workbench with a saved test open, in a tab that holds the session or in one that only watches, and when a frame switches a watching tab to another test, the Workbench reads that test's suites and its suite and regression variables again, as opening the test does. A failed read shows the shared retry card over that data, "Could not load suite variables", never a toast ([Blocked pages](../../ui-design/04-feedback/04-blocked-pages.md)), and Try Again applies the suites once they load. A read that finds the test gone leads to the deleted-test handling, as every read or write of the open test does ([When the Test was deleted](#when-the-test-was-deleted)): the No Longer Available dialog, or, in a watching tab, dropping that test's suites and variables while it goes on mirroring (REQ-5.2.7.15).
 :::
 
 ## When the Test was deleted
 
 ::: basics
-Someone can delete a Test while you have it open. WAVE then shows the window 'Test not found'. When you have unsaved changes, you can save them as a new Test.
+Someone can delete a Test while you have it open. WAVE then shows the window 'No Longer Available'. When you have unsaved changes, you can save them as a new Test.
 
 ::: details
-A Test can be deleted in the list of Tests in another tab, or by an [AI assistant](../13-ai-assistants/index.md) through MCP. The window 'Test not found' opens the next time WAVE reads or saves the Test:
+A Test can be deleted in the list of Tests in another tab, or by an [AI assistant](../13-ai-assistants/index.md) through MCP. The window 'No Longer Available' says `Test "x" was deleted.`, with the name of your Test. It opens the next time WAVE reads or saves the Test:
 
 - You open or reload the Test.
 - You click 'Save', 'Run', 'Debug' or 'Discard and Stay'.
 - You reveal a credential in the window of a Block, or values in the Variable Manager.
 - You open the files under 'Test Data'.
 
-A run can also fail to start because its environment is missing. Then the error of the run shows, not this window. A tab that watches another session never shows the window.
+A run can also fail to start because its environment was deleted. Then [a window for the environment](../09-run-and-debug/03-run-suites-and-regressions.md#when-something-that-you-picked-was-deleted) opens, not this one. A tab that watches another session never shows the window.
 
 With unsaved changes, the window has three buttons:
 
@@ -212,19 +212,19 @@ When the name of the new Test is taken, an error shows under the name. Secret va
 With no unsaved changes, the window has only the button 'Close'. It clears the canvas and starts a new draft. The `Esc` key and a click outside do nothing here. You cannot save the Test as a new one, because its content is gone.
 
 ::: design
-**REQ-5.2.1.22** Test Not Found
+**REQ-5.2.1.22** The Open Test Was Deleted
 
-The open test can be deleted elsewhere while it is on the canvas: from the Tests list in another tab or through MCP. Every read or write of the open test that the server answers with "not found" raises the Test not found dialog, never a retry card that can only fail again: opening or reloading the test, Save, Run and Debug, Discard and Stay, revealing a credential in a block's configuration, revealing values in the Variable Manager, and listing the Test Data sheet. All of these share one not-found handling.
+The open test can be deleted elsewhere while it is on the canvas: from the Tests list in another tab or through MCP. Every read or write of the open test that the server answers with "not found" raises the No Longer Available dialog, never a retry card that can only fail again: opening or reloading the test, Save, Run and Debug, Discard and Stay, revealing a credential in a block's configuration, revealing values in the Variable Manager, and listing the Test Data sheet. All of these share one not-found handling.
 
-A run start answered with "not found" can also mean a missing environment, so the Workbench reads the test again first: the dialog shows only when that read also finds the test gone; otherwise the run's own error toast shows. A tab that watches another holder's session never shows the dialog (REQ-5.2.7.15).
+A run start answered with "not found" can also mean a missing environment, so the two are told apart: this dialog shows only when the test itself is gone. A missing environment opens the warning window for deleted picks, with Cancel and Select New (LISTRUN-18 in [Run Suites and Regressions](../09-run-and-debug/03-run-suites-and-regressions.md#when-something-that-you-picked-was-deleted)). A tab that watches another holder's session never shows the dialog (REQ-5.2.7.15).
 
 **Dialog with unsaved changes**:
 
 | Element | Value |
 |---------|-------|
 | Icon | AlertTriangle, `--color-destructive` |
-| Title | "Test not found" |
-| Body | The test "&lt;name&gt;" is no longer on the server, so your changes cannot be saved to it. Save them as a new test, keep them on the canvas as a draft, or discard them. |
+| Title | `No Longer Available`, the title of every window that says something was deleted |
+| Body | `Test "x" was deleted. Save your changes as a new Test, keep them on the canvas as a draft, or discard them.` |
 | Buttons, left to right | "Discard changes" (destructive), "Keep on canvas" (secondary), "Save as new test" (primary) |
 | Focus order | Discard changes, Keep on canvas, Save as new test; initial focus on Save as new test |
 | Escape and backdrop click | Same as Keep on canvas |
@@ -241,12 +241,14 @@ Secret values of the deleted test are not carried into the new test: they cannot
 
 | Element | Value |
 |---------|-------|
-| Title | "Test not found" |
-| Body | The test "&lt;name&gt;" is no longer on the server. Close clears the canvas and starts a new draft. |
+| Title | `No Longer Available` |
+| Body | `Test "x" was deleted. Close clears the canvas and starts a new draft.` |
 | Button | "Close" (primary) |
 | Escape and backdrop click | The dialog stays open |
 
 There is no Save as new test here: with nothing unsaved, the saved content is gone with the test.
+
+When the name of the test is not known, such as after opening a link to a deleted test, the first sentence of either body is `This Test was deleted.`
 :::
 
 ::: design

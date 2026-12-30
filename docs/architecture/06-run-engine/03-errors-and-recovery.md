@@ -184,6 +184,8 @@ At each start, WAVE looks for runs that are still marked as `running` or `paused
 
 The artifacts, the logs and the stored variables of the run stay as they were, so you can look at them. WAVE does not continue such a run.
 
+A run in the Workbench has no record. It is stopped too, and the list of Tests [keeps that result](../02-storage/01-files-and-folders.md#last-result-of-a-test). An open tab [says what happened](../../guide/09-run-and-debug/01-run-a-test.md#when-wave-restarts-during-a-run).
+
 An error in the run engine itself is another case. It ends the run as `failed`.
 
 ::: design
@@ -191,7 +193,7 @@ An error in the run engine itself is another case. It ends the run as `failed`.
 
 **Interruption Detection and Handling**: The system detects interruptions through process termination signals and external stop commands. An unhandled exception in the execution engine ends the run as `failed`. The interrupted test's artifacts remain on disk for inspection.
 
-**Orphan Recovery on Startup**: When the backend starts, the storage layer scans executions in `running` or `paused` state. Each such execution is transitioned to `stopped` with `ended_at` set to the current time and a log entry indicating recovery by orphan sweep. Artifacts, logs, and variable snapshots are preserved intact. No automatic resumption is attempted.
+**Orphan Recovery on Startup**: When the backend starts, the storage layer scans executions in `running` or `paused` state. Each such execution is transitioned to `stopped` with `ended_at` set to the current time and a log entry indicating recovery by orphan sweep. Artifacts, logs, and variable snapshots are preserved intact. No automatic resumption is attempted. A Workbench run, which has no execution record, is settled the same way from the last result kept with its test: `running` becomes `stopped`, with the time of this start.
 :::
 
 ## Save without losing changes

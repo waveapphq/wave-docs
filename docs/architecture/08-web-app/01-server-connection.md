@@ -228,12 +228,14 @@ Each message on the live connection says what happened, when, and with which dat
 ::: details
 Messages are JSON. Each one has the type of the message, the topic, the time and the data.
 
+The client sends only its topics and its answers to pings. It confirms no single message.
+
 The client gives each event to every handler that asked for it. So several parts of a page can use the same event. Each handler gets a function to remove it again.
 
 ::: design
 **REQ-5.2.1.4**
 
-**Message Protocol**: The client implements the JSON-based protocol handling standardized envelopes with event type, timestamp, sequence number, and payload. Message sequence numbers enable gap detection for missed events. For critical messages requiring delivery confirmation, the client sends acknowledgment responses when messages include an acknowledgment identifier.
+**Message Protocol**: The client implements the JSON-based protocol handling standardized envelopes with event type, timestamp, sequence number, and payload. The client acknowledges no message. What a broken connection made it miss is made up for by a new read, not by a second delivery.
 
 **Event Dispatch**: Incoming events route to registered handlers based on event type, supporting multiple handlers per type for scenarios where different components respond to the same events. Handler registration returns cleanup functions following established subscription patterns. Event payloads transform into typed domain objects before dispatch.
 :::
@@ -241,14 +243,16 @@ The client gives each event to every handler that asked for it. So several parts
 ## When the connection breaks
 
 ::: basics
-When the live connection breaks, the app connects again by itself. It waits a little longer before each new try.
+When the live connection breaks, the app connects again by itself. It waits a little longer before each new try. A run that you watch then shows its true state again.
 
 ::: details
 The client tries to connect again up to 5 times, unless the app ended the connection on purpose. The first wait is about half a second, and each next one is about twice as long. A random part in the wait keeps many clients from coming back at the same moment.
 
 After the fifth try, the client stops, and the [check of the server](#when-the-server-does-not-answer) takes over. The client connects again as soon as the server answers. It keeps the list of its topics and then subscribes to each of them again.
 
-The server sends a ping at regular times, and the client answers with a pong. So the server knows that the client is still there.
+The server sends a ping every 30 seconds, and the client answers with a pong. So the server knows that the client is still there. The client watches the pings too. When it hears nothing for 35 seconds, it closes the connection and connects again.
+
+After each new connection, a Workbench tab that shows a run which is not over [reads the run again](../../guide/13-ai-assistants/03-work-in-the-same-test.md#watch-a-run). You see its true state, also when it ended in the meantime.
 
 When someone [disconnects your session](../../guide/14-settings/07-wave-server-and-sessions.md#disconnect-a-session) in 'Settings', the client does not try again. The app goes to the Dashboard and shows 'Session disconnected' with a button 'Reconnect'.
 
@@ -267,7 +271,9 @@ The client makes up to 5 attempts. The first wait is about half a second, and ea
 
 When somebody disconnects the session in Settings, the client does not try again. The app shows 'Session disconnected' with a button 'Reconnect'.
 
-**Heartbeat Protocol**: The client responds to server pings with pongs, maintaining connection liveness. Missed heartbeats trigger proactive reconnection before server-side timeout. The mechanism also provides latency measurements for connection quality indicators.
+**Heartbeat Protocol**: The client responds to server pings with pongs, maintaining connection liveness. The server pings every 30 seconds. After 35 seconds of silence the client closes the connection and reconnects, well before the server's own limit of 60 seconds, so a connection that died without a word is noticed. The user sees nothing new.
+
+**Read After a Reconnect**: Events sent while the connection was down are not delivered again. A tab whose run is not over subscribes, waits for the confirmation, reads the run and then applies what arrived in between, in order. A read that fails is tried again every 1.5 seconds (REQ-5.2.7.15).
 
 **Error Handling**: Connection errors classify into categories determining recovery actions: network issues trigger backoff reconnection, server rejection surfaces as specific error types, protocol errors log without terminating the connection, and subscription errors propagate to the subscribing component. The classification aligns with REST client patterns for consistency.
 :::

@@ -234,6 +234,8 @@ A run can end as 'Skipped' when a [Halt](../../blocks/02-controls/10-halt.md) st
 
 A Test shows 'Running' while a run of it goes on, also when the run is paused. This holds for a run from a list, a run from the Workbench and a debug run.
 
+A restart of WAVE does not change the result or the time of a Test's last run. A run that the restart cut off shows 'Stopped', with the time when WAVE started again.
+
 'Last Run' shows the start time while a run goes on. After the run, it shows the time when the run ended. A Suite or a Regression also shows 'Running' during its run, and its 'Last Run' follows the same rule.
 
 The lists of Tests, Suites, Regressions and Executions read their rows again every 5 seconds. They stop while the browser tab is hidden. An update changes only the rows with news. Your scroll position, selection, open menus, sort, filters and page stay as they are. When an update fails, the last good rows stay.
@@ -247,7 +249,7 @@ The Tests, Suites, Regressions and Executions lists stay current while they are 
 
 **No Flash**: A read that brings no change moves nothing on screen: no loading state, no skeleton and no row drawn again; scroll position, row selection, an open row menu or filter menu, sort, filters and page all stay as they are, and focus never moves. A read that brings a change shows it in the rows it changes. A failed read keeps the last good rows on screen, as LIST-26 says for every timed read.
 
-**Running Rows** (LIST-29): A Test's row on the Tests list reads `Running` with the pulsing blue dot of LIST-7 while a run of that Test is in progress: a tracked run, a run from the Workbench's own Run, and a debug run, also while it is paused. While running, Last Run shows the time the run started; after the end, the row shows the result and Last Run the time the run ended. The pulsing dot follows the reduced-motion rule. Suites and Regressions follow the same Last Run rule (REQ-5.2.1.36 Last Run of a Suite, REQ-5.2.1.37 Last Run of a Regression).
+**Running Rows** (LIST-29): A Test's row on the Tests list reads `Running` with the pulsing blue dot of LIST-7 while a run of that Test is in progress: a tracked run, a run from the Workbench's own Run, and a debug run, also while it is paused. While running, Last Run shows the time the run started; after the end, the row shows the result and Last Run the time the run ended. A restart of WAVE changes neither: the last result of a Workbench run is kept too, and a run the restart cut off reads `Stopped`, its Last Run the time WAVE started again. The pulsing dot follows the reduced-motion rule. Suites and Regressions follow the same Last Run rule (REQ-5.2.1.36 Last Run of a Suite, REQ-5.2.1.37 Last Run of a Regression).
 :::
 
 ## Act on one row or on several
@@ -444,12 +446,12 @@ A list with no match for the search and the filters shows 'No matching tests fou
 | LIST-4 | Loading: 9 skeleton rows, skeleton pagination, varying bar widths. Skeletons stand in for the first read, and for a later read only when there are no rows to hold. A list that already has rows keeps them while it refreshes, so nothing the reader has open on a row is taken away under them |
 | LIST-5 | Error: empathetic tone, "Try Again" button, red alert icon |
 | LIST-6 | Empty: entity-specific icon, encouraging message, primary CTA |
-| LIST-7 | Status: Passed (green), Failed (red), Running (blue), Stopped (gray), Skipped (gray), Never Run (gray) - no "Mixed". A run that ended skipped reads Skipped and never Running. A row that has ever run never reads "Never Run", so the status always agrees with the last-run timestamp beside it |
+| LIST-7 | Status: Passed (green), Failed (red), Running (blue), Stopped (gray), Skipped (gray), Never Run (gray) - no "Mixed". A run that ended skipped reads Skipped and never Running. A row that has ever run never reads "Never Run", so the status always agrees with the last-run timestamp beside it. This holds after a restart of WAVE too, for a Test that ran only in the Workbench as well |
 | LIST-8 | Executions list has no "New" button |
 | LIST-9 | Regression names follow "AppName Version" pattern |
 | LIST-27 | A table with no rows draws no paging footer: no Showing line, no page size and no page controls, under the empty message. A search or filter that matches nothing draws none either. The rule lives in the shared table footer, so every table that uses it follows, among them the Network tables, the suite and regression detail views and the execution detail tables; LIST-2 and LIST-3 apply from the first row |
 | LIST-28 | The Tests, Suites, Regressions and Executions lists read their rows again every 5 seconds while the page is visible, so a run's start and end show within about 5 seconds. A read with no change moves nothing: no loading state, no row drawn again, and scroll, selection, open menus, sort, filters, page and focus all stay |
-| LIST-29 | A Test's row reads Running (LIST-7) while a run of it is in progress: a tracked run, a Workbench run and a debug run, also while paused. Last Run shows the start time while a run is in progress and the end time of a finished run, on the Tests, Suites and Regressions lists |
+| LIST-29 | A Test's row reads Running (LIST-7) while a run of it is in progress: a tracked run, a Workbench run and a debug run, also while paused. Last Run shows the start time while a run is in progress and the end time of a finished run, on the Tests, Suites and Regressions lists. A run cut off by a restart of WAVE reads Stopped, and its Last Run is the time WAVE started again |
 | LIST-30 | Every tag filter in WAVE shows the rows that carry any of the picked tags; picking two tags shows rows with either |
 | LIST-31 | Every table outside a dialog keeps its search, filters, page and page size in the page address, never its sort. Each change is one step, and the browser's Back undoes it on screen (REQ-5.2.1.5) |
 | LIST-32 | The Status filter offers Running, Passed, Failed, Stopped, Skipped, Never Run, in that order, on the Tests, Suites and Regressions lists and the tables of the Suite and Regression pages; Reports and Artifacts offer Passed, Failed, Stopped, Skipped |

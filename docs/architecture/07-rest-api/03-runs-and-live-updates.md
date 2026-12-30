@@ -48,6 +48,15 @@ The run gets an ID of its own. Use this ID in every later request about the run.
 
 WAVE does one run at a time, for everybody who uses it. It refuses every other start with a conflict until that run ends.
 
+Two requests tell you beforehand, and neither starts anything:
+
+| Request | What it answers |
+|---|---|
+| `GET /executions/in-progress` | `in_progress`: true while a run is in progress, else false. |
+| `POST /executions/check` | Takes the same body as a start. It answers `ready`: true, or exactly the refusal that the start would give. |
+
+When something that the start names is gone, the refusal lists all of it at once, as [Errors](#errors) tells.
+
 ::: design
 **REQ-5.2.4.6** Entity resolution for execution
 
@@ -64,6 +73,19 @@ A start request also names the environment of the run by its ID.
 A Test with a validation error is refused too, with the messages of the errors.
 
 **Concurrency Management**: A person runs one thing at a time: while a run of theirs is in progress, every other start of a run by the same person is refused (REQ-5.2.7.10). Each execution instance has independent state isolation. Variable contexts maintain per-execution scope preventing cross-contamination.
+
+**Asking Before a Start**: `GET /executions/in-progress` answers `{"in_progress": <boolean>}` from the same check that refuses a start, so the two never differ: true for a tracked run, between two tests of a suite too, and for a Workbench run that is running or paused; false for a Workbench that is only open. `POST /executions/check` takes the body of a start and answers `{"ready": true}`, or the refusal the start would give, with its status code and details. It writes nothing.
+
+**What Is Gone**: A start looks for everything that no longer exists before any other check, and is refused once. The status code and the message are those of the first cause, in the order entity, environment, suite or test. The error's `details.missing` names all of it:
+
+| Field | Meaning |
+|-------|---------|
+| `entity` | The test, suite, regression or Function to run is gone; the other fields are then empty |
+| `environment` | The environment is gone |
+| `suites` | Each picked suite that is gone, as `suite_id` and `deleted` |
+| `tests` | Each picked test that is gone, as `suite_id`, empty for a suite's own start, `test_id` and `deleted` |
+
+`deleted` is false for a suite or a test that still exists and only left its regression or suite. A test under a missing suite is not listed again. The start of a run in the Workbench, `POST /workbench/run`, and the start of a Function's own run, `POST /functions/{id}/run`, answer the same way; a Function whose environment is gone does not run and answers 404 `Environment with ID '<id>' not found`.
 :::
 
 ## Run part of a Suite or Regression
@@ -179,6 +201,33 @@ A tracked run of one Test is also a Workbench session with the same ID. The endp
 **Timeline Analysis**: The report carries the execution timeline (see [Files and reports API](04-files-and-reports.md)).
 :::
 
+## The Workbench session
+
+::: basics
+A run in the Workbench belongs to the Workbench session. You can ask which run the session holds, who holds the session, and how a run ended.
+
+::: details
+| Request | What it answers |
+|---|---|
+| `GET /workbench/session` | The session, with the state of each Block. `started_by` says if a `person` or an `assistant` started its run. |
+| `GET /workbench/{session_id}/status` | The state of a run in the Workbench. For a session that has ended, was replaced or was reset, it gives the state at its end. |
+| `GET /workbench/ownership` | Who holds the session, and the run that goes on there: its Test, its session, its execution if WAVE keeps the run, and who started it. |
+| `POST /workbench/ownership/claim` | Takes the session, if it is free. `started` is false when the caller already held it. |
+
+The answer 404 to a request for a state has one meaning: WAVE does not know this session since its last start. So a run that you followed was cut off by a restart of WAVE, and it is stopped.
+
+::: design
+**REQ-5.2.4.6** Workbench session endpoints
+
+These endpoints carry what a tab needs to show the run in the Workbench truthfully ([Work in the same Test](../../guide/13-ai-assistants/03-work-in-the-same-test.md#watch-a-run)).
+
+**Status of a session**: `GET /workbench/{session_id}/status` answers for the live session as it stands. The server also remembers the end status of the newest 1,000 sessions of its current start, in memory; for a session that ended, was replaced or was cleared under its run, the answer is that end status, with the other fields null. HTTP 404 `Workbench session '<id>' not found or expired` therefore means that this start of WAVE never had the session, which is how a tab tells a restart from any other end. The memory is gone at a restart, on purpose.
+
+**Who started the run**: `GET /workbench/session` and the `run` of `GET /workbench/ownership` carry `started_by`, `person` or `assistant`. The `run` also carries `execution_id`, or null for a run with no execution record. Suite and regression runs, and a run an assistant started that is not mirrored, are not announced there.
+
+**Claims**: A claim by the participant that already holds the session succeeds and answers `started: false`. Only the claim that began a holding ends it.
+:::
+
 ## Past runs and statistics
 
 ::: basics
@@ -198,6 +247,8 @@ The list comes in pages, with the oldest or the newest run first. A page has 20 
 
 You can export one run or several as JSON or YAML. Several runs come as one zip file.
 
+`GET /executions/history/{run_id}` returns one Test as it ran. It also gives `test_name`, the name of the Test in that run. The name is there even when the Test was deleted since.
+
 Statistics cover many runs at once. They give the number of runs, the rates of success and failure, and the average duration. You choose the time window, and you can limit them to one type or to one Test or Suite. A dashboard or an automated quality gate can use these numbers.
 
 You can delete a run that passed, failed, was stopped or was skipped. This removes its record, logs, variables, timeline and breakpoints. It removes the artifacts and reports of the run too. You cannot undo it. Stop a running or paused run before you delete it.
@@ -214,6 +265,8 @@ A page of the list has 20 runs by default and 100 at most.
 **Statistics Aggregation**: Statistics endpoints provide aggregate metrics across execution populations. Statistics responses include total execution counts, success and failure rates, and average durations over configurable time windows. Statistics filtering by entity type and identifier enables focused analysis of specific tests or suites. Statistics support dashboard displays and automated quality gate assessments.
 
 One run or several can be exported as JSON or YAML, and several runs come as one zip file.
+
+The history read of one test run, `GET /executions/history/{run_id}`, carries `test_name`, the name stored with the run, so a client can name a test that was deleted since.
 
 **Execution Deletion**: Terminal executions (passed, failed, or stopped) can be permanently removed from storage via deletion operations. Delete requests for running or paused executions return conflict status requiring stop operation first. Deletion removes execution records, logs, variables, timelines, and breakpoints from storage. This operation is irreversible and intended for history cleanup.
 
@@ -315,6 +368,15 @@ These topics carry the events. For a run of one Test, the session ID is the ID o
 | `workbench:draft` | Who holds the Workbench session, and what is open there. |
 
 ::: details
+Some events carry a field that tells more about a run or the session:
+
+| Event | Field | What it tells |
+|---|---|---|
+| `run_state_changed` | `run`, with `execution_id` and `started_by` | Which run goes on in the Workbench, and if a `person` or an `assistant` started it. |
+| `holder_changed` | `wrote` | True when an assistant hands the session back after it saved a Test. Read your open Test again. |
+| `takeover_resolved` | `holder_left` | True when you got the session because the tab of the holder was closed. |
+| `execution_completed` | `interrupted` | True when a shutdown of WAVE ended the run. |
+
 WAVE sends an event to every client that subscribed to its topic. To follow a Suite or a Regression as a whole, ask for its [progress](#follow-a-run).
 
 Each message is JSON. It has the type of the message, the topic, the time and the data of the event.
@@ -334,6 +396,15 @@ The endpoint is `/ws`. The server sends a ping every 30 seconds, closes a connec
 
 **Event Categories**: Block events report block status changes and loop iterations. Test and execution events signal overall workflow transitions including execution start, execution progress, and execution complete. Variable events signal variable creation, update, and deletion during execution. Debug events report breakpoint hits and step completion. System events communicate server status and configuration changes. Error events propagate execution failures, connection errors, and subscription errors to interested clients.
 
+**Workbench Events**: The events that keep every tab's picture of the session and its run true:
+
+| Event | Payload | When it fires |
+|-------|---------|---------------|
+| `run_state_changed` | `run` names the test and the session of the run, its `execution_id` or null, and `started_by`, `person` or `assistant` | When a run in the Workbench starts or ends; not for a run that is not mirrored |
+| `holder_changed` | `wrote: true` | On a hand-back after the assistant wrote a test during its holding; the tab that gets the session reads its open test again |
+| `takeover_resolved` | `holder_left: true` | When a request was granted because the holder's tab was gone |
+| `execution_completed` | `interrupted: true` | When a shutdown that WAVE can still announce ends the run; the server has then written the restart line itself (RUN-19), and a client adds none |
+
 **Message Protocol**: Messages use JSON format for broad client compatibility. Each message contains a standardized envelope with event type, topic, timestamp, and event-specific payload.
 
 **Broadcasting**: System-wide announcements broadcast to all connected clients. Topic-based broadcasting delivers events to all subscribers of a specific topic. Execution-scoped broadcasting reaches all clients monitoring a specific execution. Message queuing buffers events for temporarily disconnected clients with configurable buffer size and expiration.
@@ -349,7 +420,9 @@ When WAVE refuses a request, the answer says why. For example, the request names
 |---|---|
 | Bad request | A request to start a run has a wrong parameter. The answer names it. |
 | Bad request | The ID of the run has a wrong form. |
-| Not found | No run, Test, Suite, Regression or environment has the ID that you sent. The answer is HTTP 404 and names the type and the ID. |
+| Not found | No run, Test, Suite, Regression or environment has the ID that you sent. The answer is HTTP 404 and names the type and the ID. For a start, `details.missing` lists everything that is gone. |
+| Bad request | A Test or a Suite of the subset is not part of what you run. `details.missing` lists each one, and says if it was deleted. |
+| Not found | WAVE does not know the Workbench session since its last start. |
 | Not found | You repeat a step in a paused run that has no paused Block. |
 | Conflict | The run is in the wrong state. Examples are a step in a run that is not paused, or a delete of a run that goes on. The answer names the state and what you can do. |
 | Conflict | You start a run while another one goes on. |

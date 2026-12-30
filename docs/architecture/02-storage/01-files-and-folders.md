@@ -101,6 +101,7 @@ API entities persist to file-based YAML storage enabling data survival across se
 ```
 {base}/
 ├── api_tests/{id}/test.yaml
+├── api_tests/{id}/last_run.yaml
 ├── api_environments/{id}/environment.yaml
 ├── api_profiles/{id}/profile.yaml
 ├── api_executions/{id}/execution.yaml
@@ -132,6 +133,42 @@ An ID must be one plain folder name. These are not allowed:
 - an ID with a slash, a backslash or a NUL character
 
 When you read an item with such an ID, WAVE answers that it is not found. When you write one, WAVE refuses. The same rule holds for the Test Data folder of a Test and for the ID of a plugin. A version of a Function names a file only when it is a valid semantic version.
+:::
+
+## Last result of a Test
+
+::: basics
+WAVE keeps in a small file how the last run of a Test in the Workbench ended. So the list of Tests still shows it after a restart.
+
+::: details
+The file is `last_run.yaml`, in the folder of the Test. It holds the ID of the session, the status, the start time and the end time of the run. It holds no name, value or secret. WAVE writes it when a run starts and again when it ends. This holds for a run in the Workbench, a part of a Test included, and for each Test in a run of a Suite or a Regression.
+
+A run that a restart cut off gets the status `stopped`, with the time when WAVE started again as its end.
+
+| What you do | What happens to the file |
+|---|---|
+| Save the Test | Nothing. The file changes neither the Test nor its version or its update time. |
+| Delete the Test | It goes with the folder. |
+| Duplicate the Test, or import it as a new one | The new Test has no file and shows 'Never Run'. |
+| Import or restore over the Test | The file stays, so the Test keeps its last result. |
+| Export the Test, or make a backup | The file is not in it. |
+
+::: design
+**REQ-6.1.6** Last result of a Test
+
+A run in the Workbench leaves no execution record, and neither does a single test of a suite or regression run on its own. The verdict of a test's last such run is kept as `last_run.yaml` beside `test.yaml`, so a row that has ever run keeps its status and time over a restart (LIST-7, LIST-29).
+
+| Field | Content |
+|-------|---------|
+| `session_id` | The session of the run |
+| `status` | `running`, `passed`, `failed`, `stopped` or `skipped` |
+| `started_at`, `ended_at` | The times of the run; `ended_at` is null while it runs |
+
+**Written**: At the start and at the end of a run, a run whose session is cleared included, and only when the folder holds `test.yaml`, so a run never brings back a deleted test. A tracked run of one test is not written here, because it has its own record. A Function opened on its own has no file. A failed write is logged and never stops a run.
+
+**Read**: Once at startup, after the tests. A file that still says `running` is a run the restart cut off: it becomes `stopped`, with that start's time as its end. An unreadable file is skipped with a log line. The Tests list, the Suite page and `list_tests` show the newer of this result and the test's latest execution.
+
+**Not part of the test**: The file never changes the test, its version or its update time. It is in no export and no backup, a duplicate has none, an import or a restore over a test keeps the file that is there, and a delete removes it with the folder.
 :::
 
 ## When files change outside WAVE

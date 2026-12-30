@@ -103,7 +103,7 @@ The breadcrumb bar, which shows the path of the Test above the canvas, also show
 
 | Status | Color | 'Reset' works |
 |---|---|---|
-| Idle | Gray | No |
+| Idle | Gray | Only when results or lines of a run are left |
 | Running | Blue, with a dot that pulses | No |
 | Paused | Amber | No |
 | Passed | Green | Yes |
@@ -122,7 +122,7 @@ The final status shows within 1 second of the end of the run, also for a large T
 
 | State | Display | Color | Additional Elements |
 |-------|---------|-------|---------------------|
-| Idle | "Idle" | Muted gray | None |
+| Idle | "Idle" | Muted gray | "Reset" action link, on only while the canvas or the Console still holds run state |
 | Running | "● Running" | Blue | Pulsing dot animation |
 | Paused | "● Paused" | Amber | Static dot |
 | Passed | "● Passed" | Green | "Reset" action link |
@@ -148,7 +148,9 @@ What opens at the start depends on what you run:
 - **One Test, from the list of Tests or with 'Re-run'**: WAVE opens the Workbench, and you see the run at once.
 - **A Suite or a Regression**: WAVE opens the page of the run. Click 'View Running' there to watch in the Workbench. The canvas goes on to the next Test each time that a Test ends.
 
-You can also open the Workbench yourself while a tracked run goes on. WAVE loads the run by itself.
+The page of a [Test that runs](../11-results/01-past-runs.md#the-page-of-a-test-that-runs) has 'View Running' too.
+
+You can also open the Workbench yourself while a run goes on, also in a new tab. WAVE loads the run by itself, with each Block, value and line that it already made. When you open the Workbench after a run ended, you see it as if there were no run.
 
 The path in the breadcrumb bar then tells you what you watch. It starts with 'Executions' and ends with the name of the Test, such as `Executions / Smoke Test`. For a Test inside a Suite or a Regression, the names of those runs stand between the two. 'Executions' opens the list of runs, and each name before the Test opens the page of that run.
 
@@ -159,13 +161,13 @@ A tracked execution uses the same workflow engine as Workbench. The execution id
 
 **Entry Points**: A user reaches the viewer by navigating to the Workbench while a tracked execution is running. The Workbench session-recovery flow loads the in-progress session automatically; no explicit "watch this execution" control is required.
 
-A run of one Test from the list of Tests, or with 'Re-run', opens the Workbench by itself. A run of a Suite or a Regression opens its own page when it starts. While a run of a Suite or a Regression goes on, its page has the button 'View Running', which opens the Workbench. The canvas then goes on to the next Test each time that a Test ends.
+A run of one Test from the list of Tests, or with 'Re-run', opens the Workbench by itself. A run of a Suite or a Regression opens its own page when it starts. While a tracked run goes on, its page has the button 'View Running', which opens the Workbench; the row of a running Test in the Executions list opens such a page too. The canvas then goes on to the next Test each time that a Test ends.
 
 **Viewer Mode Presentation**: When the loaded workbench session is tied to a tracked execution, the Workbench breadcrumb bar renders the path of the execution in place of the workflow path. The path starts with `Executions`, a link to the Executions list, then holds the name of each parent execution, a Regression or a Suite, and ends with the name of the Test. Each parent name is rendered as a link that navigates to the execution detail view for that execution. Full breadcrumb of a Test execution: `Executions / Smoke Test` (the trailing token is the current page and no link). This gives the user the context (what kind of run they are observing and which entity) and a path to the full execution record with its progress, logs, and timeline, without a dedicated toolbar row. Canvas behavior remains read-only during any running session, so no additional locking is required on top of this path.
 
 **REQ-3.2.2.15**
 
-**Session Recovery**: When a user returns to an in-progress execution (page refresh, navigation), the canvas queries the backend for current execution state and hydrates the visual representation accordingly. Running executions resume visual updates via WebSocket reconnection.
+**Session Recovery**: When a user returns to an in-progress execution (page refresh, navigation), the canvas queries the backend for current execution state and hydrates the visual representation accordingly. Running executions resume visual updates via WebSocket reconnection. The tab subscribes first and reads then, so it shows every block result, variable and line made before it came, and the same steps run after each reconnect ([Work in the same Test](../13-ai-assistants/03-work-in-the-same-test.md#watch-a-run)).
 :::
 
 ## Stop a run
@@ -197,9 +199,20 @@ The Blocks keep their colors after a run in the Workbench, until you click 'Rese
 What you see at the end depends on the kind of run:
 
 - **A run that you started in the Workbench**: The canvas keeps the last state of each Block until you click 'Reset'.
-- **A tracked run**: When the whole run ends, each Workbench tab that shows it closes the Test and leaves an empty 'Draft Workflow'. Then it opens the page of the run, which holds the full record. The Executions list shows the final status at the same time. A tab that [watches another session](#watch-from-another-tab) stays on the canvas.
+- **A run that you started from a list, or that you follow from there**: When the whole run ends, the tab closes the Test and leaves an empty 'Draft Workflow'. Then it opens the page of the run, which holds the full record. For a run of one Test, this is its read-only canvas. The Executions list shows the final status at the same time.
+- **A run that you watched or took over**: Your tab stays on the canvas and keeps the result.
 
-'Reset' works only after the run has ended. It opens the window 'Reset Session?', where you tick what to clear:
+A tab follows a run from a list in these cases:
+
+- You started the run there with 'Run' in the window, or with 'Re-run'.
+- You came with 'View Running'.
+- You opened or reloaded the Workbench while such a run of a person went on, or while a Suite or a Regression ran.
+
+A tab that you opened during a run of one Test by an assistant is not in this list, so it keeps the result. When you take the session over, your tab keeps the result too, however you opened it.
+
+A result shows again only on its own Test. So a new Test that you open after a stopped debug run is 'Idle'.
+
+'Reset' works when the canvas or the Console still holds something of a run, and no run goes on there. It opens the window 'Reset Session?', where you tick what to clear:
 
 | Choice | What it clears | At first |
 |---|---|---|
@@ -209,18 +222,32 @@ What you see at the end depends on the kind of run:
 | 'Input Values' | The values that you typed for the inputs of a Function. You see this choice only for a Function that you opened on its own. | Not ticked |
 | 'Files' | The [files that the run wrote](../11-results/03-artifacts.md#see-the-files-of-a-run-in-the-workbench). You see this choice only when there are files. | Ticked |
 
-What you do not tick stays for the next run. Each reset also closes the open SSH sessions and clears the last variables of each Function.
+In a tab that only watches, the window has only the first two choices. The reset then clears that tab alone. The tab of the holder, the files and the values stay as they were.
+
+What you do not tick stays for the next run. Except in a tab that only watches, each reset also closes the open SSH sessions and clears the last variables of each Function.
 
 [Runs of one Block or of a part of the Test](06-run-one-block.md) start from the values and states that the last run left. 'Reset' does not change the Blocks of the Test or their connections.
 
 ::: design
-**Terminal State**: When the engine reaches a terminal state (passed, failed, stopped), every Workbench tab currently viewing the tracked execution, except a tab that only mirrors the holder's run (RUNM-10), clears its canvas to an empty Draft Workflow state and redirects the user to the execution detail view at `/executions/{execution_id}`. The stale post-run canvas is not preserved because the detail view provides the authoritative record of progress, logs, timeline, and results. The Executions list reflects the terminal status simultaneously. This behavior is specific to tracked executions; ephemeral Workbench runs continue to leave the canvas in its terminal state with a Reset control for the user to invoke when ready.
+**Terminal State**: When the engine reaches a terminal state (passed, failed, stopped), a Workbench tab that follows a tracked execution clears its canvas to an empty Draft Workflow state and redirects the user to the execution detail view at `/executions/{execution_id}`, which for a Test leads on to the history view. The stale post-run canvas is not preserved there because the detail view provides the authoritative record of progress, logs, timeline, and results. Which tabs go and which stay:
+
+| Tab | At the end of the run |
+|-----|-----------------------|
+| It started the run in a Run window or by Re-run, or came by View Running | Goes to the results page, also after a reload or a take-over in between, and also when the run ended before the Workbench was up |
+| It was opened or reloaded on the Workbench while a run a person started from a list went, or while a Suite or Regression ran | Goes to the results page |
+| It took the session over, however it was opened | Stays and keeps the result |
+| Every other tab: it watched, it gave way to an assistant, or it was opened or reloaded during an assistant's run of one Test | Stays and keeps the result |
+| It was opened after the run ended | Opens the Workbench as if there were no run and leaves the finished session alone |
+
+A finished session shows again only on its own Test: when the Test a tab opens is the one that ran. The Executions list reflects the terminal status simultaneously. This behavior is specific to tracked executions; ephemeral Workbench runs continue to leave the canvas in its terminal state with a Reset control for the user to invoke when ready.
 
 **REQ-3.2.2.16**
 
-**Reset Behavior**: The Reset action clears all execution state visuals, returning all blocks to their pending appearance, and ends the Workbench session with the state ad-hoc runs start from (the values the run gave to variables, block states, open SSH sessions and every Function instance's last runtime scope). This action is available only when execution has reached a terminal state (passed, failed, stopped, skipped) and does not affect the workflow structure.
+**Reset Behavior**: The Reset action clears all execution state visuals, returning all blocks to their pending appearance, and ends the Workbench session with the state ad-hoc runs start from (the values the run gave to variables, block states, open SSH sessions and every Function instance's last runtime scope). This action is available while the canvas or the Console holds run state and no run is going there, and does not affect the workflow structure.
 
 Reset opens the window `Reset Session?`, where the person picks what goes beside the run state (RESET-1, RESET-2). [When WAVE asks first](../../ui-design/04-feedback/03-errors-and-confirmations.md#clear-a-run-and-its-files) lists its choices.
+
+In a tab that only watches, Reset clears that tab alone and never the holder's session (RESET-8): its window has the rows Run State and Console Logs only, and afterwards the tab reads Idle with no badge, and with an empty Console when Console Logs was ticked.
 :::
 
 ## One run at a time
@@ -236,7 +263,7 @@ The limit holds for the whole WAVE, so a run of another person counts too. A run
 
 An open Workbench with no run does not count. While a run is in progress, WAVE refuses every other start of a run, whoever makes it:
 
-- 'Run' in the window that opens on the Tests, Suites and Regressions pages, and 'Re-run'.
+- 'Run' in the window that opens on the Tests, Suites and Regressions pages, and 'Re-run'. 'Run' is off there while another run goes on.
 - Every start in the Workbench: 'Run', 'Debug', 'Run Current', 'Run from Here', the run of a script editor and the run of a Function.
 - A start by an AI assistant over MCP.
 
@@ -246,12 +273,12 @@ The text is the same everywhere: `Another run is in progress.`
 
 | Where you start | What you see |
 |---|---|
-| The run window of a Test, a Suite or a Regression, or 'Re-run' | The text in red, to the left of 'Cancel'. The window stays open with your choices, so you can click 'Run' again later. |
+| Any window with 'Run' or 'Debug': of a Test, a Suite or a Regression, 'Re-run', or in the Workbench | The text in red at the bottom left, for as long as the other run goes on. 'Run' is off. When the other run ends, the text goes and 'Run' is on again. |
 | The Workbench, with no window open | A notice with the title 'Run not started' and the text. A start that fails for another reason has the title 'Run Error'. |
 | An AI assistant | The assistant gets an error with the text. |
 | The REST API | The answer is HTTP 409 with the text. |
 
-The text in the window goes when you click 'Run' again, change a choice or close the window. Any other reason why a run cannot start shows in the same place. Point at a text that is cut to read it whole.
+The window checks for another run when it opens, and then every 1.5 seconds. So the text can come and go while the window is open. [Start a run](03-run-suites-and-regressions.md#start-a-run) tells the other texts that show in the same place. Point at a text that is cut to read it whole.
 
 WAVE refuses the start before it [asks about files](03-run-suites-and-regressions.md#start-a-run), so a refused run deletes nothing. When it does ask, 'Cancel' takes you back to the run window with your choices.
 
@@ -266,14 +293,16 @@ A person runs one thing at a time. While a run of theirs is in progress, every o
 
 | Where | What the person sees |
 |-------|----------------------|
-| A Run dialog of a Test, Suite or Regression, or Re-run | `Another run is in progress.` in the dialog, on the row of the buttons, left of Cancel; no toast. The dialog stays open with its choices, so Run can be pressed again once the first run ended (LISTRUN-15) |
+| Any Run dialog: of a Test, Suite or Regression, Re-run, or the Workbench's Run and Debug window | `Another run is in progress.` in the dialog at once, on the row of the buttons, left of Cancel, with Run off; no toast. Both go by themselves when the other run ends, and the choices stay (LISTRUN-15) |
 | A start in the Workbench with no dialog open | An error toast, title `Run not started`, description `Another run is in progress.`; nothing starts. A start that fails for any other reason shows the title `Run Error` |
 | MCP `start_execution` | A tool error with the same sentence, `Another run is in progress.` |
 | The run start endpoint | HTTP 409 with the same sentence |
 
 The sentence reads the same in the UI and over MCP.
 
-**The Line in the Run Dialog**: The message is the shared error line of the dialogs: text in `--color-destructive` on a 10 percent tint of the same color. A text too long for the row is cut with an ellipsis and shows whole on hover; its full text is always what a screen reader announces, as an alert, and it takes no focus. Below 640 pixels of browser width the footer stacks, with the message under the buttons. The line goes at the next press of Run, at any change of the choices and when the dialog closes. Any other reason a start fails, such as an invalid Test or a server that does not answer, shows in the same line with its own text.
+**The Line in the Run Dialog**: The message is the shared error line of the dialogs: text in `--color-destructive` on a 10 percent tint of the same color. A text too long for the row is cut with an ellipsis and shows whole on hover; its full text is always what a screen reader announces, as an alert, and it takes no focus. Below 640 pixels of browser width the footer stacks, with the message under the buttons. It is the red form of the reason strip ([Start a run](03-run-suites-and-regressions.md#start-a-run)). Any other reason a start fails, such as an invalid Test or a server that does not answer, shows in the same line with its own text, with Run on; that line goes at the next press of Run, at any change of the choices and when the dialog closes.
+
+**Known Before Run Is Pressed**: The dialog asks the server whether a run is in progress when it opens and then every 1.5 seconds while it is open and its tab is visible. The answer comes from the same check that refuses a start, so the strip and the refusal never differ. A failed read keeps the last answer; before the first answer Run is not held back. For a run that began in the moment between, the refused press shows the same sentence. A window that starts nothing, opened from the toolbar button, does not ask.
 
 **Refused Before Any Question**: When another run is in progress, the refusal shows at once, before any question about files, since a refused run deletes nothing. A question asked after Run is pressed opens over the dialog, and Cancel there returns to the dialog with its choices kept.
 :::
@@ -293,6 +322,8 @@ One session at a time holds the Workbench. When another person or an AI assistan
 - The environment of the run, as `Env: <name>`, in the place where you usually pick one
 - A thin violet ring on the Block that the other session works on
 
+You see all this until the run really ends, also when the session changes hands in the middle.
+
 A banner names the session that you watch. Its last words tell what goes on:
 
 | Last words of the banner | What goes on |
@@ -304,18 +335,19 @@ A banner names the session that you watch. Its last words tell what goes on:
 
 While you watch a run, you have no 'Run', 'Debug', 'Stop' or step buttons. 'Focus Current' works, and moves your view to the current Block. Your tab changes nothing in the run or in its record.
 
-Your Console is cleared when the run starts. Its lines stay after the run ends, until you open another Test.
+Your Console is cleared when the run starts. Its lines and the states of the Blocks stay after the run ends, until you open another Test or click 'Reset'.
 
 ### When an AI assistant runs a Test
 
-An assistant that runs a Test borrows the Workbench session for the time of the run. When your tab starts to show the run, its view fits the whole Test. These rules hold:
+An assistant that runs a Test borrows the Workbench session for the run. When your tab starts to show the run, its view fits the whole Test. These rules hold:
 
-- **Your tab holds the session**: With no unsaved changes and no run, your tab hands the session over at once and starts to watch. With unsaved changes, it keeps the session. The run of the assistant still starts.
-- **You click 'Take Over' during the run**: You get the session at once and can edit again. The run goes on to its end, but no tab shows it live any more.
+- **Your tab holds the session**: With no unsaved changes and no run, your tab hands the session over at once and starts to watch. With unsaved changes, it keeps the session. The run of the assistant still starts, but no tab shows it.
+- **You click 'Take Over' during the run**: You get the session at once, and 'Stop' with it. The run goes on, and every tab shows it to its end. You can edit again after it.
+- **The assistant runs a Test while it changes one live**: The change goes on in your tab. No tab shows the run.
 - **The run ends**: A person who asked to take over gets the session. If nobody asked, it goes back to the tab that gave it up. If that tab is gone, a tab that watches gets the session by itself.
 - **The run is of a Suite or a Regression**: No tab shows it live.
 
-After the run, the environment of the run stays picked in your tab, so your next run uses it too. You also find it under 'Recent'. When somebody takes the session over during the run, their tab and the tabs that watch pick that environment at that moment. An environment that you pick after that stays.
+After the run, the environment of the run stays picked in your tab, so your next run uses it too. You also find it under 'Recent'. Somebody who takes the session over gets this environment at once. A tab that watches picks it when the run ends.
 
 A tab keeps the environment that it had in two cases: it left the run before the end, or the environment of the run no longer exists.
 
@@ -328,15 +360,15 @@ A tab keeps the environment that it had in two cases: it left the run before the
 
 | ID | Decision |
 |----|----------|
-| RUNM-1 | The mirror carries the holder's run, not only their draft: while the holder has a run in flight, every watcher sees the same execution picture the holder sees - blocks painting their run states, variable values updating live, and the Console panel streaming the run's output as it is produced. A watcher joining mid-run receives the lines and painted states already produced, then the live remainder. |
+| RUNM-1 | The mirror carries the holder's run, not only their draft: while the holder has a run in flight, every watcher sees the same execution picture the holder sees - blocks painting their run states, variable values updating live, and the Console panel streaming the run's output as it is produced. A watcher joining mid-run receives the lines, values and painted states already produced, then the live remainder. A change of holder never changes this: every tab that shows the run, a new or reloaded one included, shows its true state to its real end, whoever started it and whoever holds the session. |
 | RUNM-2 | While a run is in flight the mirror banner keeps its exact holder chrome and changes only its trailing phrase to "read-only, running live" - for a person holder and an assistant holder alike. Outside a run the assistant's phrase is "read-only, changing live" during a watched change (WATCH-9) and "read-only, building live" otherwise, a watched build included; a person holder outside a run keeps "read-only, updates as they edit". |
-| RUNM-3 | The run's environment is reflected to every watcher read-only, in the slot the environment selector normally occupies, using the "Env: <name>" read-only idiom the Execution History page already draws. It shows the environment the run actually carries - the holder's choice - never the watcher's own last local selection. When an assistant-held run that played in a tab ends, that tab's environment selector keeps the environment the run used, whether it was empty or held another environment before the run, so the screen matches the run just watched and the next Run uses the same environment; if that environment no longer exists, the selector stays as it was. The kept environment is the chosen Environment for the browser session, and it is listed under Recent because a run used it; whether it still exists is checked when the run ends. A tab that browsed away from the run before it ended keeps its own environment, and a tab that takes the session over during the run takes the run's environment at that moment, so a pick it makes afterwards stays; a tab that was only watching the run, whose mirror ends at that take-over (RUNM-8), also takes the run's environment at that moment, not at the run's end. |
-| RUNM-4 | A watcher holds no run control: Run, Debug, Stop, and the step controls are never offered to a mirroring view. Focus Current is the one live control (viewport-only, per FOCUS-2) since the mirror knows the current block; the edit group stays disabled as in every mirror. |
-| RUNM-5 | An assistant claim auto-yields a clean idle person holder: when the holder's draft has no unsaved changes and no run is in flight, the slot hands over immediately and the holder's tab flips to watching - no approval prompt. Unsaved changes still refuse the claim, and person-to-person take-over keeps its approval flow. |
+| RUNM-3 | The run's environment is reflected to every watcher read-only, in the slot the environment selector normally occupies, using the "Env: <name>" read-only idiom the Execution History page already draws. It shows the environment the run actually carries - the holder's choice - never the watcher's own last local selection. When an assistant-held run that played in a tab ends, that tab's environment selector keeps the environment the run used, whether it was empty or held another environment before the run, so the screen matches the run just watched and the next Run uses the same environment; if that environment no longer exists, the selector stays as it was. The kept environment is the chosen Environment for the browser session, and it is listed under Recent because a run used it; whether it still exists is checked when the run ends. A tab that browsed away from the run before it ended keeps its own environment, and a tab that takes the session over during a run, a person's or an assistant's, takes the run's environment at that moment and shows it in its environment control during the run and after it; while the run goes it cannot pick another. Watching tabs show "Env: <name>" to the real end of the run, whoever holds the session. |
+| RUNM-4 | A watcher holds no run control: Run, Debug, Stop, and the step controls are never offered to a mirroring view. Focus Current is the one live control (viewport-only, per FOCUS-2) since the mirror knows the current block; the edit group stays disabled as in every mirror. Stop and, in a debug run, the step controls belong to the holder, one who took the session over during the run included. |
+| RUNM-5 | An assistant claim auto-yields a clean idle person holder: when the holder's draft has no unsaved changes and no run is in flight, the slot hands over immediately and the holder's tab flips to watching - no approval prompt. Unsaved changes or a run in flight still refuse the claim, and the refusal says which (SESS-14); person-to-person take-over keeps its approval flow. |
 | RUNM-6 | When the assistant releases the session gracefully - a completed build or change, a test created or amended, or a finished run - a take-over request waiting at that moment still goes to its requester; with none waiting, the session goes back to the person tab that gave way to the assistant, when that tab is still connected, and otherwise the slot is free and any tab may claim it. The tab that inherits the slot does so silently, with no "You now hold the session" dialog. The dialog remains for inheritance after an unexpected holder loss. |
-| RUNM-7 | An unattended test run the assistant starts borrows the workbench session for exactly the run's duration and mirrors like any holder's run; it releases on the run's terminal state. Suite and regression runs never borrow the session and never mirror. If the session cannot be borrowed, the run still starts - it simply goes unmirrored. |
-| RUNM-8 | Take Over during an assistant-held run is granted immediately - a run needs nothing finished before handing off the surface. The mirror ends for everyone, the taker holds the draft again, and the tracked run itself continues to completion unaffected; it has no human-holdable controls to seize. |
+| RUNM-7 | An unattended test run the assistant starts borrows the workbench session and mirrors like any holder's run; it releases on the run's terminal state, or when a person takes the session over, and the run is shown to its end either way. Suite and regression runs never borrow the session and never mirror. If the session cannot be borrowed, or the assistant is in the middle of its own watched change, the run still starts - it simply goes unmirrored. |
+| RUNM-8 | Take Over during an assistant-held run is granted immediately - a run needs nothing finished before handing off the surface. The run continues and every tab shows it to its end. The taker has Stop, which asks its usual question and then reads Stopped in Executions too, sees no banner, and keeps the result; until the run ends the taker cannot edit, save, run, close or pick an Environment, as during an own run. The same holds for a take-over of a person's run, with the step buttons in a debug run. |
 | RUNM-9 | Mirroring is broadcast-only. Watchers are pure subscribers of the same streams the holder consumes and write nothing: a run watched by any number of mirrors produces a persisted record - logs, statuses, report, history - identical to the same run watched by none. |
-| RUNM-10 | At the moment a mirrored run starts, the watcher's Console panel resets to that run's stream; entries render in the run's own log order and remain readable after the run ends and the mirror releases, until the watcher opens another Test, which shows a clean canvas and an empty Console (CANVAS-67). The console's display options start from the defaults in Settings (CONS-9). |
+| RUNM-10 | At the moment a mirrored run starts, the watcher's Console panel resets to that run's stream; entries render in the run's own log order and remain readable after the run ends, until the watcher clicks Reset, which clears that tab only (RESET-8), or opens another Test, which shows a clean canvas and an empty Console (CANVAS-67). A tab with its own saved Test open that gives way to an assistant's run shows the run's Test and stays on it. The console's display options start from the defaults in Settings (CONS-9). |
 | RUNM-11 | When an assistant-held run starts playing in a viewer's tab, the viewport first fits the whole test, the same fit as the canvas's own Fit View, so the run never plays on whatever part of the canvas happened to be in view. |
 :::
