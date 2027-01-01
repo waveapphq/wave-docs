@@ -345,7 +345,7 @@ A restart of WAVE ends a run in the Workbench. The run then shows as 'Stopped', 
 WAVE cannot go on with a run after a restart. Nothing in your Test failed, so the run is stopped and not failed. Each tab that showed the run then shows this:
 
 - The status is 'Stopped', and so is the Block that was running or paused. The Blocks that had ended keep their results.
-- The Console keeps its lines and gets one more, in red: `WAVE run was interrupted (backend restart). Workflow is stopped`
+- The Console keeps its lines and gets one more, in red: `WAVE run was interrupted (backend restart). Workflow is stopped`. When WAVE ended before it could write this line, your tab writes it. The line of your tab always shows, whatever you set at 'Show', 'Errors only' and 'System Logs'.
 - 'Run' and 'Reset' work. No notice shows, and the page does not change.
 
 When you click 'Stop', 'Continue' or a step button on such a run, you see the same. After you load the page again, the Test is 'Idle'. In the list of Tests, it shows 'Stopped' with the time when WAVE started again.
@@ -367,7 +367,13 @@ A script or an admin can clear the Workbench session through the API while a run
 | Toast or window | None, and no tab leaves for the results page |
 | After a reload of the page | The Test opens Idle |
 
-The line counts in the Console's error count and passes the Show and Errors only filters as any ERROR line does. It is there once: a shutdown that WAVE can still announce writes it on the server, for a run of one Test in place of any other shutdown line, and a tab that has it adds none. `Console not connected` never shows for a connection that dropped; it is for a Console that had no connection for this run at all.
+The line counts in the Console's error count, and it is there once. Who writes it depends on the shutdown:
+
+- A shutdown that WAVE can still announce writes it on the server for a run of one Test, in place of any other shutdown line, and a tab that has it adds none. It passes the filters as any ERROR line from SYSTEM does.
+- For a Test of a Suite or Regression run, such a shutdown writes two lines of its own on the server, and the tab adds the restart line under them once it is connected again.
+- When WAVE could not announce its end, the tab writes the line.
+
+A line that the tab wrote itself always shows, whatever Show, Errors only and System Logs are set to, also with Show at FATAL. `Console not connected` never shows for a connection that dropped; it is for a Console that had no connection for this run at all.
 
 **How a tab knows**: After a reconnect, a tab whose run is no longer the session's asks for the end of that session. The server remembers how each session of its current start ended, so a session it does not know is one from before the restart, and only that reads as an interruption. A run that ended, was replaced or was reset while the connection was down shows its own end, with no line about a restart. When no answer comes, nothing changes on screen and the tab asks again. Stop, Continue and the step buttons on a run that is gone take the same path and show no toast.
 

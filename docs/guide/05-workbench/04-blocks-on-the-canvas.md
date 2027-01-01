@@ -91,7 +91,7 @@ The status bar sits at the bottom edge of the card and is always visible. Select
 
 1. **Validation alert** - shown when the block has live validation issues (required parameter missing, invalid output-binding type, etc.). Tooltip lists the offending parameter names. Color: destructive (red).
 2. **Local / Shared (Function only)** - single-letter `L` (Local, slate) or `S` (Shared, indigo) indicating the Function's lifecycle state. Hover tooltip names the state. Hidden for plugins, controls, and Notes.
-3. **Run state** - mutually exclusive: PASS (green), FAIL (red), SKIP (amber), WARN (amber, the block hit a failure it was configured to record and continue past, so the run went on), RUNNING (cyan), PAUSED (amber, debug breakpoint hit), STOPPED (orange, the run ended before this block finished - stopped by the user, or cut off when the section around it ended), DISABLED (neutral). Only one run-state badge is visible at a time. While RUNNING is active, the run-state ring outside the card pulses slowly; while DISABLED is active, the entire card renders in grayscale at opacity 0.55. Idle state shows no run-state badge.
+3. **Run state** - mutually exclusive: PASS (green), FAIL (red), SKIP (amber), WARN (amber, the block hit a failure it was configured to record and continue past, so the run went on), RUNNING (cyan), PAUSED (amber, debug breakpoint hit), STOPPED (orange, the run ended before this block finished - stopped by the user, by a restart of WAVE or by a reset of the session, or cut off when the section around it ended), DISABLED (neutral). Only one run-state badge is visible at a time. While RUNNING is active, the run-state ring outside the card pulses slowly; while DISABLED is active, the entire card renders in grayscale at opacity 0.55. Idle state shows no run-state badge.
 
 An amber triangle shows on a Block that is set to show its secrets in the Console, unless the red one shows.
 
@@ -139,7 +139,7 @@ A Block shows one state at a time:
 | `WARN` | Amber | The Block met a failure that you set it to record. The run went on. |
 | `SKIP` | Amber | You marked the Block to be skipped, or the Block itself ended as skipped, such as a [Halt](../../blocks/02-controls/10-halt.md) with the status `skipped`. |
 | `PAUSED` | Amber | The run waits at this Block. |
-| `STOPPED` | Orange | The run ended before this Block finished. You stopped the run, or the part around the Block ended first. |
+| `STOPPED` | Orange | The run ended before this Block finished. You stopped the run, [WAVE restarted or the session was reset](../09-run-and-debug/01-run-a-test.md#when-wave-restarts-during-a-run), or the part around the Block ended first. |
 | `DISABLED` | Gray | You disabled the Block. |
 
 A ring around the card shows the state of a run too, as [Watch a run](../09-run-and-debug/04-watch-a-run.md) tells. A Block that the run passed by has only a gray ring and no badge. A Block that is idle, such as before the first run, has no ring and no state badge. When a run stops, each Block that was already done keeps its result.

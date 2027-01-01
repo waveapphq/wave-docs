@@ -258,10 +258,10 @@ Environments follow the file-based storage pattern established for other WAVE en
 ## Files of a run
 
 ::: basics
-WAVE saves each run while it goes on, so past runs are still there after a restart. A run that was going on when WAVE stopped shows as stopped.
+WAVE saves each run on the page 'Executions' while it goes on, so past runs are still there after a restart. A run that was going on when WAVE stopped shows as stopped.
 
 ::: details
-A run has several files, so WAVE can read its state without its logs. It loads the logs only when someone asks for them.
+A tracked run has several files, so WAVE can read its state without its logs. It loads the logs only when someone asks for them.
 
 ::: design
 **REQ-6.1.8** Execution persistence

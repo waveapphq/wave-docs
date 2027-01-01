@@ -211,7 +211,7 @@ A run in the Workbench belongs to the Workbench session. You can ask which run t
 |---|---|
 | `GET /workbench/session` | The session, with the state of each Block. `started_by` says if a `person` or an `assistant` started its run. |
 | `GET /workbench/{session_id}/status` | The state of a run in the Workbench. For a session that has ended, was replaced or was reset, it gives the state at its end. |
-| `GET /workbench/ownership` | Who holds the session, and the run that goes on there: its Test, its session, its execution if WAVE keeps the run, and who started it. |
+| `GET /workbench/ownership` | Who holds the session, and the run that goes on there: its Test, its session, its execution if WAVE keeps the run, and who started it. It does not name a run of a Suite or a Regression, or a run inside a Function. |
 | `POST /workbench/ownership/claim` | Takes the session, if it is free. `started` is false when the caller already held it. |
 
 The answer 404 to a request for a state has one meaning: WAVE does not know this session since its last start. So a run that you followed was cut off by a restart of WAVE, and it is stopped.
@@ -223,7 +223,7 @@ These endpoints carry what a tab needs to show the run in the Workbench truthful
 
 **Status of a session**: `GET /workbench/{session_id}/status` answers for the live session as it stands. The server also remembers the end status of the newest 1,000 sessions of its current start, in memory; for a session that ended, was replaced or was cleared under its run, the answer is that end status, with the other fields null. HTTP 404 `Workbench session '<id>' not found or expired` therefore means that this start of WAVE never had the session, which is how a tab tells a restart from any other end. The memory is gone at a restart, on purpose.
 
-**Who started the run**: `GET /workbench/session` and the `run` of `GET /workbench/ownership` carry `started_by`, `person` or `assistant`. The `run` also carries `execution_id`, or null for a run with no execution record. Suite and regression runs, and a run an assistant started that is not mirrored, are not announced there.
+**Who started the run**: `GET /workbench/session` and the `run` of `GET /workbench/ownership` carry `started_by`, `person` or `assistant`. The `run` also carries `execution_id`, or null for a run with no execution record. Suite and regression runs, a run an assistant started that is not mirrored, and a run inside a Function are not announced there. A run inside a Function is a Function opened on its own, Run Scope in a Function, and Run Current or Run from Here on a Block of a Function's body.
 
 **Claims**: A claim by the participant that already holds the session succeeds and answers `started: false`. Only the claim that began a holding ends it.
 :::
@@ -372,7 +372,7 @@ Some events carry a field that tells more about a run or the session:
 
 | Event | Field | What it tells |
 |---|---|---|
-| `run_state_changed` | `run`, with `execution_id` and `started_by` | Which run goes on in the Workbench, and if a `person` or an `assistant` started it. |
+| `run_state_changed` | `run`, with `execution_id` and `started_by` | Which run goes on in the Workbench, and if a `person` or an `assistant` started it. WAVE does not send it for a run inside a Function. |
 | `holder_changed` | `wrote` | True when an assistant hands the session back after it saved a Test. Read your open Test again. |
 | `takeover_resolved` | `holder_left` | True when you got the session because the tab of the holder was closed. |
 | `execution_completed` | `interrupted` | True when a shutdown of WAVE ended the run. |
@@ -400,10 +400,10 @@ The endpoint is `/ws`. The server sends a ping every 30 seconds, closes a connec
 
 | Event | Payload | When it fires |
 |-------|---------|---------------|
-| `run_state_changed` | `run` names the test and the session of the run, its `execution_id` or null, and `started_by`, `person` or `assistant` | When a run in the Workbench starts or ends; not for a run that is not mirrored |
+| `run_state_changed` | `run` names the test and the session of the run, its `execution_id` or null, and `started_by`, `person` or `assistant` | When a run in the Workbench starts or ends; not for a run that is not mirrored, nor for a run inside a Function |
 | `holder_changed` | `wrote: true` | On a hand-back after the assistant wrote a test during its holding; the tab that gets the session reads its open test again |
 | `takeover_resolved` | `holder_left: true` | When a request was granted because the holder's tab was gone |
-| `execution_completed` | `interrupted: true` | When a shutdown that WAVE can still announce ends the run; the server has then written the restart line itself (RUN-19), and a client adds none |
+| `execution_completed` | `interrupted: true` | When a shutdown that WAVE can still announce ends the run. For a run of one test the server has then written the restart line itself (RUN-19), and a client adds none. For a test of a suite or regression run the server has written its two shutdown lines instead, and a tab that shows the test adds the one restart line under them once it is connected again |
 
 **Message Protocol**: Messages use JSON format for broad client compatibility. Each message contains a standardized envelope with event type, topic, timestamp, and event-specific payload.
 

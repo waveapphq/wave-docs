@@ -407,7 +407,7 @@ The path in the breadcrumb bar shows how you came to the Test. Each part has the
 | A Test in the run of a Suite | Executions / run of the Suite / Test | The run of the Suite |
 | A Test in the run of a Regression | Executions / run of the Regression / run of the Suite / Test | The run of the Suite |
 
-The last three rows are for a tracked run that you watch while it goes on. A tracked run is a run that you started from a list, or from the page of a Suite or a Regression. See [Watch a run](../09-run-and-debug/04-watch-a-run.md#open-a-run-in-the-workbench).
+The last three rows are for a tracked run that goes on when you open the Workbench. When your tab [keeps the result](../09-run-and-debug/04-watch-a-run.md#when-a-run-ends) after the end, the path stays too. A tracked run is a run that you started from a list, or from the page of a Suite or a Regression, or that an AI assistant started. See [Watch a run](../09-run-and-debug/04-watch-a-run.md#open-a-run-in-the-workbench).
 
 The back arrow does not ask about unsaved changes. WAVE keeps them as a [draft](09-save-a-test.md#get-unsaved-work-back), and the Test stays open in the Workbench.
 

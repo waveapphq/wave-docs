@@ -145,7 +145,7 @@ When you stop a run, WAVE ends every process that the running Blocks started, an
 You can stop a run in three places:
 
 - On the page ['Executions'](../../guide/11-results/01-past-runs.md#stop-repeat-or-delete-a-run)
-- In the Workbench, for a run that you started there or a tracked run that you watch
+- In the Workbench, for the run that it shows, whoever started it. A tab that only [watches another session](../../guide/13-ai-assistants/03-work-in-the-same-test.md#watch-a-run) has no 'Stop'.
 - With the [API](../07-rest-api/03-runs-and-live-updates.md)
 
 All three do the same. WAVE stops at once and ends every process that a running Block started. This includes the Blocks in the branches of a [Parallel](../../blocks/02-controls/07-parallel.md).
@@ -163,7 +163,7 @@ Test execution recovery defines how WAVE handles executions that do not complete
 
 **User Control**: Users control execution lifecycle via Stop actions in the UI (Executions list, Workbench tracked execution viewer) and via the execution Stop API. Both paths route through the same service function and produce `stopped` state.
 
-The Stop button of the Workbench also ends a run that was started there.
+The Stop button of the Workbench also ends a run that was started there. It belongs to the holder of the session, whoever started the run; a tab that only watches has none (RUNM-4, RUNM-8).
 
 **Stop**: An immediate stop ends every process group a running block started, leaving nothing behind, including a block running inside a Parallel branch, because a Stop cancels every lane (SHRUN-15).
 

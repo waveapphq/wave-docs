@@ -112,7 +112,7 @@ The mirror carries the holder's execution surface as well as their draft. While 
 
 **A run is shown to its real end**: A change of holder never changes what is shown of a run. Every tab that shows the run in the Workbench, a new or reloaded one included, shows its true state until it really ends, whoever started it and whoever holds the session. A take-over, a hand-back and the closing of the holder's tab leave the picture as it is. A tab stops following a run only when the run ends, and then keeps the result, or when its user opens or closes a Test or browses away.
 
-**How a tab follows a run**: The tab subscribes to the run first and waits for the confirmation, then reads the run and its variables, shows them, and applies in order what arrived in between, so no result is lost in the gap. It does the same when it opens during a run, when it starts to watch, at each next Test of a Suite, after every reconnect while the run it shows is not over, and when the announcement of the run ends before the tab saw the end. A failed read changes nothing on screen and is tried again every 1.5 seconds.
+**How a tab follows a run**: The tab subscribes to the run first and waits for the confirmation, then reads the run and its variables, shows them, and applies in order what arrived in between, so no result is lost in the gap. It does the same when it opens during a run, when it starts to watch, at each next Test of a Suite, after every reconnect while the run it shows is not over, and when the announcement of the run ends before the tab saw the end. A failed read of a run that is already on screen changes nothing there and is tried again every 1.5 seconds. When the first read of a run fails in a tab that opens during it or starts to watch it, or when the next Test of a Suite cannot be read, the page shows the 'Could not load' card with 'Try Again' ([Blocked pages](../../ui-design/04-feedback/04-blocked-pages.md#what-a-blocked-page-looks-like)).
 
 **Run state belongs to one Test**: Block states, the status and the Console lines of a run show only on the Test that ran. Opening another Test clears them in every tab, a watching one included. In a tab that does not hold the session, this clears only what that tab shows, and nothing of the holder's files, SSH sessions or options. A tab with its own saved Test open that gives way to an assistant's run shows the run's Test under its own name and stays on it afterwards; its address is plain while it watches and names that Test once the tab holds the session again. A tab that holds the session with one Test open while a run of another Test goes elsewhere shows nothing of that run and stays Idle.
 
@@ -170,13 +170,13 @@ While the requester waits, Cancel takes the request back. When the holder hands 
 
 | How the session came | Text |
 |---|---|
-| The holder handed over | `You are now editing this draft; the previous holder is watching.` |
+| A person who held it handed over | `You are now editing this draft; the previous holder is watching.` |
 | The holder's tab was closed while the request waited | `You are now editing this draft; the previous holder's tab was closed.` |
-| The tab got the session after a holder was lost | `You are now editing this draft.` |
+| An assistant let the session go, or the tab got it after a holder was lost | `You are now editing this draft.` |
 
 Whoever takes the session continues the live draft exactly as displayed, and the former holder becomes a read-only mirror of it. A tab that takes over or inherits the session starts a fresh undo history at that surface, so undo never brings back content from before the switch. Nothing is saved or discarded by the act of taking over - the new holder simply continues editing the same draft. The draft's unsaved secrets come with it: they show masked, and Save and Run use their real values without anyone typing them again (REQ-5.2.7.17). Discarding changes is always a separate, explicit act; it is never a side effect of taking over, opening, or switching. Work that cannot be preserved by saving - notably an unpublished function draft, which can only be published or discarded - is carried over intact and never silently discarded.
 
-**Take-over during a run**: A take-over never stops a run, whether a person or an assistant started it. The new holder has Stop with its usual question and, in a debug run, the step buttons; the former holder watches read-only. Stopping an assistant's run ends its execution, which then reads Stopped in Executions too. While the run goes, the new holder cannot edit, save, run, close or pick an Environment, exactly as during a run of their own. The Environment control holds the run's Environment during the run and after it, and the new holder's tab shows no banner and keeps the result, with Run and Reset on.
+**Take-over during a run**: A take-over never stops a run, whether a person or an assistant started it. The new holder has Stop with its usual question and, in a debug run, the step buttons; the former holder watches read-only. Stopping an assistant's run ends its execution, which then reads Stopped in Executions too. While the run goes, the new holder cannot edit, save, run, close or pick an Environment, exactly as during a run of their own. The run's Environment becomes the chosen one at the take-over. The Environment control is not shown while the run goes, and shows that Environment after the end. The new holder's tab shows no banner and keeps the result, with Run and Reset on.
 
 **The Test shown is the current one**: A tab that becomes the holder in any way, that showed no live draft and that has a saved, unchanged test open reads that test again, so its next save never writes an old version. The last mirrored draft is dropped when the holder changes and when the tab itself holds, and Watch Session during a run loads the run's test from the server. A draft or a last test that is still being restored gives way when a mirrored draft arrives. An answer about who holds the session that is older than the last change of holder is dropped and asked for again.
 
@@ -229,9 +229,10 @@ The claim of an assistant is also refused while another assistant holds the sess
 | What blocks | Problem | Fix |
 |---|---|---|
 | A run in the Workbench that is running or paused | `Another run is in progress` | `Wait for it to end or ask the person to stop it, then retry.` |
-| Unsaved work, or another assistant | Says who holds the session | Says what to do about it |
+| Unsaved work, or another assistant | `The workbench session is already held` | `Another editor currently holds the workbench session. Ask them to release it or hand it over, then retry.` |
+| The assistant's own session, which it holds for a run or for another watched build or change | `This session already holds the workbench session for a run or another watched build or change` | `Wait until it ends, then retry` |
 
-The first text shows only when the Workbench's own session has the run. In every other case the second one shows, also while a run of a Suite or a Regression goes on.
+The third text shows only when the assistant starts a watched build or change, and it comes before the other two. When another participant blocks the claim, the first text shows only while the Workbench's own session has a run. In every other such case the second one shows, also while a run of a Suite or a Regression goes on.
 
 **A claim by the one who holds**: A claim by an assistant that already holds the session starts no new holding, and ends none when it is done. So a run or a fast change that an assistant makes during its own watched change never ends that change, and a fast change during its own run leaves the run on screen.
 
