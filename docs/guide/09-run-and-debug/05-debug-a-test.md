@@ -296,7 +296,7 @@ Debug Mode introduces three independent triggers that move the engine from Runni
 | Console | Emits `⏸ Paused at [Name] (breakpoint)` / `(pause on first)` / `(pause on error: <msg>)` in amber |
 | Console height | The Console keeps the open state and the height the person left it in |
 
-**Paused Toolbar** (CANVAS-80): Step Over, Step Into, Repeat Step, Continue, Skip Block, Stop, Focus Current, on one row (CANVAS-250, REQ-3.2.1.3 Paused toolbar on one row). The Stop button carries the tracked-execution stop-confirmation policy only when the Workbench is acting as a tracked-execution viewer; for ephemeral Debug runs Stop is unconfirmed (the rapid-iteration policy from [Watch a run](04-watch-a-run.md#stop-a-run) applies).
+**Paused Toolbar** (CANVAS-80): Step Over, Step Into, Repeat Step, Continue, Skip Block, Stop, Focus Current, on one row (CANVAS-250, REQ-3.2.1.3 Paused toolbar on one row). The Stop button asks for confirmation, as for every run in the Workbench ([Watch a run](04-watch-a-run.md#stop-a-run)).
 
 **Selection during Pause** (CANVAS-83, 84): Paused and Selected are different states. The user can select a different block while paused; selection gives access to a limited set of actions appropriate to the debugging context (inspect config, toggle breakpoint, toggle skip). Structural edits (drag, connect, add, delete) are not available while an execution is live, matching the existing Workbench contract.
 
@@ -439,7 +439,7 @@ A reload of the page does not end a debug run. The canvas shows the same state a
 ::: design
 **REQ-3.2.2.4** Cancel execution with cleanup
 
-The Paused-state toolbar exposes the same Stop control as the Running-state toolbar, with identical confirmation policy (unconfirmed for ephemeral Workbench runs).
+The Paused-state toolbar exposes the same Stop control as the Running-state toolbar, and asks for the same confirmation.
 
 **Stop during a slow pattern**: Stop ends the run at once also while a Block matches a slow regular expression; the run does not wait for the match to finish. While the match runs, its Block shows as running, and every other page and run answers at normal speed (REQ-3.3.1.2).
 

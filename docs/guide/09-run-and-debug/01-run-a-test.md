@@ -52,7 +52,7 @@ Each run needs an environment. In the Workbench, the button 'Select Environment'
 | Part of the list | Content | Purpose |
 |---------|---------|---------|
 | The chosen Environment | The first row, filled, when one is chosen | The current choice is in view at every opening |
-| Recent | The last 5 used Environments, the chosen one left out, shared with every Run dialog (REQ-5.2.1.28 Recent Environments shared by every picker) | Quick access to frequently used contexts |
+| Recent | The last 5 used Environments, the chosen one left out, shared with every Run dialog (REQ-5.2.1.28 Recent Environments shared by every place that starts a run) | Quick access to frequently used contexts |
 | Others | Every Environment not shown above, from A to Z | Full selection when recent doesn't suffice |
 
 The search covers all Environments. Below the list, always in view, is Manage Environments (REQ-5.2.1.42 Manage Environments in every picker), which opens Settings, Environments in the same tab with no prompt; an unsaved draft is kept and is back on the canvas on return.

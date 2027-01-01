@@ -270,7 +270,7 @@ You cannot delete a run that goes on. Stop it first.
 | Running | Stop (confirmation required); Report (disabled while the execution runs; absent for a Test execution); View Running (opens the Workbench on the current tracked session per [Watch a run](../09-run-and-debug/04-watch-a-run.md)); Export (whole execution, as JSON by default or as YAML) |
 | Terminal (Passed / Failed / Stopped) | Report (opens the report of the execution); Re-run (opens the prepopulated RunDialog with the entity and environment; the user confirms or cancels; confirming creates a new tracked execution and navigates to its detail); Export (whole execution, as JSON by default or as YAML); Delete (only when not Running / Paused) |
 
-Stop confirmation follows the unified policy in [Watch a run](../09-run-and-debug/04-watch-a-run.md) (tracked executions are confirmation-gated; ephemeral Workbench runs are not).
+Stop confirmation follows the unified policy in [Watch a run](../09-run-and-debug/04-watch-a-run.md) (Stop asks for confirmation for every run).
 
 Delete asks for confirmation, and removes the artifacts and the reports of the execution too.
 

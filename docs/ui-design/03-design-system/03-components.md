@@ -348,7 +348,7 @@ A table has lines between its rows, and none between its columns. The header row
 A window opens over the page and darkens it. Its buttons are at the bottom right.
 
 ::: details
-A window opens over the page, and the page behind it turns darker. The window comes and goes at once, and only the dark layer fades in. The focus goes into the window. When you close the window, the focus goes back to what opened it.
+A window opens over the page, and the page behind it turns darker. The window comes and goes at once, and only the dark layer fades in. The focus goes into the window. When you close the window, the focus goes back to what opened it. When you have already clicked into another field, the focus stays there.
 
 Each window has three parts:
 
@@ -395,7 +395,7 @@ Every window that blocks the page comes from one shared part, the Run window, Ed
 | Run window for a Suite or a Regression | 960 by 680px, 90% of a smaller screen, two columns with a line to drag between them (LISTRUN-16, LISTRUN-17) |
 | Run window with one column | Keeps its own width and height rule (ENV-3) |
 | Edit Profile and Create Profile | Scroll as a whole, title and buttons included |
-| Focus | Goes into the window at opening and back to what opened it at closing |
+| Focus | Goes into the window at opening and back to what opened it at closing, unless the person has moved it since |
 
 Other pieces that several pages use are shared the same way: one part remembers the columns of the detail tables, one part draws a section that opens and closes, and one check decides whether a name is cut and needs a tooltip.
 
