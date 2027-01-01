@@ -187,7 +187,7 @@ WAVE asks you to confirm before it stops a run. This holds for every run in the 
 
 The arrow on 'Stop', in the Workbench and on the page of a run, offers 'Immediate Stop' and 'Stop with Finalization'. Both stop the run in the same way.
 
-**Stop Confirmation Policy**: Stop is confirmation-gated whenever the target is a tracked execution - whether the Stop is invoked from this Workbench tracked viewer, from the Executions list, or from the Execution Detail view. Ephemeral workbench runs do not require confirmation; the rapid-iteration workflow would be degraded by a dialog for every run.
+**Stop Confirmation Policy**: Stop in the Workbench asks for confirmation for every run: a tracked run, an untracked run and a debug run. Stop on a tracked run asks as well in the Executions list and in the Execution Detail view. Only Stop in the editor of a script or a query ends the run without a question.
 :::
 
 ## When a run ends

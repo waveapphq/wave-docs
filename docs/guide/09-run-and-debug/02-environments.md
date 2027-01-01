@@ -167,14 +167,14 @@ All the places where you start a run share one 'Recent' list: the Workbench, the
 - Your browser keeps the list when you change the page or load it again. Another browser has a list of its own.
 
 ::: design
-**REQ-5.2.1.28** Recent Environments shared by every picker
+**REQ-5.2.1.28** Recent Environments shared by every place that starts a run
 
-One Recent list, kept in this browser, serves every Environment picker: the Environment window of the Workbench and of the script editors, the Run dialogs of the Tests, Suites and Regressions pages, and Re-run. An Environment goes to the top of the list only when a run or debug run starts with it, whether from the Workbench, a script editor, a Run dialog, a Re-run or an assistant's run played in the tab. Choosing an Environment in the Workbench does not count as use, and a window closed with Cancel or a refused start leaves the list as it was. The next picker opened, on any page, offers the newest first.
+One Recent list, kept in this browser, serves every place that starts a run: the Environment window of the Workbench and of the script editors, the Run dialogs of the Tests, Suites and Regressions pages, and Re-run. The Environment list in the window of a profile has no Recent, because it starts no run. An Environment goes to the top of the list only when a run or debug run starts with it, whether from the Workbench, a script editor, a Run dialog, a Re-run or an assistant's run played in the tab. Choosing an Environment in the Workbench does not count as use, and a window closed with Cancel or a refused start leaves the list as it was. The next picker opened, on any page, offers the newest first.
 
 | Rule | Behavior |
 |------|----------|
 | Size | At most 5 Environments, newest run first, the chosen one left out (ENV-5, LISTRUN-6) |
-| Where it shows | Under the label `Recent`, below the chosen Environment and above `Others`, in every picker (ENV-18, LISTRUN-14) |
+| Where it shows | Under the label `Recent`, below the chosen Environment and above `Others`, in each of these places (ENV-18, LISTRUN-14) |
 | No labels | With no recent Environment to show, and during a search, the list has no labels |
 | Local | Listed under Recent only when a run used it, as any other Environment |
 | Lifetime | Kept across page changes and reloads in this browser; another browser has its own list |
@@ -183,7 +183,7 @@ The list belongs to the browser, not to the WAVE: Recent says what this person u
 
 **REQ-5.2.1.37** Recent Environments
 
-The Environment window of the Workbench and every Run dialog (the Tests, Suites and Regressions lists, their detail pages and the Re-run dialog of the Executions pages) share one list of recent environments, kept in the browser (REQ-5.2.1.28 Recent Environments shared by every picker). It holds the last 5 Environments used, newest run first (LISTRUN-6). An Environment counts as used only once a run or debug run started with it; choosing one in the Workbench, a window closed with Cancel and a refused start leave the list as it was. Each Run dialog shows the same list as the Workbench: the chosen Environment on top, then Recent, then Others (REQ-5.2.1.28 One Environment list in every picker).
+The Environment window of the Workbench and every Run dialog (the Tests, Suites and Regressions lists, their detail pages and the Re-run dialog of the Executions pages) share one list of recent environments, kept in the browser (REQ-5.2.1.28 Recent Environments shared by every place that starts a run). It holds the last 5 Environments used, newest run first (LISTRUN-6). An Environment counts as used only once a run or debug run started with it; choosing one in the Workbench, a window closed with Cancel and a refused start leave the list as it was. Each Run dialog shows the same list as the Workbench: the chosen Environment on top, then Recent, then Others (REQ-5.2.1.28 One Environment list in every picker).
 :::
 
 ## Use the keyboard
