@@ -434,7 +434,7 @@ Click 'Stop' and confirm to end the run. When you reload the page instead, the r
 ::: details
 'Stop' asks you to [confirm](04-watch-a-run.md#stop-a-run), then ends the debug run. The run ends at once, also while a Block works on a [slow regular expression](../../blocks/02-controls/04-assert.md#match-text-with-a-pattern). The variables keep their values, so you can correct a Block and then [run only that Block](06-run-one-block.md).
 
-A reload of the page does not end a debug run. The canvas shows the same state as before: the breakpoints, the paused Block, the skipped Blocks and the debug buttons. Click 'Continue' to go on to the next breakpoint.
+A reload of the page does not end a debug run. The canvas shows the same state as before: the breakpoints, the paused Block, the skipped Blocks, the skip marks and the debug buttons. Click 'Continue' to go on to the next breakpoint.
 
 ::: design
 **REQ-3.2.2.4** Cancel execution with cleanup
@@ -445,7 +445,7 @@ The Paused-state toolbar exposes the same Stop control as the Running-state tool
 
 **REQ-3.2.2.3**
 
-**Reload While Paused**: A page reload during a live Debug run restores the run from its backend session, which carries the breakpoint set and the paused block. The canvas shows the same state as before the reload: the red breakpoint dots, the paused block with its 3px amber ring and PAUSED run-state badge, `● Paused` in the breadcrumb status and the Paused toolbar, with no error toast. Continue then runs on and stops at the next breakpoint, and a skip mark toggled while paused applies as above.
+**Reload While Paused**: A page reload during a live Debug run restores the run from its backend session, which carries the breakpoint set and the paused block. The canvas shows the same state as before the reload: the red breakpoint dots, the paused block with its 3px amber ring and PAUSED run-state badge, `● Paused` in the breadcrumb status and the Paused toolbar, with no error toast. The skip marks are back too: they stay over a reload while a run is running or paused, and are gone once there is no run. Continue then runs on and stops at the next breakpoint, and a skip mark toggled while paused applies as above.
 :::
 
 ::: design

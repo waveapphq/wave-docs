@@ -74,7 +74,7 @@ A test that New Test on the Tests list made has its name already, so its first S
 
 **Tags Input**: The tags field uses a free-form chip input pattern:
 
-- User types tag text and presses Enter/comma to add
+- User types tag text and presses Enter to add
 - Each tag displays as a removable chip
 - Clicking chip × removes the tag
 - Tags are accepted as typed: no server-side validation; the field also suggests the tags that other tests use
@@ -94,7 +94,7 @@ A test that New Test on the Tests list made has its name already, so its first S
 
 | Operation | Loading Indicator | Behavior |
 |-----------|-------------------|----------|
-| Opening dialog | Tags loading | Skeleton placeholders in dropdown fields until data loads |
+| Opening dialog | None | The fields can be filled at once; the tags of other tests are suggested once they are read |
 | Saving test | Create Test button spinner | The word stays and a small spinner comes before it, button disabled, maintains width |
 | Save error | Button returns to normal | Error message appears in dialog footer |
 

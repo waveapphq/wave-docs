@@ -22,7 +22,7 @@ A notice has an icon, a short message and a cross to close it. Some notices also
 ::: details
 | Part | What it does |
 |---|---|
-| Icon | Its shape and its color show the [kind of notice](#the-four-kinds). The left edge of the notice has the same color. |
+| Icon | Its shape and its color show the [kind of notice](#the-four-kinds). The left edge of the notice has the same color. The rest of the notice looks the same for every kind. |
 | Message | Says in a few words what happened. |
 | Description | Adds detail when the message needs it. |
 | Action button | Does something about the message and closes the notice. An example is 'View execution' when WAVE refuses a delete. Not every notice has one. |
@@ -54,19 +54,21 @@ The color tells you the kind of notice: green for success, amber for a warning, 
 | Warning | Amber | Something may need your attention, but you can go on. |
 | Error | Red | Something failed, and you need to know it or act on it. |
 
+The color shows on the left edge and on the icon. The background and the text are the same for every kind.
+
 ::: design
 **REQ-5.2.1.19**
 
-**Toast Variants**: Four semantic variants communicate different message types through distinct color schemes. Success toasts use green tones to confirm completed operations like saves, deletions, or successful connections. Warning toasts employ amber colors to alert users about potential issues that may require attention but do not prevent continued use. Error toasts display in red to indicate failures requiring user awareness or action. Info toasts use cyan tones for neutral informational messages that neither confirm success nor indicate problems.
+**Toast Variants**: Four semantic variants communicate different message types. All share one neutral surface: the elevated background, the primary text color and a thin default border. The variant shows in the color of the left edge and of the icon only. Success toasts use green tones to confirm completed operations like saves, deletions, or successful connections. Warning toasts employ amber colors to alert users about potential issues that may require attention but do not prevent continued use. Error toasts display in red to indicate failures requiring user awareness or action. Info toasts use cyan tones for neutral informational messages that neither confirm success nor indicate problems.
 
-| Variant | Background | Text | Border |
-|---------|------------|------|--------|
-| Success | `--color-success-bg` | `--color-success-text` | `--color-success-border` |
-| Warning | `--color-warning-bg` | `--color-warning-text` | `--color-warning-border` |
-| Error | `--color-error-bg` | `--color-error-text` | `--color-error-border` |
-| Info | `--color-info-bg` | `--color-info-text` | `--color-info-border` |
+| Variant | Left edge and icon |
+|---------|--------------------|
+| Success | `--color-success-text` |
+| Warning | `--color-warning-text` |
+| Error | `--color-error-text` |
+| Info | `--color-info-text` |
 
-**Visual Integration**: The toast component derives its visual properties from the design system to ensure consistency across the application. Each toast variant uses semantic colors appropriate to its message type. The following table maps component elements to design system tokens:
+**Visual Integration**: The toast component derives its visual properties from the design system to ensure consistency across the application. The following table maps component elements to design system tokens:
 
 | Element | Property | Token |
 |---------|----------|-------|
@@ -74,18 +76,19 @@ The color tells you the kind of notice: green for success, amber for a warning, 
 | Container | Padding | `space-4` (16px) |
 | Container | Border radius | `rounded-lg` (8px) |
 | Container | Shadow | `shadow-lg` |
-| Container | Border | 1px semantic border color |
+| Container | Background | `--color-bg-elevated` |
+| Container | Text color | `--color-text-primary` |
+| Container | Border | 1px `--color-border-default` |
+| Container | Left edge | 4px in the variant's text color |
+| Title | Font weight | `font-semibold` (600) |
 | Message text | Font size | `text-sm` (14px) |
-| Message text | Font weight | `font-medium` (500) |
-| Message text | Color | semantic text color |
-| Description text | Font size | `text-sm` (14px) |
-| Description text | Font weight | `font-normal` (400) |
-| Description text | Color | semantic text color (80% opacity) |
+| Message text, no title | Font weight and color | `font-medium` (500), `--color-text-primary` |
+| Message text under a title | Font weight and color | `font-normal` (400), `--color-text-muted` |
 | Icon | Size | `icon-md` (18px) |
-| Icon | Color | semantic text color |
+| Icon | Color | The variant's text color |
 | Dismiss button | Size | 20px target |
 | Dismiss button | Color | `--color-text-muted` |
-| Dismiss button hover | Color | semantic text color |
+| Dismiss button hover | Color and background | `--color-text-primary` on `--color-bg-subtle` |
 | Open stack gap | Spacing | `space-2` (8px) |
 | Pile at rest | Offset per card | `space-2` (8px) up and left, 3 cards seen |
 | Line between the groups | Height and color | 1px, `--color-border-default`, `space-2` (8px) above and below |

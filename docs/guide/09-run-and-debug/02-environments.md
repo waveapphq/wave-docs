@@ -61,7 +61,9 @@ One Environment window with one list serves the Workbench, the script editors, t
 | 'Run' in a Python, SQL or OpenSearch query editor | 'Run Test' | Only picks. Click 'Run' in the window to use the environment and start. |
 | 'Run' on a Test, a Suite or a Regression, and 'Re-run' | 'Run Test', 'Run Suite' or 'Run Regression' | Only picks. Click 'Run' in the window to start. |
 
-The button that starts the run stays disabled until you pick an environment. Under the title you see the name of what runs. A Test that you never saved has no name there.
+The button that starts the run stays disabled until you pick an environment, and a line at the bottom left [says why](03-run-suites-and-regressions.md#start-a-run). Under the title you see the name of what runs. A Test that you never saved has no name there.
+
+WAVE reads the environments again each time you open this window, or any other list of environments. So a new one is there, and a deleted one is not. When the environment that you had picked was deleted, none is picked any more. The old list shows until the new one is there, and it stays when WAVE cannot read the new one. When somebody deletes the environment while the window is open, [WAVE tells you after you click 'Run'](03-run-suites-and-regressions.md#when-something-that-you-picked-was-deleted).
 
 'Cancel', the close button, `Esc` and a click outside the window close it and start nothing. The environment of the Workbench stays as it was.
 
@@ -70,7 +72,9 @@ The Workbench keeps your environment for the session of the browser tab, also wh
 The window opens in the middle of the screen and keeps its size. It is never higher than 90% of the browser window. For a Suite or a Regression, it also lists the Tests, and you can [give either list more room](03-run-suites-and-regressions.md#start-a-run).
 
 ::: design
-The starting button is disabled until an Environment is picked. Cancel, the close button and Escape leave the Workbench's chosen Environment as it was, and so does a click outside the window the toolbar button opens. The subtitle is the name of what runs: the Test, the Function in Function view, the Suite or the Regression; in a Python, SQL or OpenSearch query editor it is the open Test. A Test never saved has no subtitle.
+**Read at each opening**: Every Environment list, in the Workbench, the script editors, the Run dialogs, Re-run and the profile windows, is read again each time the window or menu that holds it opens. The list it has shows until the answer comes, and a failed read keeps it with no message. A picked Environment that is not in the new list is no longer picked; its ID never shows in place of a name.
+
+The starting button is disabled until an Environment is picked, and the reason strip says so (LISTRUN-15). Cancel, the close button and Escape leave the Workbench's chosen Environment as it was, and so does a click outside the window the toolbar button opens. The subtitle is the name of what runs: the Test, the Function in Function view, the Suite or the Regression; in a Python, SQL or OpenSearch query editor it is the open Test. A Test never saved has no subtitle.
 
 **The toolbar button**: The Environment button has no chevron, because it opens a window and not a menu (ENV-1). It shows the chosen Environment, or `Select Environment`.
 

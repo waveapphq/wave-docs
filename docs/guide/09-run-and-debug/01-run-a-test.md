@@ -257,26 +257,27 @@ The choices of the Reset window are ticked when it opens, and what the person un
 ## How long WAVE keeps the result
 
 ::: basics
-WAVE keeps the result of a run in the Workbench only until you reset it, start another run or close the Test. To keep a result, start the run from a list.
+WAVE keeps the result of a run in the Workbench only until you reset it, start another run or close the Test. The list of Tests still shows how the last run ended. To keep a whole result, start the run from a list.
 
 ::: details
-WAVE holds a run in the Workbench in its memory and stores no part of it:
+WAVE holds a run in the Workbench in its memory. It stores only how the run ended, and when:
 
 | What | How long you have it |
 |---|---|
 | The result | Until you click 'Reset', close the Test, open another one or start another run of the whole Test. A restart of WAVE removes it too. |
 | The lines of the run | They stay in the [Console](07-console.md) until you close the Test, and the next run adds its lines below. 'Reset' removes them when 'Console Logs' is ticked. |
 | The values of the variables | As long as the result. They show in the [Variable Manager](../06-variables/01-variable-manager.md), and come back when you load the page again. |
+| The status and the time of the run in the [list of Tests](../10-organize-tests/01-lists.md#read-the-status-and-the-last-run) | Until the Test runs again. A restart of WAVE does not remove them. |
 
 ::: design
 **REQ-3.2.1.1**
 
-**Ephemeral Execution**: Workbench runs do not create Execution entities. The execution state is maintained by the backend in-memory for the duration of the session:
+**Ephemeral Execution**: Workbench runs do not create Execution entities. The execution state is maintained by the backend in-memory for the duration of the session, and only the verdict of a Test's last run is stored with the Test:
 
 | Aspect | Workbench Behavior |
 |--------|-------------------|
 | Backend State | Maintained in-memory per user (one active session per user) |
-| Persistence | No database persistence - lost on backend restart |
+| Persistence | Block states, values and lines are lost on backend restart. The status and the times of the last run are kept in the Test's folder ([Files and folders](../../architecture/02-storage/01-files-and-folders.md#last-result-of-a-test)) and show in the Tests list, on the Suite page and in `list_tests` after a restart |
 | Recovery | Frontend queries backend on mount to recover state |
 | Expiration | Terminal states (passed/failed/stopped/skipped) expire after 1 hour |
 | History | Not recorded in Executions list |
@@ -291,7 +292,7 @@ This ephemeral model supports the rapid iteration workflow where test engineers 
 ## Come back to a run
 
 ::: basics
-You can close the page or go to another one while a Test runs. When you open the Workbench again, you see the run where it is now.
+You can close the page or go to another one while a Test runs. When you open the Workbench again, you see the run where it is now. The same holds when your connection breaks and comes back.
 
 ::: details
 The Workbench finds your run again after you:
@@ -299,7 +300,7 @@ The Workbench finds your run again after you:
 - load the page again
 - go to another page and come back
 - close the browser, or it crashes, and you open it again before the result is gone
-- open a new tab, because all tabs show the same run
+- open a new tab while it runs, because all tabs show the same run
 
 What you see depends on the run:
 
@@ -307,8 +308,11 @@ What you see depends on the run:
 |---|---|
 | No run | No result. You can start a new run. |
 | It runs or is paused | The live run, with the values of the variables and your changes to them. A debug run also has its breakpoints and the Block where it is paused. |
-| It has ended | The result, with the values of the variables and your changes to them. You can click 'Reset'. |
+| It has ended, and you come back to its Test | The result, with the values of the variables and your changes to them. You can click 'Reset'. |
+| It has ended, and you open another Test or a new tab | The Workbench as if there were no run |
 | It came from a list, and its record was deleted | The Test that you chose, ready for a new run. The result is gone with the record. |
+
+When your connection breaks during a run, your tab reads the run again as soon as it is back. When the run ended in the meantime, you see how it ended.
 
 ::: design
 **REQ-3.2.1.1**
@@ -318,15 +322,69 @@ What you see depends on the run:
 | Scenario | Frontend Behavior |
 |----------|-------------------|
 | No active session | Show idle state, ready for new run |
-| Session running/paused | Hydrate UI state, restore the Variable Manager's live values and Current edits, subscribe to WebSocket for updates; a Debug run also brings back its breakpoints and, while paused, the paused block (REQ-3.2.2.3) |
-| Session passed/failed/stopped/skipped | Show terminal state with results, restore the Variable Manager's live values and Current edits, Reset available |
+| Session running/paused | Hydrate UI state, restore the Variable Manager's live values and Current edits, follow the live updates from there on, with nothing lost in between; a Debug run also brings back its breakpoints and, while paused, the paused block (REQ-3.2.2.3) |
+| Session passed/failed/stopped/skipped, and the Test the tab opens is the one that ran | Show terminal state with results, restore the Variable Manager's live values and Current edits, Reset available |
+| Session passed/failed/stopped/skipped, and the tab opens another Test, a new one or none | Open the Workbench as if there were no run, and leave the finished session alone |
 | The session's tracked run was deleted | The finished session is gone with its run: the Workbench opens the chosen Test on the canvas, ready for a new run |
 
 This design enables state recovery across:
 - Page refresh
 - Navigation away and back
 - Browser crash and reopen (within session expiration window)
-- Opening new tabs (all tabs see the same session state)
+- Opening new tabs during a run (all tabs see the same session state)
+
+The same read runs after every reconnect while the run on screen is not over, so a run that ended during a broken connection shows its real end. A tab in which the read fails changes nothing on screen and tries again every 1.5 seconds. [When a run ends](04-watch-a-run.md#when-a-run-ends) tells which tabs go to the results page.
+:::
+
+## When WAVE restarts during a run
+
+::: basics
+A restart of WAVE ends a run in the Workbench. The run then shows as 'Stopped', and one line in the Console says why. Click 'Run' to start again.
+
+::: details
+WAVE cannot go on with a run after a restart. Nothing in your Test failed, so the run is stopped and not failed. Each tab that showed the run then shows this:
+
+- The status is 'Stopped', and so is the Block that was running or paused. The Blocks that had ended keep their results.
+- The Console keeps its lines and gets one more, in red: `WAVE run was interrupted (backend restart). Workflow is stopped`. When WAVE ended before it could write this line, your tab writes it. The line of your tab always shows, whatever you set at 'Show', 'Errors only' and 'System Logs'.
+- 'Run' and 'Reset' work. No notice shows, and the page does not change.
+
+When you click 'Stop', 'Continue' or a step button on such a run, you see the same. After you load the page again, the Test is 'Idle'. In the list of Tests, it shows 'Stopped' with the time when WAVE started again.
+
+### When the session is reset during a run
+
+A script or an admin can clear the Workbench session through the API while a run goes on. The run and its Block then show 'Stopped'. The Console says so with two amber lines: `Stopped because the session was reset`, and `Test 'x' stopped because the session was reset`, with the name of your Test. For a Function that you opened on its own, the second line says 'Function'. A run of a part of a Test has only the first line.
+
+::: design
+**REQ-3.2.1.1**
+
+**Interrupted by a Restart** (RUN-19): A run in the Workbench does not survive a restart of WAVE. It ends as Stopped, not Failed, because nothing in the Test failed.
+
+| What | After the restart, in every tab that showed the run |
+|------|-----------------------------------------------------|
+| Status | Stopped, with Run and Reset on |
+| Blocks | The running or paused Block reads Stopped; finished Blocks keep their result |
+| Console | The lines stay, and exactly one is added, level ERROR, source SYSTEM: `WAVE run was interrupted (backend restart). Workflow is stopped` |
+| Toast or window | None, and no tab leaves for the results page |
+| After a reload of the page | The Test opens Idle |
+
+The line counts in the Console's error count, and it is there once. Who writes it depends on the shutdown:
+
+- A shutdown that WAVE can still announce writes it on the server for a run of one Test, in place of any other shutdown line, and a tab that has it adds none. It passes the filters as any ERROR line from SYSTEM does.
+- For a Test of a Suite or Regression run, such a shutdown writes two lines of its own on the server, and the tab adds the restart line under them once it is connected again.
+- When WAVE could not announce its end, the tab writes the line.
+
+A line that the tab wrote itself always shows, whatever Show, Errors only and System Logs are set to, also with Show at FATAL. `Console not connected` never shows for a connection that dropped; it is for a Console that had no connection for this run at all.
+
+**How a tab knows**: After a reconnect, a tab whose run is no longer the session's asks for the end of that session. The server remembers how each session of its current start ended, so a session it does not know is one from before the restart, and only that reads as an interruption. A run that ended, was replaced or was reset while the connection was down shows its own end, with no line about a restart. When no answer comes, nothing changes on screen and the tab asks again. Stop, Continue and the step buttons on a run that is gone take the same path and show no toast.
+
+**Session Reset During a Run** (RUN-20): Clearing the session over the API or by the admin call stops its run. WAVE did not shut down, so the lines name the reset, both at level WARN:
+
+| Line | Source |
+|------|--------|
+| `Stopped because the session was reset` | The Block that was running or paused |
+| `Test 'x' stopped because the session was reset`, for a Function's own run `Function 'x' stopped because the session was reset` | SYSTEM; not written for a run of a part of a Test |
+
+The run and its Block read Stopped in every tab that showed it, and in the Tests list.
 :::
 
 ## One run at a time
@@ -365,4 +423,6 @@ WAVE does one run at a time, for everybody who uses it. Runs in the Workbench an
 | RUN-16 | Last row, under a divider: gear icon + `Manage Defaults`, muted text, which opens the Workbench page of Settings. At its right end the arrow button `Restore Defaults`, shown only while an option differs from its default, puts the menu's options back |
 | RUN-17 | While a run goes or is paused every option stays usable: Log Level and Pause on Errors count at once for that run, Reset State on Run and Pause on First Block from the next run |
 | RUN-18 | Pause on Errors acts on Run and Debug with their Scope and All choices, Debug Current, Debug from Here, Run from Here, and Run Current on a Block that holds others; not on Run Current of a plain Block nor on Run in a Block's editor. Pause on First Block and breakpoints act on Debug only. A run started outside the Workbench never pauses, and the canvas menu cannot pause it |
+| RUN-19 | A run in the Workbench that a restart of WAVE cut off reads Stopped, its running or paused Block too, with one ERROR line from SYSTEM, `WAVE run was interrupted (backend restart). Workflow is stopped`, and no toast or window. The Test's row in the Tests list reads Stopped with the time WAVE started again |
+| RUN-20 | A run whose session was reset reads Stopped with two WARN lines, `Stopped because the session was reset` on the Block and `Test 'x' stopped because the session was reset` from SYSTEM |
 :::

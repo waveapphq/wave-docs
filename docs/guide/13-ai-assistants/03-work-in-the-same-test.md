@@ -88,29 +88,43 @@ While a viewer browses on their own, the banner is amber, whoever holds the sess
 ## Watch a run
 
 ::: basics
-When the holder runs a Test, you see the run live too. Only the holder can start or stop it.
+When the holder runs a Test, you see the run live too, to its end. Only the holder can start or stop it.
 
 ::: details
 While the holder runs a Test, you see the states of the Blocks, the variables and the Console live. Only the holder can start or stop the run, as [Watch a run](../09-run-and-debug/04-watch-a-run.md#watch-from-another-tab) tells.
 
+You see the run to its real end, also when the session goes to somebody else in the middle. Every tab that shows the run keeps the result. When your connection breaks and comes back, your tab reads the run again and shows its true state.
+
+A tab shows the states of a run only on the Test that ran:
+
+- **You watch, and you have a saved Test of your own open**: When an assistant runs another Test, your tab shows the Test of the run. It stays on it after the end.
+- **You hold the session, and a run of another Test goes on elsewhere**: Your tab shows nothing of that run and stays 'Idle'.
+- **You open another Test after the run**: You see a clean canvas and an empty Console.
+
 ### When someone deletes the Test
 
-You go on watching when the Test that you watch is deleted. Its Suites and its Suite and Regression variables go from your view. The window 'Test not found' comes up only for a [Test that you opened yourself](../05-workbench/01-open-a-test.md#when-the-test-was-deleted). When you close that window, the holder keeps the session and the run goes on.
+You go on watching when the Test that you watch is deleted. Its Suites and its Suite and Regression variables go from your view. The window 'No Longer Available' comes up only for a [Test that you opened yourself](../05-workbench/01-open-a-test.md#when-the-test-was-deleted). When you close that window, the holder keeps the session and the run goes on.
 
 ::: design
 **REQ-5.2.7.15**
 
-The mirror carries the holder's execution surface as well as their draft. While the holder has a run in flight, every watcher sees the run the holder sees: blocks painting their execution states as they run, variable values updating as the run writes them, and the Console panel streaming the run's output line by line as it is produced. A watcher who joins mid-run receives what the run has already produced - the painted states and the console lines so far - and then the live remainder, which stays readable after the run ends. The run's environment is reflected read-only to every watcher, in the place the environment control normally occupies, so a mirror always shows which environment the run actually carries rather than the watcher's own last local selection. For the duration of a run the banner's trailing phrase reads "read-only, running live", whoever holds the session.
+The mirror carries the holder's execution surface as well as their draft. While the holder has a run in flight, every watcher sees the run the holder sees: blocks painting their execution states as they run, variable values updating as the run writes them, and the Console panel streaming the run's output line by line as it is produced. A watcher who joins mid-run receives what the run has already produced - the painted states, the variable values and the console lines so far - and then the live remainder, which stays readable after the run ends. The run's environment is reflected read-only to every watcher, in the place the environment control normally occupies, so a mirror always shows which environment the run actually carries rather than the watcher's own last local selection. For the duration of a run the banner's trailing phrase reads "read-only, running live", whoever holds the session.
 
-A mirroring view holds no run control: starting, stopping, and stepping a run belong to the holder alone, and the one live control a watcher keeps during a run is Focus Current, which only moves the viewport. Mirroring is strictly broadcast - watchers are silent recipients of the same streams the holder consumes - so a run watched by any number of mirrors leaves exactly the record, logs, statuses, report, and history that the same run leaves unwatched. A watching tab never takes control on its own either. If the test it watches is deleted, it drops that test's suites and its suite and regression variables and goes on mirroring, with no dialog. The Test not found dialog never comes up in a tab that follows the holder's surface. A tab browsing on its own still meets it for a test it opened, and the dialog's Close clears the session on the server only in the tab that holds the session, so a tab that does not hold it never ends the holder's session or stops its run.
+**A run is shown to its real end**: A change of holder never changes what is shown of a run. Every tab that shows the run in the Workbench, a new or reloaded one included, shows its true state until it really ends, whoever started it and whoever holds the session. A take-over, a hand-back and the closing of the holder's tab leave the picture as it is. A tab stops following a run only when the run ends, and then keeps the result, or when its user opens or closes a Test or browses away.
 
-An unattended run the assistant starts is mirrored the same way. For a test run the assistant holds the session for exactly the run's duration - the banner names it as the holder of a run - and releases it when the run reaches its terminal state. When such a run starts playing in a viewer's tab, the viewport first fits the whole test, the same fit the canvas's own Fit View makes, so the run plays where the viewer can see it rather than on whatever part of the canvas happened to be in view. When the run ends, every tab it played in keeps the environment the run used in its environment control - whether the control was empty or held another environment before the run - so the screen matches the run the person just watched and their next run uses the same environment; if that environment no longer exists, the control stays as it was. Suite and regression runs do not occupy the workbench surface and are not mirrored. When the session cannot be borrowed, the run still starts; it simply goes unmirrored.
+**How a tab follows a run**: The tab subscribes to the run first and waits for the confirmation, then reads the run and its variables, shows them, and applies in order what arrived in between, so no result is lost in the gap. It does the same when it opens during a run, when it starts to watch, at each next Test of a Suite, after every reconnect while the run it shows is not over, and when the announcement of the run ends before the tab saw the end. A failed read of a run that is already on screen changes nothing there and is tried again every 1.5 seconds. When the first read of a run fails in a tab that opens during it or starts to watch it, or when the next Test of a Suite cannot be read, the page shows the 'Could not load' card with 'Try Again' ([Blocked pages](../../ui-design/04-feedback/04-blocked-pages.md#what-a-blocked-page-looks-like)).
+
+**Run state belongs to one Test**: Block states, the status and the Console lines of a run show only on the Test that ran. Opening another Test clears them in every tab, a watching one included. In a tab that does not hold the session, this clears only what that tab shows, and nothing of the holder's files, SSH sessions or options. A tab with its own saved Test open that gives way to an assistant's run shows the run's Test under its own name and stays on it afterwards; its address is plain while it watches and names that Test once the tab holds the session again. A tab that holds the session with one Test open while a run of another Test goes elsewhere shows nothing of that run and stays Idle.
+
+A mirroring view holds no run control: starting, stopping, and stepping a run belong to the holder alone, and the one live control a watcher keeps during a run is Focus Current, which only moves the viewport. Mirroring is strictly broadcast - watchers are silent recipients of the same streams the holder consumes - so a run watched by any number of mirrors leaves exactly the record, logs, statuses, report, and history that the same run leaves unwatched. A watching tab never takes control on its own either. If the test it watches is deleted, it drops that test's suites and its suite and regression variables and goes on mirroring, with no dialog. The No Longer Available dialog of a deleted test (REQ-5.2.1.22) never comes up in a tab that follows the holder's surface. A tab browsing on its own still meets it for a test it opened, and the dialog's Close clears the session on the server only in the tab that holds the session, so a tab that does not hold it never ends the holder's session or stops its run.
+
+An unattended run the assistant starts is mirrored the same way. For a test run the assistant holds the session - the banner names it as the holder of a run - and releases it when the run reaches its terminal state, or earlier, when a person takes the session over. The run then stays on screen in every tab to its end. When such a run starts playing in a viewer's tab, the viewport first fits the whole test, the same fit the canvas's own Fit View makes, so the run plays where the viewer can see it rather than on whatever part of the canvas happened to be in view. When the run ends, every tab it played in keeps the environment the run used in its environment control - whether the control was empty or held another environment before the run - so the screen matches the run the person just watched and their next run uses the same environment; if that environment no longer exists, the control stays as it was. Suite and regression runs do not occupy the workbench surface and are not mirrored. When the session cannot be borrowed, the run still starts; it simply goes unmirrored. A run the assistant starts during its own watched change goes unmirrored too, so the change stays on screen and goes on; the assistant is told that the run is not mirrored.
 :::
 
 ## Take over
 
 ::: basics
-Click 'Take Over' in the banner to edit the Test yourself. WAVE asks a person first. An assistant hands over by itself. When nobody answers, click 'Force Take Over'. You go on with the same Test, and nothing is lost.
+Click 'Take Over' in the banner to edit the Test yourself. WAVE asks a person first. An assistant hands over by itself. When nobody answers, click 'Force Take Over'. You go on with the same Test, and nothing is lost. A run that goes on is not stopped: you see it to its end, and you can stop it.
 
 ::: details
 'Take Over' sends a request, and you wait until the holder hands over. What happens next depends on the holder:
@@ -119,7 +133,7 @@ Click 'Take Over' in the banner to edit the Test yourself. WAVE asks a person fi
 |---|---|
 | A person | A window asks that person. They click 'Hand over' or 'Deny'. |
 | An assistant that builds or changes a Test | It finishes the step that it is in, then hands over by itself. |
-| An assistant that runs a Test | You get the session at once. You stop seeing the run live, but it goes on to its end. |
+| An assistant that runs a Test | You get the session at once. The run goes on, and you see it to its end. |
 | Nobody | You get the session at once. |
 
 While you wait, a window shows two buttons:
@@ -127,7 +141,7 @@ While you wait, a window shows two buttons:
 - **Cancel**: Takes your request back. The holder goes on.
 - **Force Take Over**: Gives you the session without an answer. Use it when the holder does not answer, when you must overrule a 'Deny', or when you cannot wait. A person who held the session then sees the window 'Session taken over'.
 
-When the holder hands over or denies, a window tells you: 'You now hold the session' or 'Take-over denied'. After a denial, you go on watching.
+When the holder hands over or denies, a window tells you: 'You now hold the session' or 'Take-over denied'. When the holder's tab was closed while you waited, the window says so. After a denial, you go on watching.
 
 After a take-over:
 
@@ -140,16 +154,33 @@ After a take-over:
 
 If you do not want the changes, discard them yourself. A take-over never does that.
 
+When you take over during a run, of a person or of an assistant, the run goes on:
+
+- You have 'Stop' now, and the step buttons in a debug run. 'Stop' asks you to confirm, as always.
+- You cannot edit, save, start a run, close the Test or pick an environment until the run ends.
+- At the end, your tab keeps the result. Its environment is the one of the run.
+- The former holder and everyone else watch the run to its end and keep the result too. A tab that [follows a run from a list](../09-run-and-debug/04-watch-a-run.md#when-a-run-ends) opens the page of the run instead.
+
 ::: design
 **REQ-5.2.7.16** Take-over semantics
 
 Taking over never seizes the session; it requests it, and the requester waits while the current holder hands off. A person holding the session is asked to approve on their own screen and can hand over or decline. The assistant hands off on its own: asked to yield, it finishes the atomic step it is in - so a test is never left half-written - and releases the session. An idle or abandoned session, with no live holder, hands over immediately. In every case a force option is available to the requester, for a holder that is unresponsive, a decline that must be overridden, or a wait that cannot be afforded.
 
-While the requester waits, Cancel takes the request back. When the holder hands over or denies, a window tells the requester.
+While the requester waits, Cancel takes the request back. When the holder hands over or denies, a window tells the requester. The window `You now hold the session` has one of three texts:
+
+| How the session came | Text |
+|---|---|
+| A person who held it handed over | `You are now editing this draft; the previous holder is watching.` |
+| The holder's tab was closed while the request waited | `You are now editing this draft; the previous holder's tab was closed.` |
+| An assistant let the session go, or the tab got it after a holder was lost | `You are now editing this draft.` |
 
 Whoever takes the session continues the live draft exactly as displayed, and the former holder becomes a read-only mirror of it. A tab that takes over or inherits the session starts a fresh undo history at that surface, so undo never brings back content from before the switch. Nothing is saved or discarded by the act of taking over - the new holder simply continues editing the same draft. The draft's unsaved secrets come with it: they show masked, and Save and Run use their real values without anyone typing them again (REQ-5.2.7.17). Discarding changes is always a separate, explicit act; it is never a side effect of taking over, opening, or switching. Work that cannot be preserved by saving - notably an unpublished function draft, which can only be published or discarded - is carried over intact and never silently discarded.
 
-The take-over control is also how control returns: a participant regains a session that was handed off by taking it over again through the same request. When the assistant is interrupted mid-build its in-progress work is suspended rather than destroyed - a graceful hand-off lets it finish the step it is in, and a forced one sets its remaining work aside so it can resume if the session is handed back.
+**Take-over during a run**: A take-over never stops a run, whether a person or an assistant started it. The new holder has Stop with its usual question and, in a debug run, the step buttons; the former holder watches read-only. Stopping an assistant's run ends its execution, which then reads Stopped in Executions too. While the run goes, the new holder cannot edit, save, run, close or pick an Environment, exactly as during a run of their own. The run's Environment becomes the chosen one at the take-over. The Environment control is not shown while the run goes, and shows that Environment after the end. The new holder's tab shows no banner and keeps the result, with Run and Reset on.
+
+**The Test shown is the current one**: A tab that becomes the holder in any way, that showed no live draft and that has a saved, unchanged test open reads that test again, so its next save never writes an old version. The last mirrored draft is dropped when the holder changes and when the tab itself holds, and Watch Session during a run loads the run's test from the server. A draft or a last test that is still being restored gives way when a mirrored draft arrives. An answer about who holds the session that is older than the last change of holder is dropped and asked for again.
+
+The take-over control is also how control returns: a participant regains a session that was handed off by taking it over again through the same request. When the assistant is interrupted mid-build, a graceful hand-off lets it finish the step it is in and a forced one does not wait for it. Either way the work done so far is an ordinary unsaved draft that the new holder continues, saves or discards. The assistant does not go on with the rest of it by itself.
 :::
 
 ## When an assistant needs the session
@@ -161,13 +192,15 @@ An assistant gets the session at once when you have no unsaved changes and no ru
 WAVE does not ask you when an assistant wants the session:
 
 - **You have no unsaved changes, and no run goes on**: Your tab changes to watching at once.
-- **You have unsaved changes, or a run goes on**: WAVE refuses the assistant, so your work is safe. To let the assistant in, save or discard your changes first, or wait for the run to end.
+- **You have unsaved changes, or a run goes on**: WAVE refuses the assistant, so your work is safe. It tells the assistant which of the two it is, and what to do. To let the assistant in, save or discard your changes first, or wait for the run to end.
 
 WAVE also refuses an assistant while another assistant holds the session.
 
+Your unsaved changes are also safe after somebody took the session from you with 'Force Take Over'. WAVE refuses an assistant until your tab holds the session again or is closed. It also stops refusing for them once another person's tab goes on with the draft.
+
 While you have unsaved changes, you keep the session, but the assistant can still [run a Test](../09-run-and-debug/04-watch-a-run.md#when-an-ai-assistant-runs-a-test).
 
-When the assistant is done, the session goes back to the tab that gave it up. If someone waits to take over, that person gets it instead. If your tab is gone, a tab that watches gets it.
+When the assistant is done, the session goes back to the tab that gave it up. If someone waits to take over, that person gets it instead. If your tab is gone, a tab that watches gets it. A tab that you closed gets nothing back. A tab that you only loaded again does.
 
 What your tab shows then depends on what the assistant did:
 
@@ -185,11 +218,25 @@ When the assistant loses its connection in the middle, the session does not go b
 ::: design
 **REQ-5.2.7.16**
 
-A claim arriving from the assistant follows the same principle from the other side. A person holding a clean draft with no run in flight yields immediately - their tab flips to watching with no approval step - while any unsaved change refuses the claim, so nothing a person typed is ever put at risk by an arriving assistant. A session the assistant holds for a run hands over immediately on request: a run needs nothing finished before the surface changes hands, the mirror simply ends, and the tracked run continues to completion on its own. When the assistant releases the session gracefully - its build or change complete, a test created or amended, or its run finished - a take-over request waiting at that moment still goes to its requester; with none waiting, the session goes back to the person tab that gave way to the assistant, when that tab is still connected, and otherwise the slot is free and any tab may claim it. A streamed build or change releases it this way whether it finishes, is ended gracefully, ends in a refused save or is taken over. The tab that inherits the slot does so silently; inheritance after an unexpected holder loss is announced. A stream that ends because the assistant dropped is such a loss: a waiting take-over request still goes to its requester, but the session is not handed back, and the tab that takes the slot next inherits the half-done work as unsaved and is told so.
+A claim arriving from the assistant follows the same principle from the other side. A person holding a clean draft with no run in flight yields immediately - their tab flips to watching with no approval step - while any unsaved change refuses the claim, so nothing a person typed is ever put at risk by an arriving assistant. A session the assistant holds for a run hands over immediately on request: a run needs nothing finished before the surface changes hands, and the run goes on, shown in every tab to its end. When the assistant releases the session gracefully - its build or change complete, a test created or amended, or its run finished - a take-over request waiting at that moment still goes to its requester; with none waiting, the session goes back to the person tab that gave way to the assistant, when that tab is still connected, and otherwise the slot is free and any tab may claim it. A tab that announced its leaving gets nothing back, unless a new page of the same tab came back, since a reload announces a leaving too. A streamed build or change releases it this way whether it finishes, is ended gracefully, ends in a refused save or is taken over. The tab that inherits the slot does so silently; inheritance after an unexpected holder loss is announced. A stream that ends because the assistant dropped is such a loss: a waiting take-over request still goes to its requester, but the session is not handed back, and the tab that takes the slot next inherits the half-done work as unsaved and is told so.
 
 The claim of an assistant is also refused while another assistant holds the session.
 
-What the inheriting tab holds depends on what it received while yielded. A streamed build or change the assistant finished is inherited as the test it saved, clean, with nothing left to save; one it left unfinished is inherited as unsaved work, ready to save or discard. The tab that gets the session back takes on the saved state of the draft it inherits, so unsaved work it inherits goes on refusing an assistant's claim. A watched run keeps its painted result with nothing marked unsaved - watching changed no draft. And after a pure storage write - a test created or amended while the slot was borrowed - the tab re-reads the workflow it has open, so the surface it shows is the one the write left behind and a stale save can never resurrect the version from before it. A tab that was browsing on its own when the session is handed back to it re-reads the test it has open the same way, so it never holds a version from before the change.
+**Unsaved work of a tab that was pushed out**: When a forced take-over takes the session from a person with unsaved changes, that work goes on refusing an assistant's claim, also while the session is free. This ends when that tab holds the session again or is gone, or when a tab that took over reports the state of its own draft.
+
+**What the refused assistant is told**: The four authoring tools that create, amend, build or change a test answer with the finding `SESSION_HELD`. Its text says what blocks the assistant:
+
+| What blocks | Problem | Fix |
+|---|---|---|
+| A run in the Workbench that is running or paused | `Another run is in progress` | `Wait for it to end or ask the person to stop it, then retry.` |
+| Unsaved work, or another assistant | `The workbench session is already held` | `Another editor currently holds the workbench session. Ask them to release it or hand it over, then retry.` |
+| The assistant's own session, which it holds for a run or for another watched build or change | `This session already holds the workbench session for a run or another watched build or change` | `Wait until it ends, then retry` |
+
+The third text shows only when the assistant starts a watched build or change, and it comes before the other two. When another participant blocks the claim, the first text shows only while the Workbench's own session has a run. In every other such case the second one shows, also while a run of a Suite or a Regression goes on.
+
+**A claim by the one who holds**: A claim by an assistant that already holds the session starts no new holding, and ends none when it is done. So a run or a fast change that an assistant makes during its own watched change never ends that change, and a fast change during its own run leaves the run on screen.
+
+What the inheriting tab holds depends on what it received while yielded. A streamed build or change the assistant finished is inherited as the test it saved, clean, with nothing left to save; one it left unfinished is inherited as unsaved work, ready to save or discard. The tab that gets the session back takes on the saved state of the draft it inherits, so unsaved work it inherits goes on refusing an assistant's claim. A watched run keeps its painted result with nothing marked unsaved - watching changed no draft. And after a pure storage write - a test created or amended while the slot was borrowed - the tab re-reads the workflow it has open, so the surface it shows is the one the write left behind and a stale save can never resurrect the version from before it. The same holds when the write came during a run of the assistant. A tab that was browsing on its own when the session is handed back to it re-reads the test it has open the same way, so it never holds a version from before the change.
 :::
 
 ## How long you hold the session
@@ -262,8 +309,10 @@ Because a browser session is a real connection, a person holding the workbench i
 | SESS-4 | An assistant-held banner also carries a "See connection" button that opens Settings > MCP Server > Sessions, scrolled to and highlighting that exact client (violet ring + "From your workbench" chip) with Disconnect beside it, so the right client is ended even with several connected. |
 | SESS-5 | Take Over never seizes the session - it requests it. The requester sees a waiting modal while the holder hands off, with a Force Take Over override for a holder that is unresponsive, a decline to override, or a wait that cannot be afforded. |
 | SESS-6 | A person holding the session gets an approval modal ("<name> wants to take over" -> Hand over / Deny), whose body states the truth plainly: "<name> takes over editing this draft. You switch to watching, read-only." The assistant needs no modal - it finishes its current atomic step and releases itself (never a half-written test). An idle or abandoned session hands over immediately. |
-| SESS-7 | Take-over continues the visible draft exactly as shown - nothing is saved or discarded, and the former holder becomes a read-only mirror. The tab that takes over or inherits starts a fresh undo history at that surface, so undo never brings back content from before the switch. Discarding is always a separate, explicit act, never a side effect of taking over; an unpublished function draft is carried over intact and never silently discarded. |
-| SESS-8 | The holder sees a subtle "N watching" indicator only while others mirror (nothing when editing alone); a forced take-over shows the former holder a brief toast so the read-only flip is not a surprise. |
+| SESS-7 | Take-over continues the visible draft exactly as shown - nothing is saved or discarded, and the former holder becomes a read-only mirror. The tab that takes over or inherits starts a fresh undo history at that surface, so undo never brings back content from before the switch. Discarding is always a separate, explicit act, never a side effect of taking over; an unpublished function draft is carried over intact and never silently discarded. A run in flight goes on and is shown to its end in every tab; its controls go to the new holder (RUNM-8). A tab that becomes the holder with a saved, unchanged test open reads that test again |
+| SESS-8 | The holder sees a subtle "N watching" indicator only while others mirror (nothing when editing alone); a forced take-over shows the former holder the window `Session taken over`, `Another session forced a take-over. You are now watching, read-only.`, so the read-only flip is not a surprise. |
+| SESS-13 | The window `You now hold the session` says when nobody is watching: after the holder's tab closed while a request waited, its text is `You are now editing this draft; the previous holder's tab was closed.` |
+| SESS-14 | An assistant that a run in the Workbench blocks is told so, with no name of the Test: `Another run is in progress`, and what to do: `Wait for it to end or ask the person to stop it, then retry.` |
 
 ### Session continuity
 
@@ -271,6 +320,6 @@ Because a browser session is a real connection, a person holding the workbench i
 |----|----------|
 | SESS-9 | A participant's identity lasts as long as its browser tab, across reloads. A reload is a continuation, not a departure: the tab returns as the same participant and resumes what it held, with no read-only interval in between. Minting a new identity on every page load would make a tab a stranger to the session it owned a second earlier. |
 | SESS-10 | Two tabs are always two participants, including when one is duplicated from the other. A tab that finds its identity already live elsewhere in the same browser takes a fresh one, so the single-active-session guarantee cannot be broken by copying a tab. |
-| SESS-11 | Departure is announced by the tab from wherever it is in WAVE, not inferred from a connection going quiet. A holder who browses to another page keeps the session and keeps reporting; a connection can stop being noticed long after the person has gone, and a session that outlives its owner by that margin is indistinguishable to everyone else from one still in use. A departing tab's claim is kept for a short, bounded moment so a reload lands back in it, then the session is free. A watching tab stays a watcher then, even when it is the only tab left, and takes over only to edit; with no holder left, the take-over is granted at once (SESS-6). |
+| SESS-11 | Departure is announced by the tab from wherever it is in WAVE, not inferred from a connection going quiet. A holder who browses to another page keeps the session and keeps reporting; a connection can stop being noticed long after the person has gone, and a session that outlives its owner by that margin is indistinguishable to everyone else from one still in use. A departing tab's claim is kept for a short, bounded moment so a reload lands back in it, then the session is free. A tab that left gets no session back from an assistant either, unless a new page of it came back. A watching tab stays a watcher then, even when it is the only tab left, and takes over only to edit; with no holder left, the take-over is granted at once (SESS-6). |
 | SESS-12 | A session is never held by a participant with nothing behind it. Losing a connection releases what it held unless that same participant is already present on another connection - the case a reload creates, and the reason a late-noticed dead connection can never evict a tab that has already returned. Ending a session administratively releases what it held by the same rule, so the roster and the lock always agree. |
 :::

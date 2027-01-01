@@ -7,12 +7,12 @@ WAVE keeps a record of your runs. Open a run to see what passed, what failed and
 The page 'Executions' lists the tracked runs, which are the runs that WAVE keeps. What you see of a run depends on what ran:
 
 - **A Suite or a Regression**: The run has a [page of its own](#read-the-page-of-a-run). It shows the progress while the run goes on, and the results after it. From there, you open one Test.
-- **One Test**: The run has a [read-only canvas](#look-at-one-test), which shows what each Block did.
+- **One Test**: While it goes on, the run has [a page](#the-page-of-a-test-that-runs) too. After it, the run has a [read-only canvas](#look-at-one-test), which shows what each Block did.
 
 A run is a record, so you can read it but not change it. To change what runs, edit the Test, the Suite or the Regression and run it again. [Run a Test](../09-run-and-debug/01-run-a-test.md) tells which runs WAVE keeps.
 
 ::: design
-**Workbench vs Execution Detail**: The Workbench shows the live canvas-centric view of whatever the user is currently running (ephemeral or tracked). The Execution Detail shows the aggregate observational view of a specific tracked execution (Suite or Regression) with cross-test context and persistent history. The two views are complementary: the Workbench is the debugger surface; the Execution Detail is the record-and-drill-in surface.
+**Workbench vs Execution Detail**: The Workbench shows the live canvas-centric view of whatever the user is currently running (ephemeral or tracked). The Execution Detail shows the aggregate observational view of a specific tracked execution (Suite, Regression or a running Test) with cross-test context and persistent history. The two views are complementary: the Workbench is the debugger surface; the Execution Detail is the record-and-drill-in surface.
 
 **Entity Detail** (Definition) = What it IS. Static config, shared, editable.
 **Execution View** (Runtime) = What happened when RAN. Dynamic, per-user/per-run, immutable.
@@ -31,7 +31,7 @@ A run is a record, so you can read it but not change it. To change what runs, ed
 ## Find a run
 
 ::: basics
-Open 'Executions' and click the name of a run. A run of a Suite or a Regression opens its page. A run of one Test opens the canvas of that Test. Each row shows when the run started and how it ended. Use the filters to see fewer runs.
+Open 'Executions' and click the name of a run. A run of a Suite or a Regression opens its page. A run of one Test opens the canvas of that Test, or its page while it goes on. Each row shows when the run started and how it ended. Use the filters to see fewer runs.
 
 ::: details
 | Column | What it shows |
@@ -44,7 +44,7 @@ Open 'Executions' and click the name of a run. A run of a Suite or a Regression 
 | Status | Passed, Failed, Running, Stopped or Skipped, each in its color |
 | Actions | Icons to view and to export the run. While it goes on, you can also stop it here. After it ends, you can re-run or delete it. |
 
-Click the name of a run to open its page or, for a run of one Test, its canvas.
+Click the name of a run to open its page or, for a run of one Test that is over, its canvas.
 
 You also come to a run in these ways:
 
@@ -94,7 +94,7 @@ Triggered By shows `dev` for every run that a person starts, and `mcp:<client na
 
 | Entry Point | Behavior |
 |-------------|----------|
-| Executions list row click | Navigate to `/executions/{id}`, or to `/executions/history/{id}` for a Test execution |
+| Executions list row click | Navigate to `/executions/{id}`, or to `/executions/history/{id}` for a finished Test execution |
 | RunDialog post-start | After a tracked Suite or Regression execution is created, the user is navigated to `/executions/{id}`; after a tracked Test execution, to the Workbench, which shows the run |
 | Workbench breadcrumb tracked-execution prefix | Link target is `/executions/{id}`; see [Watch a run](../09-run-and-debug/04-watch-a-run.md) |
 | Re-run action on the detail view | Creates a new tracked execution, then navigates to the new execution's `/executions/{new_id}` |
@@ -118,7 +118,7 @@ Filters compose with AND between groups: selecting Status=Running + User=dev + D
 For a Suite or a Regression, the left side shows how many Tests passed and failed. The table lists the Tests, and the Console shows the lines of the run.
 
 ::: details
-Only the run of a Suite or a Regression has this page:
+The run of a Suite or a Regression has this page:
 
 | Part | What it shows |
 |---|---|
@@ -134,13 +134,20 @@ Each row of the table shows a name, a status, tags, a duration and its buttons. 
 - The Suites are closed at first. Open one to see its Tests. WAVE remembers the Suites that you open in a run until the browser session ends.
 - The row of a Suite shows how many Tests it has, and how many of them passed, such as `2/3`. A Suite whose Tests were all skipped shows 'Skipped'. A skipped Suite does not change the result of the Regression.
 - The duration of a Suite is the time of all its Tests together.
+- The two small icons left of 'Name' open or close all Suites of the page at once: 'Expand All' and 'Collapse All'.
 
 While the run goes on, the page gets the new state every 1.5 seconds. When the run ends, the buttons at the top change.
 
 You cannot change anything on this page, and it has no Variable Manager. To see values during a run, use the Workbench. To see them after a run, open [one Test](#look-at-one-test).
 
+### The page of a Test that runs
+
+Click a Test that is running or paused in the list 'Executions', and the same page opens. Its table has one row, for the Test, with its status and its duration. The Console shows the lines as they come. At the top are 'Stop', 'View Running' and 'Export'.
+
+When the run ends while you look, the page stays open. The buttons change to 'Re-run', 'Report', 'Export' and 'Delete', and the eye icon in the row opens the [canvas of the run](#look-at-one-test). When you open or reload the page after the end, that canvas opens by itself.
+
 ::: design
-The Execution Detail view is the authoritative page for observing a tracked execution. It serves both as the live progress surface while an execution is running and as the historical record after it completes. One shared page component serves Suite and Regression executions, and a Test execution opens the Historical Test Canvas ([Look at one Test](#look-at-one-test)) instead; per-type variation is confined to the Components table contents.
+The Execution Detail view is the authoritative page for observing a tracked execution. It serves both as the live progress surface while an execution is running and as the historical record after it completes. One shared page component serves Suite and Regression executions and a Test execution that is still running or paused; a finished Test execution opens the Historical Test Canvas ([Look at one Test](#look-at-one-test)) instead. Per-type variation is confined to the Components table contents and, for a Test, the Report button.
 
 **Layout**: The page reuses the visual language of Suite Detail and Regression Detail, with four regions:
 
@@ -157,13 +164,25 @@ The detail view does not include a Variable Manager. Live variable inspection is
 
 | Entity | Rows |
 |--------|------|
-| Test execution | No Components table: the Historical Test Canvas opens instead |
+| Test execution | One row, the Test, with no pager. After the end, the Historical Test Canvas opens instead |
 | Suite execution | A flat list of the suite's tests |
 | Regression execution | Suite rows as collapsible parents; when expanded, the suite's tests render as children. Suites are collapsed by default; the Suites a person opens are kept per run for the browser session (REQ-5.2.1.50). |
 
 Shared columns: Name, Status, Duration, Actions. Regression suite parent rows display aggregate Status (for example `2/3 passed`) and aggregate Duration.
 
 **Live Updates**: Until the execution reaches a terminal state, the page polls the execution detail endpoint every 1.5 seconds. Each response updates the toolbar, the EXECUTION INFO counts and the Components table. The Console receives its entries over the execution's live log topic. On the transition to a terminal state, the top bar swaps its action set (Stop / View Running / Report / Export becomes Re-run / Report / Export / Delete).
+
+**REQ-5.2.1.40** The page of a running Test
+
+A Test execution that is running or paused opens its page at `/executions/{id}` from its row in the Executions list, so a person can follow and stop it as any other run (EXEC-27, EXEC-28).
+
+| Part | While it runs | When it ends with the page open |
+|------|---------------|---------------------------------|
+| Table | One row with the live status and duration, and Export as its only action | The final status and duration; the row gains View, which opens `/executions/history/{run_id}` |
+| Console | The run's lines, live | All its lines |
+| Top bar | Stop, View Running, Export; no Report button | Re-run, Report, Export, Delete |
+
+The page stays open when the run ends. Whether it leads on to the history view is decided once, when it opens: a page opened or reloaded after the end goes there.
 :::
 
 ## Find a Test in a run
@@ -175,11 +194,12 @@ Search for a Test by its name, or show only the failed Tests.
 | Tool | What it does |
 |---|---|
 | Search | Finds the names of Suites and Tests. When a Test in a closed Suite matches, the Suite opens with its matching Tests. |
+| 'Expand All' and 'Collapse All' | For a Regression: open or close every Suite on the page that you see. The icon with nothing to do is off. |
 | Status filter | Shows the Tests with the statuses that you pick: Running, Passed, Failed, Pending, Stopped, Skipped or Excluded |
 | Columns | Shows or hides columns |
 | Pages | A long table has pages, of Tests for a Suite and of Suites for a Regression. An open Suite shows all its Tests at once. |
 
-When you clear the search, each Suite is open or closed as you left it before the search.
+When you clear the search, each Suite is open or closed as you left it before the search. This also holds for the Suites that you opened or closed with the two icons during the search.
 
 At first, the table shows the Tests with every status but Excluded. A skipped Test was part of the run, but a [Halt](../../blocks/02-controls/10-halt.md) or a stop passed over it. An excluded Test was left out when somebody started the run. To see those too, pick 'Excluded' in the status filter.
 
@@ -191,7 +211,7 @@ At first, the table shows the Tests with every status but Excluded. A skipped Te
 | Search filter | Matches suite AND test names. A match inside a collapsed suite auto-expands that suite in the search result view. Clearing the search brings the Suites back as the person left them (REQ-5.2.1.40). |
 | Status filter | Multi-select over Running / Passed / Failed / Pending / Stopped / Skipped / Excluded. Excluded is hidden by default (those rows are noise for subset runs); Skipped is visible by default because mid-run skips describe something that actually happened during the run. Excluded = not selected at dispatch time. Skipped = bypassed mid-run (halt scope fan-out, Stop fan-out, or per-test halt with status=skipped). |
 | Column selector | Standard show/hide columns widget, matching the Executions list pattern. |
-| Expand All / Collapse All | Regression view only. Operates on the current page of suites. |
+| Expand All / Collapse All | Regression view only. Two icon buttons in the header, left of Name (REG-EX-26). They act on the suites of the current page as shown, filter and search included. |
 | Pagination | DataTable pagination on top-level rows. Suite view paginates tests. Regression view paginates suites; expanded suites reveal all their tests at once with no nested pager. |
 | Selection mode | Standard DataTable selection with checkboxes on test rows only. Suite parent rows (Regression view) are not selectable. Enables Mass Action Export Selected. |
 
@@ -205,26 +225,40 @@ A Regression run lists its Suites closed, so a person who searches for a Test mu
 | The search is cleared | Every Suite is open or closed as the person left it before the search |
 
 A Suite the search opened is not a choice of the person and is not remembered. A Suite the person opens is kept open for that run, for the browser session (REQ-5.2.1.50).
+
+**Expand All and Collapse All** (REG-EX-26): One press opens or closes every Suite of the current page.
+
+| Point | Behavior |
+|-------|----------|
+| Look | Two muted 16 pixel icons with no border, close together. The middle between them stands over the centers of the Suite rows' chevrons, and Name stands over the Suite names |
+| Names | Tooltip and accessible name `Expand All` and `Collapse All` |
+| Off | Expand All when every Suite of the page is open, Collapse All when none is, both when no Suite shows. A button that is off keeps its tooltip |
+| Kept | As single clicks are: for the run, for the browser session (REQ-5.2.1.50) |
+| During a search | They change the search result only, and that change is forgotten with the search |
+| During a run | They work the same, and the timed refresh keeps what is open |
+| Keyboard | Tab goes from the Name header to Expand All, then Collapse All. Enter and Space press the button and never reach the header |
+
+**Pages hold Suites** (REG-EX-27): A page of a Regression run counts Suites only, 25 at first, and an open Suite shows all its Tests on that page. Opening Suites never moves another Suite to the next page.
 :::
 
 ## Stop, repeat or delete a run
 
 ::: basics
-Click 'Stop' on the page of a run to end it. After a run ends, 'Re-run' runs it again and 'Delete' removes it. For a run of one Test, use the icons in its row of the list.
+Click 'Stop' on the page of a run to end it. After a run ends, 'Re-run' runs it again and 'Delete' removes it. For a run of one Test that is over, use the icons in its row of the list.
 
 ::: details
-For a run of a Suite or a Regression, the buttons at the top of its page depend on the state of the run:
+The buttons at the top of the page of a run depend on its state:
 
 | Button | When it shows | What it does |
 |---|---|---|
 | Stop | While the run goes on | Asks you to confirm, then stops the run |
 | View Running | While the run goes on | Opens the run in the [Workbench](../09-run-and-debug/04-watch-a-run.md) |
 | Re-run | After the run ends | Opens the window that starts a run, with the environment and the Tests of this run already picked. See [Run it again](../09-run-and-debug/03-run-suites-and-regressions.md#run-it-again). |
-| Report | Always, but it works only after the run ends | Opens the [report](02-reports.md) of the run |
+| Report | For a Suite or a Regression, always, but it works only after the run ends. For one Test, after the run ends | Opens the [report](02-reports.md) of the run |
 | Export | Always | [Saves the run to a file](#export-the-results) |
 | Delete | After the run ends | Asks you to confirm, then deletes the run with its [artifacts](03-artifacts.md) and reports. You cannot get them back. |
 
-For a run of one Test, the buttons to stop, re-run, export and delete are the icons in its row of the list 'Executions'. 'Report' is at the top of its canvas. To watch the run while it goes on, open the Workbench.
+For a run of one Test, the icons in its row of the list 'Executions' also stop, re-run, export and delete it. After the run, 'Report' is at the top of its canvas.
 
 You cannot delete a run that goes on. Stop it first.
 
@@ -233,7 +267,7 @@ You cannot delete a run that goes on. Stop it first.
 
 | State | Actions |
 |-------|---------|
-| Running | Stop (confirmation required); Report (disabled while the execution runs); View Running (opens the Workbench on the current tracked session per [Watch a run](../09-run-and-debug/04-watch-a-run.md)); Export (whole execution, as JSON by default or as YAML) |
+| Running | Stop (confirmation required); Report (disabled while the execution runs; absent for a Test execution); View Running (opens the Workbench on the current tracked session per [Watch a run](../09-run-and-debug/04-watch-a-run.md)); Export (whole execution, as JSON by default or as YAML) |
 | Terminal (Passed / Failed / Stopped) | Report (opens the report of the execution); Re-run (opens the prepopulated RunDialog with the entity and environment; the user confirms or cancels; confirming creates a new tracked execution and navigates to its detail); Export (whole execution, as JSON by default or as YAML); Delete (only when not Running / Paused) |
 
 Stop confirmation follows the unified policy in [Watch a run](../09-run-and-debug/04-watch-a-run.md) (tracked executions are confirmation-gated; ephemeral Workbench runs are not).
@@ -245,7 +279,7 @@ Delete asks for confirmation, and removes the artifacts and the reports of the e
 | Step | Actor | Action |
 |------|-------|--------|
 | 1 | User | Clicks Re-run on a Terminal execution |
-| 2 | UI | Opens RunDialog prepopulated with the execution's entity type, entity id, and last used environment |
+| 2 | UI | Opens RunDialog prepopulated with the execution's entity type, entity id, and last used environment. A suite or regression that was deleted shows the warning window instead ([When something that you picked was deleted](../09-run-and-debug/03-run-suites-and-regressions.md#when-something-that-you-picked-was-deleted)) |
 | 3 | User | Confirms (Run) or dismisses (Cancel) |
 | 4 | UI | On Run: POSTs to `/executions` and navigates to `/executions/{new_id}` |
 :::
@@ -258,7 +292,7 @@ Save a whole run, or only one Test of it, to a file.
 ::: details
 | What you export | How | Format |
 |---|---|---|
-| The whole run | The download icon in the row of the run in the list 'Executions'. For a Suite or a Regression, also 'Export' at the top of the page of the run. | JSON, or YAML if you pick it |
+| The whole run | The download icon in the row of the run in the list 'Executions'. Also 'Export' at the top of the page of the run. | JSON, or YAML if you pick it |
 | One Test of a Suite or a Regression | The download icon in its row on the page of the run | JSON |
 | One Suite of a Regression | The download icon in its row on the page of the run | JSON, in one file |
 
@@ -285,7 +319,7 @@ The record of a test also holds the values of its variables at the end of the ru
 On the page of a run, click the eye icon of a Test to see its read-only canvas. Green Blocks passed and red ones failed.
 
 ::: details
-For a run of one Test, click the name of the run in the list 'Executions'. For a Test in a run of a Suite or a Regression, click the eye icon in its row on the page of the run. The icon shows only for a Test that ended, such as one that passed, failed or was stopped. A Test that waits, still runs or was excluded has none. A click anywhere else in the row does nothing.
+For a run of one Test that is over, click the name of the run in the list 'Executions'. For a Test in a run of a Suite or a Regression, click the eye icon in its row on the page of the run. The icon shows only for a Test that ended, such as one that passed, failed or was stopped. A Test that waits, still runs or was excluded has none. A click anywhere else in the row does nothing.
 
 The canvas page looks like the Workbench, but it is read-only:
 
@@ -299,7 +333,9 @@ In the Console, you can pick a level under 'Show', and copy or download the line
 
 The eye icon in the row of a variable changes what the row shows. Turned on, it shows the value at the end of the run. Turned off, it shows what the Test defines now: the initial value, or the text of the expression.
 
-The top of the page shows the status of the Test and the environment of the run. You cannot run, debug, stop or reset here, or pick another environment. 'Report' opens the [report](02-reports.md) of the run. To edit the Test, open it from the page 'Tests'.
+The top of the page shows the status of the Test and the environment of the run. You cannot run, debug, stop or reset here, or pick another environment. 'Report' opens the [report](02-reports.md) of the run. To edit the Test, click 'Open in Workbench'. It opens in the same tab. The Workbench can hold unsaved changes, a finished run or a run in progress. WAVE then asks first, as it does in the list of Tests.
+
+When the Test was deleted, the window `No Longer Available` says so. Click 'OK' to stay on the run. When WAVE cannot open the Test for another reason, a notice with the title 'Test Not Opened' says why.
 
 You can open several of these pages in different browser tabs, also while another run goes on. They never change a run or your work in the Workbench.
 
@@ -317,7 +353,7 @@ The Historical Test Canvas is the per-test drill-in page reached from the Execut
 
 **Route**: `/executions/history/{run_id}`. Opening multiple historical canvases in multiple tabs is explicitly supported, including in parallel with a live ephemeral Workbench run or a running tracked execution - the page is independent of the Workbench session registry and cannot collide.
 
-**Entry Points**: The View (eye) icon on a terminal test row in the Execution Detail Components table (Passed / Failed / Stopped). The icon is absent for non-terminal rows. Hyperlinks from the Executions list also target this route.
+**Entry Points**: The View (eye) icon on a terminal test row in the Execution Detail Components table (Passed / Failed / Stopped). The icon is absent for non-terminal rows. The names of finished Test executions in the Executions list also target this route, and so does the page of a Test execution opened after its end.
 
 **Layout**: The page reuses the Workbench canvas composition (canvas + Variable Manager + Console) in a read-only mode. The palette shows only as a disabled icon strip. No run / debug / stop controls. No environment selector. No reset action. The breadcrumb bar shows the test's status. The action bar shows the run's environment as a read-only label, the Report button and the Open in Workbench button.
 
@@ -331,7 +367,14 @@ The Historical Test Canvas is the per-test drill-in page reached from the Execut
 
 **Multi-Tab Independence**: Opening a historical canvas never interacts with the Workbench session for the current user, and never interacts with any live tracked execution. Multiple tabs can render multiple historical canvases concurrently with no shared state. The Workbench can be idle, mid-ephemeral-run, or mid-tracked-run without affecting what these tabs render.
 
-**Open in Workbench**: The Open in Workbench action opens the editable test. The view itself is a read-only window onto the snapshot and state pair the execution recorded.
+**REQ-5.2.1.40** Open in Workbench
+
+The Open in Workbench button is always on (EXEC-29). It opens the editable test in the same tab, with the questions the Tests list asks for unsaved work, a finished run and a run in progress. The view itself is a read-only window onto the snapshot and state pair the execution recorded.
+
+| When | What shows |
+|------|------------|
+| The test was deleted | The window `No Longer Available`, `Test "x" was deleted.`, with the one button `OK`, which stays on the past run. The name is the one stored with the run |
+| The test cannot be read for another reason | An error toast, title `Test Not Opened`, with the server's text |
 :::
 
 ## Find out why a Test failed
@@ -453,7 +496,7 @@ A past run always shows the canvas of that run, also when somebody changes or de
 ::: details
 Each run keeps a copy of the Blocks of its Tests and of their connections. The run always shows this copy. A change to the Test after the run does not change it.
 
-When somebody deletes a Test, its runs stay in the list with their name, and you can still open them. This also holds for a deleted Test inside a run of a Suite or a Regression. The Variable Manager then shows only the values at the end of the run, so the eye icon changes nothing. The badge `SECRET` marks the variables that were secret in the run. A copy of a secret value shows as `********`, without the badge.
+When somebody deletes a Test, its runs stay in the list with their name, and you can still open them. This also holds for a deleted Test inside a run of a Suite or a Regression. 'Open in Workbench' then tells you that the Test was deleted. The Variable Manager shows only the values at the end of the run, so the eye icon changes nothing. The badge `SECRET` marks the variables that were secret in the run. A copy of a secret value shows as `********`, without the badge.
 
 A run stays until somebody deletes it. These things can happen while you look at a run:
 
@@ -466,7 +509,7 @@ A run stays until somebody deletes it. These things can happen while you look at
 ::: design
 **Workflow Snapshot**: Every tracked execution persists a snapshot of the test's workflow (nodes and edges) at dispatch time on the execution record. The snapshot is immutable and authoritative: subsequent edits to the source test never alter what a past execution shows, and deleting the source test does not remove or invalidate the snapshot - the execution record, including the snapshot, lives on in persistent history. This is deliberate: execution history is an audit surface, so a past run must always be reviewable even after the test has been modified or removed. The historical test canvas ([Look at one Test](#look-at-one-test)) renders from this snapshot; the per-test export slice includes the snapshot so downstream consumers can reconstruct the exact graph.
 
-**Deleted Source Test**: Deleting a test from the Tests list removes the live test entity but preserves every tracked execution that ran against it. The execution records stay in the Executions list with their stored name and tags, and the View action on each terminal test row still opens the Historical Test Canvas successfully: the snapshot on the execution record is sufficient to paint the graph, variables, and log slice without any reference to the live test. The only navigation that disables on deletion is the forward-looking one (e.g. "Open this test in the Tests editor"), not the historical view. Suite / regression executions that referenced the deleted test as a child behave identically - the child's View still resolves through the parent's per-test snapshot.
+**Deleted Source Test**: Deleting a test from the Tests list removes the live test entity but preserves every tracked execution that ran against it. The execution records stay in the Executions list with their stored name and tags, and the View action on each terminal test row still opens the Historical Test Canvas successfully: the snapshot on the execution record is sufficient to paint the graph, variables, and log slice without any reference to the live test. The only navigation that ends on deletion is the forward-looking one, Open in Workbench: the button stays on and its click says that the test was deleted. Suite / regression executions that referenced the deleted test as a child behave identically - the child's View still resolves through the parent's per-test snapshot.
 
 **Error and Edge States**:
 
@@ -482,7 +525,7 @@ A run stays until somebody deletes it. These things can happen while you look at
 | Condition | Behavior |
 |-----------|----------|
 | Execution id not found | Popup / empty-state "Execution not found" with link back to the Executions list |
-| Source test deleted | No special handling required - the canvas renders normally from the snapshot. No popup. Forward-looking navigation from this page (e.g. to the live test editor) is disabled, but the historical view itself is fully functional. |
+| Source test deleted | No special handling required - the canvas renders normally from the snapshot. No popup. Open in Workbench stays on and answers with the window `No Longer Available`; the historical view itself is fully functional. |
 | Browser refresh | Re-hydrate the canvas, Variable Manager, and Console from the same fetch used on initial mount; no subscription lifecycle because nothing streams here |
 :::
 
@@ -511,6 +554,14 @@ A run stays until somebody deletes it. These things can happen while you look at
 | EXEC-16 | Actions: View (👁) and Export |
 | EXEC-17 | 👁 opens Test Execution |
 
+### The run of one Test
+
+| ID | Decision |
+|----|----------|
+| EXEC-27 | A Test run that is running or paused opens the Execution page from its row: one row in the table with no pager, the live Console, and Stop, View Running and Export at the top, with no Report button. A finished one opens the history view |
+| EXEC-28 | When the run ends while its page is open, the page stays, the buttons become Re-run, Report, Export and Delete, and the row gains the eye, which opens the history view. A page opened or reloaded after the end goes to the history view |
+| EXEC-29 | Open in Workbench in a past run is always on. For a deleted Test, its click opens the window `No Longer Available`, `Test "x" was deleted.`, with the one button `OK`, which stays on the past run |
+
 ### The run of a Regression
 
 | ID | Decision |
@@ -537,4 +588,6 @@ A run stays until somebody deletes it. These things can happen while you look at
 | REG-EX-22 | Log: timestamp, icon, name, result |
 | REG-EX-23 | Summary: "N/M suites passed, X skipped" |
 | REG-EX-25 | Skipped suites don't affect pass/fail |
+| REG-EX-26 | `Expand All` and `Collapse All` are two quiet icon buttons with tooltips in the table header, left of Name and close together: the middle between them over the centers of the Suite rows' chevrons, Name over the Suite names. They act on the Suites of the current page as shown, and the one with nothing to do is off |
+| REG-EX-27 | Pages count Suites only; an open Suite shows all its Tests on its page |
 :::
