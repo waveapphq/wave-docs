@@ -1,0 +1,10 @@
+# Requirement IDs that a page names and that docs/requirements/ does not hold. site/check.py lets these pass.
+# To close one, give it a line in docs/requirements/, or take the ID out of the page. Then delete its line here.
+REQ-6.1.6    # API entity file storage: architecture/02-storage/01-files-and-folders.md
+REQ-6.1.7    # Profile persistence: architecture/02-storage/01-files-and-folders.md
+REQ-6.1.8    # Execution persistence: architecture/02-storage/01-files-and-folders.md
+REQ-9.5.3.1  # Test tags aggregation endpoint: architecture/07-rest-api/01-tests-suites-and-regressions.md
+REQ-9.5.3.2  # Suite tags aggregation endpoint: architecture/07-rest-api/01-tests-suites-and-regressions.md
+REQ-9.5.3.3  # Regression tags aggregation endpoint: architecture/07-rest-api/01-tests-suites-and-regressions.md
+REQ-9.5.3.4  # Environment tags aggregation endpoint: architecture/07-rest-api/02-variables-profiles-and-environments.md
+REQ-9.5.3.5  # Suite names for dropdown population: architecture/07-rest-api/01-tests-suites-and-regressions.md

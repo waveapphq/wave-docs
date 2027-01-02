@@ -1,0 +1,52 @@
+<link rel="preload" href="/fonts/jetbrains-mono-header-400.woff2" as="font" type="font/woff2" crossorigin media="(min-width:761px)">
+<link rel="preload" href="/fonts/jetbrains-mono-header-700.woff2" as="font" type="font/woff2" crossorigin>
+<style id="site-chrome">
+@font-face { font-family:'Site Mono'; font-style:normal; font-weight:400; font-display:swap; src:url(/fonts/jetbrains-mono-header-400.woff2) format('woff2'); }
+@font-face { font-family:'Site Mono'; font-style:normal; font-weight:700; font-display:swap; src:url(/fonts/jetbrains-mono-header-700.woff2) format('woff2'); }
+.sc-skip, .snav, .foot { font-family:system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', 'Liberation Sans', Arial, 'Noto Sans', sans-serif; font-size:16px; font-weight:400; font-style:normal; line-height:24px; letter-spacing:normal; word-spacing:normal; text-align:left; text-transform:none; text-shadow:none; -webkit-font-smoothing:antialiased; }
+.sc-skip, .snav, .snav *, .foot, .foot * { box-sizing:border-box; }
+.sc-wrap { max-width:1200px; margin:0 auto; padding:0 clamp(20px,4.5vw,48px); }
+.sc-skip:focus-visible, .snav a:focus-visible, .foot a:focus-visible { outline:2px solid rgba(155,237,255,.85); outline-offset:3px; }
+.snav { position:sticky; top:0; z-index:60; margin:0; background:#080D16; border-bottom:1px solid rgba(154,170,200,.14); box-shadow:0 14px 40px -24px rgba(0,0,0,.65); color:#A6B0C3; }
+.snav-in { display:flex; align-items:center; gap:clamp(14px,2.4vw,26px); min-height:56px; padding-top:6px; padding-bottom:6px; }
+.snav-brand { display:inline-flex; align-items:center; justify-content:flex-start; gap:17px; flex-shrink:0; min-width:44px; min-height:44px; margin-right:auto; color:#DCE4F2; text-decoration:none; }
+.snav-brand:hover { color:#DCE4F2; }
+.snav-mark { display:block; flex-shrink:0; }
+.snav-w { font-family:'Site Mono', ui-monospace, 'JetBrains Mono', 'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, 'Liberation Mono', monospace; font-size:16px; font-weight:600; line-height:21px; letter-spacing:.22em; color:#DCE4F2; }
+.snav-cl { display:inline-flex; align-items:center; min-height:44px; padding:0 4px; font-family:'Site Mono', ui-monospace, 'JetBrains Mono', 'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, 'Liberation Mono', monospace; font-size:12.5px; line-height:16px; letter-spacing:.05em; color:#A6B0C3; text-decoration:none; white-space:nowrap; transition:color .16s ease; }
+.snav-cl:hover { color:#DFF6FE; }
+.snav-cl:not(:has(~ .snav-src)) { visibility:hidden; }
+.snav-src { display:inline-flex; align-items:center; gap:8px; flex-shrink:0; min-width:calc(36px + 11ch + .55em); min-height:44px; padding:0 4px; border:0; border-radius:4px; background:none; color:#DCE4F2; font-family:'Site Mono', ui-monospace, 'JetBrains Mono', 'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, 'Liberation Mono', monospace; font-size:12.5px; font-weight:600; line-height:16px; letter-spacing:.05em; text-decoration:none; white-space:nowrap; transition:color .3s cubic-bezier(.4,0,.2,1), opacity .3s cubic-bezier(.4,0,.2,1); }
+.snav-src:hover { color:#DCE4F2; opacity:.8; }
+.snav-gh { display:block; flex-shrink:0; }
+@media (max-width:760px) {
+  .snav-in { gap:6px; }
+  .snav-wide { display:none; }
+  .snav-cl { padding:0 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .snav-cl, .snav-src, .foot-a { transition:none; }
+}
+</style>
+<style>
+/* The docs start below the bar. */
+html { --site-bar:57px; scroll-padding-top:calc(var(--site-bar) + 12px); }
+#app, #page, .col:has(>.pg-foot):after { min-height:calc(100dvh - var(--site-bar)); }
+:root #panel { top:var(--site-bar); }
+#toc, #toc.open, #ticks, #ruler { top:var(--site-bar); }
+#rail, [data-outline=off] #rail-r { top:calc(var(--site-bar) + 8px); }
+.dim-pop { max-height:calc(100dvh - 120px - var(--site-bar)); }
+@media (min-width:960px) { :root #panel { height:calc(100dvh - var(--site-bar)); } }
+@media print { .snav { display:none; } html { --site-bar:0px; } }
+</style>
+<header class="snav">
+  <nav class="sc-wrap snav-in" aria-label="Site">
+    <a href="/" class="snav-brand" aria-label="WAVE"><svg class="snav-mark" width="56" height="8.5" viewBox="0 0 132 20" aria-hidden="true"><path d="M0,10 C11,2 22,2 33,10 C44,18 55,18 66,10 C77,2 88,2 99,10 C110,18 121,18 132,10" fill="none" stroke="#56D6F5" stroke-opacity=".8" stroke-width="3.6" stroke-linecap="round"></path></svg><span class="snav-w">WAVE</span></a>
+    <a href="/features.html" class="snav-cl snav-wide">Features</a>
+    <a href="/mcp.html" class="snav-cl snav-wide">MCP</a>
+    <a href="/docs/" class="snav-cl snav-wide">Docs</a>
+    <a href="/calculator.html" class="snav-cl snav-wide">Calculator</a>
+    <a href="/roadmap.html" class="snav-cl snav-wide">Roadmap</a>
+    <a href="https://github.com/waveapphq/wave" class="snav-src"><svg class="snav-gh" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" fill="currentColor"></path></svg>Source code</a>
+  </nav>
+</header>

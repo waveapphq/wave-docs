@@ -1,0 +1,19 @@
+# The .htaccess of https://waveapp.dev/docs/. site/build.py copies it into the build.
+# The .htaccess of waveapp.dev above it holds for this folder too, so this file changes only what differs here.
+<IfModule mod_headers.c>
+  # Each page carries its own content policy with the hashes of its scripts, in its head. This header holds what a policy
+  # in a page cannot set: who may frame it. The theme box shows a sample page of this folder in a frame.
+  <FilesMatch "\.html$">
+    Header always set Content-Security-Policy "frame-ancestors 'self'; object-src 'none'; base-uri 'self'"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    # The site's own index.html names a Markdown copy in this header. The pages here have none.
+    Header always unset Link
+    Header always set Vary "Accept-Encoding"
+  </FilesMatch>
+  <Files "llms.txt">
+    Header always set Content-Type "text/markdown; charset=utf-8"
+  </Files>
+  <Files "files.json">
+    Header always set Cache-Control "no-cache"
+  </Files>
+</IfModule>
